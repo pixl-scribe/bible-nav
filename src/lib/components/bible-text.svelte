@@ -10,7 +10,7 @@
   import SearchRow from './search-row.svelte';
   import FootnoteTooltip from './footnote-tooltip.svelte';
   import TipTooltip from './tip-tooltip.svelte';
-  import { normalizeStrong } from '$lib/services/lexicon-service';
+  import { strongNumbers } from '$lib/services/lexicon-service';
   import type { MenuSection } from './module-menu.svelte';
   import {
     appSettingsService,
@@ -79,8 +79,9 @@
 
   /** A word's tooltip: the word and its Strong's number, "beginning · H7225". */
   function wordTip(element: HTMLElement): string | undefined {
-    const number = normalizeStrong(element.dataset.strong ?? '');
-    if (!number) return undefined;
+    const numbers = strongNumbers(element.dataset.strong ?? '');
+    if (numbers.length === 0) return undefined;
+    const number = numbers.join(' + ');
     const word = element.textContent?.trim() ?? '';
     return $_('lexicon.word-tip', { values: { word, number } });
   }

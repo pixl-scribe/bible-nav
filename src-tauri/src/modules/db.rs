@@ -15,8 +15,15 @@ use super::lexicon_tree;
 use super::pins;
 use super::trust::{self, Trust};
 
-/// The Bible module format version this app reads (`module.formatVersion`).
+/// The basic Bible module format version (`module.formatVersion`).
 pub const SUPPORTED_FORMAT_VERSION: i64 = 2;
+
+/// The Bible module format versions this app reads. Format 3 is format 2
+/// whose words may also carry `morph` (a grammar tag) and several Strong's
+/// numbers in `strong`; the generator writes it only for modules that use
+/// them, so an older app refuses such a module as too new instead of
+/// computing a different content root.
+pub const SUPPORTED_FORMAT_VERSIONS: &[i64] = &[SUPPORTED_FORMAT_VERSION, 3];
 
 /// The lexicon module format version this app reads. Each kind of module
 /// counts its format versions separately
@@ -85,7 +92,7 @@ impl ModuleDb {
         trust: &Trust,
     ) -> Result<Self> {
         let manifest =
-            integrity::verify(path, sidecars, file_name, trust, SUPPORTED_FORMAT_VERSION)?;
+            integrity::verify(path, sidecars, file_name, trust, SUPPORTED_FORMAT_VERSIONS)?;
         let uri = format!("{}?immutable=1", file_uri(path));
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY
             | OpenFlags::SQLITE_OPEN_URI
@@ -94,7 +101,7 @@ impl ModuleDb {
         let kind = manifest.module_kind();
         let pin = match kind {
             ModuleKind::Bible => {
-                check_format(&conn)?;
+                check_format(&conn, manifest.module.format_version)?;
                 check_identity(&conn, &manifest)?;
                 pins::check_text(&conn, &manifest, pins::PINNED_EDITIONS)?
             }
@@ -138,8 +145,10 @@ impl ModuleDb {
     }
 }
 
-/// Rejects files that aren't format-2 modules, with a reason a person can read.
-fn check_format(conn: &Connection) -> Result<()> {
+/// Rejects files that aren't Bible modules of a format this app reads, or
+/// whose format isn't the one their manifest gives, with a reason a person
+/// can read.
+fn check_format(conn: &Connection, manifest_format: i64) -> Result<()> {
     for table in REQUIRED_TABLES {
         let exists: bool = conn.query_row(
             "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?1)",
@@ -165,9 +174,14 @@ fn check_format(conn: &Connection) -> Result<()> {
     }
 
     let version: i64 = conn.query_row("SELECT formatVersion FROM module", [], |row| row.get(0))?;
-    if version != SUPPORTED_FORMAT_VERSION {
+    if !SUPPORTED_FORMAT_VERSIONS.contains(&version) {
         return Err(ModuleError::Unsupported(format!(
-            "format version {version} isn't supported (this app reads version {SUPPORTED_FORMAT_VERSION})"
+            "format version {version} isn't supported (this app reads versions {SUPPORTED_FORMAT_VERSIONS:?})"
+        )));
+    }
+    if version != manifest_format {
+        return Err(ModuleError::Untrusted(format!(
+            "it has format version {version}, but its manifest says {manifest_format}"
         )));
     }
     Ok(())
@@ -357,25 +371,42 @@ mod tests {
 
     #[test]
     fn rejects_unknown_format_versions() {
-        let (_dir, path) = fake_module(
+        let (_dir, path) = fake_module(&format_module(4));
+        let error = open_signed(&path, "tst", "1.0.0")
+            .err()
+            .expect("version 4 should be rejected");
+        assert!(
+            error
+                .to_string()
+                .contains("format version 4 isn't supported"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn rejects_a_format_its_manifest_does_not_give() {
+        // Format 3 is read, but this manifest says 2.
+        let (_dir, path) = fake_module(&format_module(3));
+        let error = open_signed(&path, "tst", "1.0.0")
+            .err()
+            .expect("a format that differs from the manifest's should be rejected");
+        assert!(
+            error.to_string().contains("but its manifest says 2"),
+            "{error}"
+        );
+    }
+
+    fn format_module(version: i64) -> String {
+        format!(
             "CREATE TABLE module (formatVersion INTEGER, fetchId TEXT, version TEXT);
-             INSERT INTO module VALUES (3, 'tst', '1.0.0');
+             INSERT INTO module VALUES ({version}, 'tst', '1.0.0');
              CREATE TABLE testaments (id INTEGER);
              CREATE TABLE books (id INTEGER);
              CREATE TABLE chapters (id INTEGER);
              CREATE TABLE paragraphs (id INTEGER);
              CREATE TABLE verses (id INTEGER);
-             CREATE TABLE headings (id INTEGER);",
-        );
-        let error = open_signed(&path, "tst", "1.0.0")
-            .err()
-            .expect("version 3 should be rejected");
-        assert!(
-            error
-                .to_string()
-                .contains("format version 3 isn't supported"),
-            "{error}"
-        );
+             CREATE TABLE headings (id INTEGER);"
+        )
     }
 
     #[test]

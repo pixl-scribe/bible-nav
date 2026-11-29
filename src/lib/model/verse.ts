@@ -4,11 +4,15 @@
  */
 
 /**
- * A word with a Strong's number. See https://ubsicap.github.io/usx/charstyles.html#w
+ * A word with a Strong's number, or several separated by spaces (format 3: a
+ * word the source counts as two, such as ouketi), and in format 3 perhaps
+ * its grammar tag (`|` between possible parsings, `+` between parts).
+ * See https://ubsicap.github.io/usx/charstyles.html#w
  */
 export interface GlossaryWord {
   style: 'w';
   strong: string;
+  morph?: string;
   txt: string;
 }
 

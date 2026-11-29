@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { defaultLexicon, normalizeStrong } from './lexicon-service';
+import {
+  defaultLexicon,
+  normalizeStrong,
+  strongNumbers,
+} from './lexicon-service';
 import type { ModuleSummary } from './module-folder-service.svelte';
 
 describe("Strong's numbers", () => {
@@ -53,5 +57,17 @@ describe('which lexicon a number opens', () => {
   test('none for numbers no lexicon knows', () => {
     expect(defaultLexicon('G26', [kjv, bdb, sh])).toBeUndefined();
     expect(defaultLexicon('H7225', [kjv])).toBeUndefined();
+  });
+});
+
+describe('strongNumbers', () => {
+  test('reads one number or several, normalized', () => {
+    expect(strongNumbers('G0846')).toEqual(['G846']);
+    expect(strongNumbers('G3756 G2089')).toEqual(['G3756', 'G2089']);
+  });
+
+  test('gives nothing if any number cannot be read', () => {
+    expect(strongNumbers('G3756 x')).toEqual([]);
+    expect(strongNumbers('')).toEqual([]);
   });
 });

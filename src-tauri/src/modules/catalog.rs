@@ -8,7 +8,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::db::SUPPORTED_FORMAT_VERSION;
+use super::db::SUPPORTED_FORMAT_VERSIONS;
 use super::error::{ModuleError, Result};
 use super::integrity::{check_manifest, Manifest, ModuleKind};
 use super::pins::{self, Pin};
@@ -179,7 +179,7 @@ fn check_entry(entry: &Entry, trust: &Trust) -> Result<Checked> {
         entry.manifest.as_bytes(),
         &entry.signatures,
         trust,
-        SUPPORTED_FORMAT_VERSION,
+        SUPPORTED_FORMAT_VERSIONS,
     )?;
     if entry.download.name != format!("{}.gz", manifest.file.name) {
         return Err(ModuleError::Untrusted(format!(

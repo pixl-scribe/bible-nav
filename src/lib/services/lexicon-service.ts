@@ -76,6 +76,15 @@ export async function lookUp(
  * zeros, and a letter suffix in lower case ("H0430" is "H430"). The same
  * rule as the generator's and the Rust side's.
  */
+/**
+ * A word's Strong's numbers, normalized, from its `strong` (one number, or
+ * several separated by spaces); empty if any can't be read.
+ */
+export function strongNumbers(raw: string): string[] {
+  const numbers = raw.trim().split(/\s+/).map(normalizeStrong);
+  return numbers.every((n) => n !== undefined) ? (numbers as string[]) : [];
+}
+
 export function normalizeStrong(raw: string): string | undefined {
   const match = /^([HGhg])0*([1-9]\d*)([A-Za-z]?)$/.exec(raw.trim());
   if (!match) return undefined;

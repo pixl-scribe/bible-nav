@@ -230,7 +230,7 @@ mod tests {
                 &crate::modules::integrity::sidecars(&path),
                 "tst-1.0.0.db",
                 trust,
-                2,
+                &[2],
             )
         };
         let revoked = Trust::build(

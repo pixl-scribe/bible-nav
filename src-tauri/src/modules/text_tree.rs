@@ -48,6 +48,10 @@ impl<'de> Deserialize<'de> for Item {
 
 struct ItemVisitor;
 
+
+/// The keys a stored inline item may have.
+const FIELDS: &[&str] = &["style", "strong", "morph", "txt", "children"];
+
 impl<'de> Visitor<'de> for ItemVisitor {
     type Value = Item;
 
@@ -64,27 +68,43 @@ impl<'de> Visitor<'de> for ItemVisitor {
     }
 
     fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Item, A::Error> {
-        let (mut style, mut strong, mut txt, mut children) = (None, None, None, None);
+        let (mut style, mut strong, mut morph, mut txt, mut children) =
+            (None, None, None, None, None);
         while let Some(key) = map.next_key::<std::borrow::Cow<'de, str>>()? {
             match key.as_ref() {
                 "style" => style = Some(map.next_value::<String>()?),
                 "strong" => strong = Some(map.next_value::<String>()?),
+                "morph" => morph = Some(map.next_value::<String>()?),
                 "txt" => txt = Some(map.next_value::<String>()?),
                 "children" => children = Some(map.next_value::<Vec<Item>>()?),
-                _ => {
-                    map.next_value::<de::IgnoredAny>()?;
-                }
+                // Any other key fails (spec, "Inline content"): skipping it
+                // would give a different content root without saying why.
+                other => return Err(de::Error::unknown_field(other, FIELDS)),
             }
         }
         let style = style.ok_or_else(|| de::Error::missing_field("style"))?;
         if style == "w" {
             let strong = strong.ok_or_else(|| de::Error::missing_field("strong"))?;
             let txt = txt.ok_or_else(|| de::Error::missing_field("txt"))?;
+            if children.is_some() {
+                return Err(de::Error::unknown_field("children", FIELDS));
+            }
+            // Attributes in name order: morph before strong.
+            let mut attributes = Vec::with_capacity(2);
+            if let Some(morph) = morph {
+                attributes.push(("morph".into(), morph));
+            }
+            attributes.push(("strong".into(), strong));
             return Ok(Item::Element {
                 style,
-                attributes: vec![("strong".into(), strong)],
+                attributes,
                 children: vec![Item::Text(txt)],
             });
+        }
+        if strong.is_some() || morph.is_some() || txt.is_some() {
+            return Err(de::Error::custom(format!(
+                "only a word (w) has strong, morph or txt, not {style}"
+            )));
         }
         let children = children.ok_or_else(|| de::Error::missing_field("children"))?;
         Ok(Item::Element {
@@ -389,6 +409,65 @@ mod tests {
         let mut out = Vec::new();
         encode(&mut out, &text("Hi"));
         assert_eq!(out, [b't', 0, 0, 0, 2, b'H', b'i']);
+    }
+
+    #[test]
+    fn a_word_with_a_grammar_tag_puts_morph_before_strong() {
+        let items: Vec<Item> = serde_json::from_str(
+            r#"[{"style":"w","strong":"G3756 G2089","morph":"PRT-N+ADV","txt":"x"}]"#,
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        encode(&mut out, &items[0]);
+        let mut expected = vec![b'e', 0, 0, 0, 1, b'w', 0, 0, 0, 2];
+        for (name, value) in [("morph", "PRT-N+ADV"), ("strong", "G3756 G2089")] {
+            expected.extend((name.len() as u32).to_be_bytes());
+            expected.extend(name.as_bytes());
+            expected.extend((value.len() as u32).to_be_bytes());
+            expected.extend(value.as_bytes());
+        }
+        expected.extend([0, 0, 0, 1, b't', 0, 0, 0, 1, b'x']);
+        assert_eq!(out, expected);
+    }
+
+    #[test]
+    fn an_unknown_key_fails_instead_of_being_skipped() {
+        for json in [
+            r#"[{"style":"w","strong":"G1","lemma":"x","txt":"x"}]"#,
+            r#"[{"style":"add","children":[],"morph":"x"}]"#,
+        ] {
+            assert!(serde_json::from_str::<Vec<Item>>(json).is_err(), "{json}");
+        }
+    }
+
+    #[test]
+    fn opens_the_generated_scrivener_tr() {
+        // A format-3 module: words with grammar tags and several numbers.
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../bible-nav-modules/exports/grc_scrivener-1.0.0.db");
+        if !path.exists() {
+            eprintln!("skipped: no grc_scrivener export");
+            return;
+        }
+        // Opening it computes both roots and compares them with the manifest's.
+        let db = crate::modules::db::ModuleDb::open_checked(
+            &path,
+            &crate::modules::integrity::sidecars(&path),
+            "grc_scrivener-1.0.0.db",
+            &crate::modules::trust::Trust::only(
+                &[
+                    crate::modules::keys::built_in_module_keys(),
+                    vec![crate::modules::keys::development_key()],
+                ]
+                .concat(),
+            ),
+        )
+        .unwrap();
+        let version: i64 = db
+            .conn()
+            .query_row("SELECT formatVersion FROM module", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 3);
     }
 }
 

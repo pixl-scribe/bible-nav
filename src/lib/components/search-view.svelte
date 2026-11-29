@@ -17,10 +17,7 @@
   import BibleText from './bible-text.svelte';
   import ParallelPane from './parallel-pane.svelte';
   import LexiconMissing from './lexicon-missing.svelte';
-  import {
-    defaultLexicon,
-    normalizeStrong,
-  } from '$lib/services/lexicon-service';
+  import { defaultLexicon, strongNumbers } from '$lib/services/lexicon-service';
 
   let {
     tab,
@@ -111,7 +108,9 @@
       if (!target) return;
       const selection = window.getSelection();
       if (selection && !selection.isCollapsed) return;
-      const strong = normalizeStrong(target.dataset.strong ?? '');
+      // A word with several numbers (ouketi) opens its first for now;
+      // choosing between them comes with original-language word clicks.
+      const strong = strongNumbers(target.dataset.strong ?? '')[0];
       if (!strong) return;
       const word = target.textContent?.trim() ?? '';
       const lexicon = defaultLexicon(

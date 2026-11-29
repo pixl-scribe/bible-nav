@@ -155,7 +155,7 @@ pub fn verify(
     sidecars: &Sidecars,
     file_name: &str,
     trust: &Trust,
-    format_version: i64,
+    format_versions: &[i64],
 ) -> Result<Manifest> {
     let manifest_bytes = fs::read(&sidecars.manifest).map_err(|_| {
         untrusted(format!(
@@ -169,7 +169,7 @@ pub fn verify(
             display_name(&sidecars.signatures)
         ))
     })?;
-    let manifest = check_manifest(&manifest_bytes, &signatures, trust, format_version)?;
+    let manifest = check_manifest(&manifest_bytes, &signatures, trust, format_versions)?;
     if manifest.file.name != file_name {
         return Err(untrusted(format!(
             "its manifest is for {}, not {file_name}",
@@ -187,7 +187,7 @@ pub fn check_manifest(
     manifest_bytes: &[u8],
     signatures: &str,
     trust: &Trust,
-    format_version: i64,
+    format_versions: &[i64],
 ) -> Result<Manifest> {
     check_signatures(manifest_bytes, signatures, trust)?;
     let manifest: Manifest = serde_json::from_slice(manifest_bytes)
@@ -198,14 +198,14 @@ pub fn check_manifest(
         ));
     }
     // Each kind of module has its own format version and its own section:
-    // `format_version` is the Bible format this caller reads.
+    // `format_versions` are the Bible formats this caller reads.
     let (wanted, sections_ok) = match manifest.module.module_type.as_deref() {
         None | Some("bible") => (
-            format_version,
+            format_versions,
             manifest.text.is_some() && manifest.entries.is_none(),
         ),
         Some("lexicon") => (
-            LEXICON_FORMAT_VERSION,
+            &[LEXICON_FORMAT_VERSION][..],
             manifest.entries.is_some() && manifest.text.is_none(),
         ),
         Some(other) => {
@@ -219,9 +219,9 @@ pub fn check_manifest(
             "its manifest doesn't have the sections its kind of module needs".into(),
         ));
     }
-    if manifest.module.format_version != wanted {
+    if !wanted.contains(&manifest.module.format_version) {
         return Err(ModuleError::Unsupported(format!(
-            "format version {} isn't supported (this app reads version {wanted})",
+            "format version {} isn't supported (this app reads versions {wanted:?})",
             manifest.module.format_version
         )));
     }
@@ -388,7 +388,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap();
         assert_eq!(manifest.module.id, "tst");
@@ -404,7 +404,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[other.verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(
@@ -423,7 +423,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(error.to_string().contains("damaged or altered"), "{error}");
@@ -443,7 +443,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(
@@ -461,7 +461,7 @@ mod tests {
             &sidecars(&path),
             "tst-2.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(error.to_string().contains("manifest is for"), "{error}");
@@ -475,7 +475,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(
@@ -495,7 +495,7 @@ mod tests {
             &sidecars(&path),
             "tst-1.0.0.db",
             &Trust::only(&[test_key().verifying_key()]),
-            FORMAT,
+            &[FORMAT],
         )
         .unwrap_err();
         assert!(error.to_string().contains("format version 3"), "{error}");
@@ -526,7 +526,7 @@ mod tests {
             &sidecars(&path),
             &name,
             &crate::modules::trust::current(),
-            FORMAT,
+            &[FORMAT],
         )
         .expect("the bundled KJV should match its manifest");
     }
