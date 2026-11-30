@@ -48,9 +48,8 @@ impl<'de> Deserialize<'de> for Item {
 
 struct ItemVisitor;
 
-
 /// The keys a stored inline item may have.
-const FIELDS: &[&str] = &["style", "strong", "morph", "txt", "children"];
+const FIELDS: &[&str] = &["style", "strong", "lemma", "morph", "txt", "children"];
 
 impl<'de> Visitor<'de> for ItemVisitor {
     type Value = Item;
@@ -68,12 +67,13 @@ impl<'de> Visitor<'de> for ItemVisitor {
     }
 
     fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Item, A::Error> {
-        let (mut style, mut strong, mut morph, mut txt, mut children) =
-            (None, None, None, None, None);
+        let (mut style, mut strong, mut lemma, mut morph, mut txt, mut children) =
+            (None, None, None, None, None, None);
         while let Some(key) = map.next_key::<std::borrow::Cow<'de, str>>()? {
             match key.as_ref() {
                 "style" => style = Some(map.next_value::<String>()?),
                 "strong" => strong = Some(map.next_value::<String>()?),
+                "lemma" => lemma = Some(map.next_value::<String>()?),
                 "morph" => morph = Some(map.next_value::<String>()?),
                 "txt" => txt = Some(map.next_value::<String>()?),
                 "children" => children = Some(map.next_value::<Vec<Item>>()?),
@@ -89,8 +89,11 @@ impl<'de> Visitor<'de> for ItemVisitor {
             if children.is_some() {
                 return Err(de::Error::unknown_field("children", FIELDS));
             }
-            // Attributes in name order: morph before strong.
-            let mut attributes = Vec::with_capacity(2);
+            // Attributes in name order: lemma, morph, strong.
+            let mut attributes = Vec::with_capacity(3);
+            if let Some(lemma) = lemma {
+                attributes.push(("lemma".into(), lemma));
+            }
             if let Some(morph) = morph {
                 attributes.push(("morph".into(), morph));
             }
@@ -101,9 +104,9 @@ impl<'de> Visitor<'de> for ItemVisitor {
                 children: vec![Item::Text(txt)],
             });
         }
-        if strong.is_some() || morph.is_some() || txt.is_some() {
+        if strong.is_some() || lemma.is_some() || morph.is_some() || txt.is_some() {
             return Err(de::Error::custom(format!(
-                "only a word (w) has strong, morph or txt, not {style}"
+                "only a word (w) has strong, lemma, morph or txt, not {style}"
             )));
         }
         let children = children.ok_or_else(|| de::Error::missing_field("children"))?;
@@ -431,9 +434,29 @@ mod tests {
     }
 
     #[test]
+    fn a_word_with_a_lemma_puts_lemma_morph_strong_in_name_order() {
+        let items: Vec<Item> = serde_json::from_str(
+            r#"[{"style":"w","strong":"G3056","lemma":"logos","morph":"N-NSM","txt":"x"}]"#,
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        encode(&mut out, &items[0]);
+        let mut expected = vec![b'e', 0, 0, 0, 1, b'w', 0, 0, 0, 3];
+        for (name, value) in [("lemma", "logos"), ("morph", "N-NSM"), ("strong", "G3056")] {
+            expected.extend((name.len() as u32).to_be_bytes());
+            expected.extend(name.as_bytes());
+            expected.extend((value.len() as u32).to_be_bytes());
+            expected.extend(value.as_bytes());
+        }
+        expected.extend([0, 0, 0, 1, b't', 0, 0, 0, 1, b'x']);
+        assert_eq!(out, expected);
+    }
+
+    #[test]
     fn an_unknown_key_fails_instead_of_being_skipped() {
         for json in [
-            r#"[{"style":"w","strong":"G1","lemma":"x","txt":"x"}]"#,
+            r#"[{"style":"w","strong":"G1","gloss":"x","txt":"x"}]"#,
+            r#"[{"style":"add","children":[],"lemma":"x"}]"#,
             r#"[{"style":"add","children":[],"morph":"x"}]"#,
         ] {
             assert!(serde_json::from_str::<Vec<Item>>(json).is_err(), "{json}");
