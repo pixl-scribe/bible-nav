@@ -10,8 +10,10 @@
    * clicked; headings have no footnotes and leave it out. `marks`, for a
    * word search, is a pattern for the matched words, which are wrapped in
    * <mark> without changing the text. A word with a Strong's number keeps
-   * it in `data-strong`: its search handles every click and hover on such
-   * words at once (search-view.svelte), so no word needs listeners of its
+   * it in `data-strong`, and an original-language word its dictionary form
+   * and grammar code in `data-lemma` and `data-morph`: its search handles
+   * every click and hover on such words at once (search-view.svelte, and
+   * the tooltip in bible-text.svelte), so no word needs listeners of its
    * own.
    */
   import type { VerseChild } from '$lib/model/verse';
@@ -36,7 +38,9 @@
       item
     )}{:else if item.style === 'w'}<span
       class="word"
-      data-strong={item.strong || undefined}>{@render text(item.txt)}</span
+      data-strong={item.strong || undefined}
+      data-lemma={item.lemma || undefined}
+      data-morph={item.morph || undefined}>{@render text(item.txt)}</span
     >{:else if item.style === 'f'}<Footnote
       note={item}
       {sid}

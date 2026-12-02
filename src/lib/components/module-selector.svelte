@@ -9,6 +9,7 @@
   import { _ } from 'svelte-i18n';
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
   import ModuleMenu, { type MenuSection } from './module-menu.svelte';
+  import { testamentScope } from '$lib/services/testament-scope';
 
   let {
     moduleId,
@@ -38,6 +39,7 @@
           key: module.id,
           abbreviation: module.abbreviation,
           name: module.name,
+          scope: testamentScope(module.testaments, $_),
           detail: $_('module-menu.language-version', {
             values: { language: module.language, version: module.version },
           }),

@@ -11,6 +11,9 @@
   import FootnoteTooltip from './footnote-tooltip.svelte';
   import TipTooltip from './tip-tooltip.svelte';
   import { strongNumbers } from '$lib/services/lexicon-service';
+  import { describeMorph } from '$lib/services/morphology';
+  import { glossOf } from '$lib/services/word-gloss';
+  import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
   import type { MenuSection } from './module-menu.svelte';
   import {
     appSettingsService,
@@ -48,6 +51,7 @@
     onToggleParallel,
     parallelMenu,
     showSearch = true,
+    follows = false,
     startSid,
     selectorLabel,
     onModuleChange,
@@ -60,6 +64,11 @@
     parallelMenu?: MenuSection[];
     /** A parallel text shows no search box, only the Bible selector. */
     showSearch?: boolean;
+    /**
+     * This text follows another (a parallel text): where the main text's
+     * book isn't in this Bible, it waits with a note.
+     */
+    follows?: boolean;
     /** Where to start, such as the main text's verse for a parallel text. */
     startSid?: string;
     /** What the selector chooses for, such as "Bible for this search". */
@@ -77,19 +86,69 @@
   const textMaxWidth = $derived(textMaxWidths[appSettingsService.textWidth]);
   let scrollableElement = $state<HTMLElement | undefined>();
 
-  /** A word's tooltip: the word and its Strong's number, "beginning · H7225". */
+  /**
+   * The note shown where the place's book isn't in this Bible: what the
+   * Bible holds, and, for a parallel text, that it will follow along again.
+   */
+  const missingNote = $derived.by(() => {
+    const svc = bibleTextService;
+    const coverage = svc?.coverage;
+    if (!svc?.missing || !coverage) return undefined;
+    const values = {
+      module: svc.moduleName,
+      first: coverage.first,
+      last: coverage.last,
+    };
+    return {
+      text: $_(`text.missing.${coverage.testament}`, { values }),
+      follow: $_(`text.missing.follow-${coverage.testament}`, { values }),
+      go: $_('text.missing.go', { values: { chapter: coverage.firstChapter } }),
+    };
+  });
+
+  /**
+   * A word's tooltip. In a translation, the word and its Strong's number:
+   * "beginning · H7225". In the Greek or Hebrew text, three lines: the
+   * word; its dictionary form, number and, if Strong's is installed, the
+   * words the KJV uses for it; its grammar in plain words.
+   *
+   *   ἐκήρυσσεν
+   *   κηρύσσω (G2784) · preach(-er), proclaim, publish
+   *   verb · imperfect active indicative · 3rd person singular
+   */
   function wordTip(element: HTMLElement): string | undefined {
     const numbers = strongNumbers(element.dataset.strong ?? '');
     if (numbers.length === 0) return undefined;
     const number = numbers.join(' + ');
     const word = element.textContent?.trim() ?? '';
-    return $_('lexicon.word-tip', { values: { word, number } });
+    const { lemma, morph } = element.dataset;
+    if (!lemma && !morph) {
+      return $_('lexicon.word-tip', { values: { word, number } });
+    }
+    const modules = moduleFolderService.status?.modules ?? [];
+    const glosses = numbers.map((n) => glossOf(n, modules));
+    const gloss = glosses.every((g) => g) ? glosses.join(' + ') : undefined;
+    const lemmaText = lemma ? lemma.split(' ').join(' + ') : '';
+    const lines = [
+      word,
+      gloss
+        ? $_(lemma ? 'word.tip-lemma-gloss' : 'word.tip-number-gloss', {
+            values: { lemma: lemmaText, number, gloss },
+          })
+        : lemma
+          ? $_('word.tip-lemma', { values: { lemma: lemmaText, number } })
+          : number,
+    ];
+    const grammar = morph && describeMorph(morph, $_);
+    if (grammar) lines.push(grammar);
+    return lines.join('\n');
   }
 
   onMount(() => {
     bibleTextService = new BibleTextService(
       untrack(() => moduleId),
-      untrack(() => startSid)
+      untrack(() => startSid),
+      untrack(() => follows)
     );
     service = bibleTextService;
   });
@@ -127,8 +186,11 @@
    * top line. A verse that ends on the top line counts as passed: in
    * paragraph grouping that line also starts the next verse, and going to a
    * verse puts its first line at the top, so both panes then name the same
-   * verse. Every verse is marked with `data-sid` over its whole text, in
-   * reading order, so a binary search finds it quickly.
+   * verse. But a verse that both starts and ends on the top line is the one
+   * at the top (Matthew 1:1 at the start of the TR, a short verse on one
+   * line), unless the reader was just taken to the verse after it, which
+   * starts on that line too. Every verse is marked with `data-sid` over its
+   * whole text, in reading order, so a binary search finds it quickly.
    */
   function measureTop() {
     if (!scrollableElement || !bibleTextService) return;
@@ -141,15 +203,26 @@
       scrollableElement.querySelectorAll<HTMLElement>('[data-sid]');
     let low = 0;
     let high = verses.length - 1;
-    let found: HTMLElement | undefined;
+    let index = -1;
     while (low <= high) {
       const middle = (low + high) >> 1;
       if (verses[middle].getBoundingClientRect().bottom > top) {
-        found = verses[middle];
+        index = middle;
         high = middle - 1;
       } else {
         low = middle + 1;
       }
+    }
+    let found = index >= 0 ? verses[index] : undefined;
+    const before = index > 0 ? verses[index - 1] : undefined;
+    if (
+      found &&
+      before &&
+      found.dataset.sid !== placedSid &&
+      before.getBoundingClientRect().top >=
+        scrollableElement.getBoundingClientRect().top - 1
+    ) {
+      found = before;
     }
     const sid = found?.dataset.sid;
     if (found && sid) {
@@ -163,6 +236,13 @@
     }
     if (sid && bibleTextService.topSid !== sid) bibleTextService.topSid = sid;
   }
+
+  /**
+   * The verse the pane was last taken to (a search, the picker, keeping in
+   * step), until the reader scrolls: it names the top while its first line
+   * is there, though an earlier verse may start on that line too.
+   */
+  let placedSid: string | undefined;
 
   /**
    * The verse at the top and how far it's scrolled past the top edge, as a
@@ -408,6 +488,7 @@
   // made by the code don't, so the two panes can't steer each other in turn.
   const leadEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
   function onLead() {
+    placedSid = undefined;
     bibleTextService?.lead();
     // The reader's own scrolling takes over from a smooth scroll.
     endGlide();
@@ -469,6 +550,7 @@
       }
       if (svc.scrollTarget !== target) return;
       svc.scrollTarget = undefined;
+      placedSid = target.sid;
       if (target.smooth) {
         // A chapter's start goes to the top: centring a whole chapter
         // would show its middle instead of verse 1.
@@ -593,6 +675,26 @@
           {#each bibleTextService.listVerses as verse (verse.sid)}
             <Verse {verse} {bibleTextService} />
           {/each}
+        {/if}
+        {#if missingNote && !bibleTextService?.loading}
+          <!-- The place's book isn't in this Bible (Genesis in the TR). -->
+          <div
+            role="status"
+            class="mx-auto my-16 flex max-w-prose flex-col items-center gap-3 px-4 text-center text-base text-base-content/80"
+          >
+            <p>{missingNote.text}</p>
+            {#if follows}
+              <p class="text-sm text-base-content/60">{missingNote.follow}</p>
+            {:else}
+              <button
+                type="button"
+                class="btn btn-sm btn-primary btn-soft"
+                onclick={() => bibleTextService?.goToFirst()}
+              >
+                {missingNote.go}
+              </button>
+            {/if}
+          </div>
         {/if}
       </div>
     </div>

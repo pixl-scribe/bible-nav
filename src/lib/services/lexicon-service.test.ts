@@ -32,6 +32,7 @@ function module(id: string, lookups: string[]): ModuleSummary {
     abbreviation: id,
     moduleType: lookups.length ? 'lexicon' : 'bible',
     hasNotes: false,
+    testaments: [],
     lookups,
     version: '1.0.0',
     file: `${id}-1.0.0.db`,

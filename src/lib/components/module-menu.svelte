@@ -1,8 +1,12 @@
 <script lang="ts" module>
+  import type { TestamentScope } from '$lib/services/testament-scope';
+
   export interface MenuItem {
     key: string;
     abbreviation: string;
     name: string;
+    /** A Bible with one testament only: "NT", said in full in its tip. */
+    scope?: TestamentScope;
     /** Smaller text after the name, such as "English · v1.2.0" or "Open". */
     detail?: string;
     checked?: boolean;
@@ -89,7 +93,16 @@
       >
         <span class="w-12 shrink-0 font-bold">{item.abbreviation}</span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate">{item.name}</span>
+          <span class="flex min-w-0 items-center gap-2">
+            <span class="truncate">{item.name}</span>
+            {#if item.scope}
+              <span
+                class="badge badge-sm shrink-0 border-base-content/20 bg-transparent text-base-content/70"
+                title={item.scope.tip}
+                aria-label={item.scope.tip}>{item.scope.label}</span
+              >
+            {/if}
+          </span>
           {#if item.detail}
             <span class="text-xs text-base-content/60">{item.detail}</span>
           {/if}

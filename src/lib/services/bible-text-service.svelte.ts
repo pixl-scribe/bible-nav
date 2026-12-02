@@ -54,6 +54,14 @@ export interface ScrollTarget {
 
 export type { GroupingMode };
 
+/**
+ * What to do when a place's book isn't in this Bible (Genesis in the TR):
+ * 'first' opens at the Bible's first chapter (a new tab, a Bible switched),
+ * 'note' shows a note saying what the Bible has (a place the reader asked
+ * for, or the main text's place for a parallel text).
+ */
+export type IfMissing = 'first' | 'note';
+
 /** Where reading starts. */
 const startSid = 'GEN 1:1';
 /** Verses loaded at a time in a list. */
@@ -85,6 +93,19 @@ export default class BibleTextService {
   public outline = $state<BookOutline[]>([]);
   /** The last load's error, for `errorMessage` to describe. */
   public loadError = $state<unknown>(undefined);
+  /**
+   * A place asked for whose book this Bible doesn't have, such as
+   * 'GEN 1:1' in the New Testament only TR: the pane says so instead of
+   * showing text.
+   */
+  public missing = $state<string | undefined>();
+  /**
+   * This text follows another (a parallel text): where the main text's
+   * book isn't here, it waits with a note rather than going elsewhere.
+   */
+  public readonly follows: boolean;
+  /** The books and outline of the module, once loaded. */
+  private booksReady: Promise<void>;
 
   // This field is only modified by user search input.
   public searchInput = $state<string>('');
@@ -144,14 +165,19 @@ export default class BibleTextService {
   /**
    * @param moduleId the module to read.
    * @param start a verse to start at, such as the main text's place when a
-   *   parallel text opens; otherwise Genesis 1:1.
+   *   parallel text opens; otherwise Genesis 1:1 (or this Bible's first
+   *   verse, if it has no Genesis).
+   * @param follows this text follows another (a parallel text).
    */
-  constructor(moduleId: string, start?: string) {
+  constructor(moduleId: string, start?: string, follows = false) {
     this.moduleId = moduleId;
+    this.follows = follows;
     this.moduleDbService = new ModuleDbService(moduleId);
     this.getModule().catch((err) => (this.loadError = err));
-    this.getBooks().catch((err) => (this.loadError = err));
-    this.openAt(start ?? startSid);
+    this.booksReady = this.getBooks().catch((err) => {
+      this.loadError = err;
+    });
+    this.openAt(start ?? startSid, start ? 'note' : 'first');
 
     // Search only when the words change. The first run sees the empty box
     // the pane starts with: searching then would count as clearing a search
@@ -215,6 +241,7 @@ export default class BibleTextService {
    * 'GEN 5'; undefined at either end of the module.
    */
   public chapterStep(step: 1 | -1): string | undefined {
+    if (this.missing) return undefined;
     return adjacentChapter(this.outline, this.placeChapter, step);
   }
 
@@ -263,9 +290,14 @@ export default class BibleTextService {
   /**
    * Shows chapters from verse `sid` (or the nearest verse this module has):
    * loads its chapter and brings the verse to the top. The pane then loads
-   * the chapters around it.
+   * the chapters around it. If this Bible doesn't have the book,
+   * `ifMissing` says whether to open at its first chapter instead or show
+   * a note (a text that follows another always shows the note).
    */
-  public async openAt(sid: string): Promise<void> {
+  public async openAt(
+    sid: string,
+    ifMissing: IfMissing = 'note'
+  ): Promise<void> {
     const seq = ++this.loadSeq;
     this.mode = 'chapters';
     this.listSource = undefined;
@@ -273,9 +305,18 @@ export default class BibleTextService {
     this.listVerses = [];
     this.loading = true;
     try {
-      const target = (await this.moduleDbService.nearestSid(sid)) ?? sid;
+      let target = await this.moduleDbService.nearestSid(sid);
+      if (!target && ifMissing === 'first' && !this.follows) {
+        target = await this.firstSid();
+      }
+      if (seq !== this.loadSeq) return;
+      if (!target) {
+        this.showMissing(sid);
+        return;
+      }
       const chapter = await this.moduleDbService.getChapter(target);
       if (seq !== this.loadSeq) return;
+      this.missing = undefined;
       this.chapters = chapter ? [chapter] : [];
       this.loadError = undefined;
       this.scrollTarget = { sid: target };
@@ -284,6 +325,63 @@ export default class BibleTextService {
     } finally {
       if (seq === this.loadSeq) this.loading = false;
     }
+  }
+
+  /** Says the book of `sid` isn't in this Bible, in place of text. */
+  private showMissing(sid: string): void {
+    this.missing = sid;
+    this.chapters = [];
+    this.topSid = undefined;
+    this.scrollTarget = undefined;
+    this.loadError = undefined;
+  }
+
+  /** This Bible's first verse, such as 'MAT 1:1' in the TR. */
+  public async firstSid(): Promise<string | undefined> {
+    await this.booksReady;
+    const first = this.outline[0];
+    return first
+      ? this.moduleDbService.nearestSid(`${first.code} 1:1`)
+      : undefined;
+  }
+
+  /**
+   * What this Bible holds, for the note shown where a book isn't here:
+   * which testament if only one, and its first and last books' names.
+   */
+  public get coverage():
+    | {
+        testament: 'nt' | 'ot' | 'other';
+        first: string;
+        last: string;
+        firstChapter: string;
+      }
+    | undefined {
+    const first = this.outline[0];
+    const last = this.outline[this.outline.length - 1];
+    if (!first || !last) return undefined;
+    const codes = Object.values(this.books)
+      .map((book) => book.testamentCode)
+      .filter((code, index, all) => all.indexOf(code) === index);
+    const testament =
+      codes.length === 1 && codes[0] === 'NT'
+        ? 'nt'
+        : codes.length === 1 && codes[0] === 'OT'
+          ? 'ot'
+          : 'other';
+    const name = (code: string) => this.books[code]?.toc2 ?? code;
+    return {
+      testament,
+      first: name(first.code),
+      last: name(last.code),
+      firstChapter: `${name(first.code)} 1`,
+    };
+  }
+
+  /** Goes to this Bible's first chapter, from the note where a book isn't here. */
+  public async goToFirst(): Promise<void> {
+    const sid = await this.firstSid();
+    if (sid) this.goTo(sid);
   }
 
   /**
@@ -341,12 +439,23 @@ export default class BibleTextService {
     this.listSids = [];
     this.listVerses = [];
     this.chapters = [];
+    this.missing = undefined;
     this.loading = true;
     try {
       const sids = await this.listSidsFor(source);
       if (seq !== this.loadSeq) return;
       this.listSids = sids;
       await this.openListAt(at ? sids.indexOf(at) : -1, seq);
+      // References (or another text's verses) none of which this Bible
+      // has, such as "Gen 1:1-5" in the TR: say so, as for a place. A word
+      // search that finds nothing has its own summary.
+      if (
+        seq === this.loadSeq &&
+        source.kind !== 'text' &&
+        this.listVerses.length === 0
+      ) {
+        this.showMissing(sids[0] ?? 'list');
+      }
     } catch (err) {
       if (seq === this.loadSeq) this.loadError = err;
     } finally {
@@ -496,6 +605,12 @@ export default class BibleTextService {
    */
   public async align(sid: string): Promise<void> {
     if (this.mode === 'chapters') {
+      // Still in a book this Bible lacks: keep the note, without asking
+      // the module again at every verse the main text passes.
+      if (this.missing && this.missing.split(' ')[0] === sid.split(' ')[0]) {
+        this.missing = sid;
+        return;
+      }
       if (this.hasChapterOf(sid)) {
         this.scrollTarget = { sid };
       } else {
@@ -524,7 +639,7 @@ export default class BibleTextService {
     const jumped = this.jumpedSid;
     this.jumpedSid = undefined;
     if (!jumped) {
-      this.openAt(this.browseSid);
+      this.openAt(this.browseSid, 'first');
       return;
     }
     recentPlaces.add(this.browseSid);
@@ -566,13 +681,14 @@ export default class BibleTextService {
     this.moduleId = moduleId;
     this.moduleDbService = new ModuleDbService(moduleId);
     this.loadError = undefined;
+    this.booksReady = this.getBooks();
     try {
-      await Promise.all([this.getModule(), this.getBooks()]);
+      await Promise.all([this.getModule(), this.booksReady]);
     } catch (err) {
       this.loadError = err;
     }
     if (this.mode === 'chapters') {
-      await this.openAt(this.topSid ?? this.browseSid);
+      await this.openAt(this.topSid ?? this.missing ?? this.browseSid, 'first');
     } else if (this.listSource) {
       // A word search runs again in the new Bible, whose words differ.
       await this.showList(this.listSource, this.topSid);

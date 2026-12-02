@@ -17,6 +17,8 @@ export interface ModuleSummary {
   moduleType: string;
   /** Whether it has footnotes, so a Notes tab can be offered. */
   hasNotes: boolean;
+  /** A Bible's testaments, "OT" and/or "NT", in order; empty for a lexicon. */
+  testaments: string[];
   /**
    * For a lexicon, what it can be found by: "strong:H" (Strong's Hebrew
    * numbers), "strong:G", or "lemma:grc". Empty for a Bible.

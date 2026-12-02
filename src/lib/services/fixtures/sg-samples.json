@@ -1,0 +1,135 @@
+{
+  "note": "Real rows of eng_strongs_grc 1.0.0 (Strong's Greek, Ulrik Sandborg-Petersen's XML 1.9), copied from the module, for tests.",
+  "entries": [
+    {
+      "key": "G2784",
+      "headword": "κηρύσσω",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "kērýssō",
+      "pronunciation": "kay-roos'-so",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"of uncertain affinity;\"]},{\"style\":\"def\",\"children\":[\"to herald (as a public crier), especially divine truth (the gospel)\"]},{\"style\":\"kjv\",\"children\":[\"preacher(-er), proclaim, publish.\"]}]"
+    },
+    {
+      "key": "G3004",
+      "headword": "λέγω",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "légō",
+      "pronunciation": "leg'-o",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"a primary verb;\"]},{\"style\":\"def\",\"children\":[\"properly, to \\\"lay\\\" forth, i.e. (figuratively) relate (in words (usually of systematic or set discourse; whereas \",{\"style\":\"ref\",\"strong\":\"G2036\",\"children\":[\"ἔπω\"]},\" and \",{\"style\":\"ref\",\"strong\":\"G5346\",\"children\":[\"φημί\"]},\" generally refer to an individual expression or speech respectively; while \",{\"style\":\"ref\",\"strong\":\"G4483\",\"children\":[\"ῥέω\"]},\" is properly to break silence merely, and \",{\"style\":\"ref\",\"strong\":\"G2980\",\"children\":[\"λαλέω\"]},\" means an extended or random harangue)); by implication, to mean\"]},{\"style\":\"kjv\",\"children\":[\"ask, bid, boast, call, describe, give out, name, put forth, say(-ing, on), shew, speak, tell, utter.\"]}]"
+    },
+    {
+      "key": "G2532",
+      "headword": "καί",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "kaí",
+      "pronunciation": "kahee",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"apparently, a primary particle, having a copulative and sometimes also a cumulative force;\"]},{\"style\":\"def\",\"children\":[\"and, also, even, so then, too, etc.; often used in connection (or composition) with other particles or small words\"]},{\"style\":\"kjv\",\"children\":[\"and, also, both, but, even, for, if, or, so, that, then, therefore, when, yet.\"]}]"
+    },
+    {
+      "key": "G3588",
+      "headword": "ὁ",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "ho",
+      "pronunciation": "ho",
+      "allCited": false,
+      "body": "[{\"style\":\"form\",\"children\":[\", including the feminine \",{\"style\":\"word\",\"lang\":\"grc\",\"pronunciation\":\"hay\",\"translit\":\"hē\",\"children\":[\"ἡ\"]},\", and the neuter \",{\"style\":\"word\",\"lang\":\"grc\",\"pronunciation\":\"to\",\"translit\":\"tó\",\"children\":[\"τό\"]},\" in all their inflections;\"]},{\"style\":\"deriv\",\"children\":[\"the definite article;\"]},{\"style\":\"def\",\"children\":[\"the (sometimes to be supplied, at others omitted, in English idiom)\"]},{\"style\":\"kjv\",\"children\":[\"the, this, that, one, he, she, it, etc.\"]}]"
+    },
+    {
+      "key": "G1223",
+      "headword": "διά",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "diá",
+      "pronunciation": "dee-ah'",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"a primary preposition denoting the channel of an act;\"]},{\"style\":\"def\",\"children\":[\"through (in very wide applications, local, causal, or occasional)\"]},{\"style\":\"kjv\",\"children\":[\"after, always, among, at, to avoid, because of (that), briefly, by, for (cause) … fore, from, in, by occasion of, of, by reason of, for sake, that, thereby, therefore, X though, through(-out), to, wherefore, with (-in).\"]},{\"style\":\"note\",\"children\":[\"In composition it retains the same general importance.\"]}]"
+    },
+    {
+      "key": "G5101",
+      "headword": "τίς",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "tís",
+      "pronunciation": "tis",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"probably emphatic of \",{\"style\":\"ref\",\"strong\":\"G5100\",\"children\":[\"τὶς\"]},\";\"]},{\"style\":\"def\",\"children\":[\"an interrogative pronoun, who, which or what (in direct or indirect questions)\"]},{\"style\":\"kjv\",\"children\":[\"every man, how (much), + no(-ne, thing), what (manner, thing), where (-by, -fore, -of, -unto, -with, -withal), whether, which, who(-m, -se), why.\"]}]"
+    },
+    {
+      "key": "G3765",
+      "headword": "οὐκέτι",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "oukéti",
+      "pronunciation": "ook-et'-ee",
+      "allCited": false,
+      "body": "[{\"style\":\"form\",\"children\":[\", also (separately) \",{\"style\":\"word\",\"lang\":\"grc\",\"pronunciation\":\"ook et'-ee\",\"translit\":\"ouk éti\",\"children\":[\"οὐκ ἔτι\"]}]},{\"style\":\"deriv\",\"children\":[\"from \",{\"style\":\"ref\",\"strong\":\"G3756\",\"children\":[\"οὐ\"]},\" and \",{\"style\":\"ref\",\"strong\":\"G2089\",\"children\":[\"ἔτι\"]},\";\"]},{\"style\":\"def\",\"children\":[\"not yet, no longer\"]},{\"style\":\"kjv\",\"children\":[\"after that (not), (not) any more, henceforth (hereafter) not, no longer (more), not as yet (now), now no more (not), yet (not).\"]}]"
+    },
+    {
+      "key": "G2316",
+      "headword": "θεός",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "theós",
+      "pronunciation": "theh'-os",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"of uncertain affinity;\"]},{\"style\":\"def\",\"children\":[\"a deity, especially (with \",{\"style\":\"ref\",\"strong\":\"G3588\",\"children\":[\"ὁ\"]},\") the supreme Divinity; figuratively, a magistrate; by Hebraism, very\"]},{\"style\":\"kjv\",\"children\":[\"X exceeding, God, god(-ly, -ward).\"]}]"
+    },
+    {
+      "key": "G846",
+      "headword": "αὐτός",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "autós",
+      "pronunciation": "ow-tos'",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"from the particle \",{\"style\":\"word\",\"lang\":\"grc\",\"translit\":\"aû\",\"children\":[\"αὖ\"]},\" (perhaps akin to the base of \",{\"style\":\"ref\",\"strong\":\"G109\",\"children\":[\"ἀήρ\"]},\" through the idea of a baffling wind) (backward);\"]},{\"style\":\"def\",\"children\":[\"the reflexive pronoun self, used (alone or in the compound \",{\"style\":\"ref\",\"strong\":\"G1438\",\"children\":[\"ἑαυτοῦ\"]},\") of the third person , and (with the proper personal pronoun) of the other persons\"]},{\"style\":\"kjv\",\"children\":[\"her, it(-self), one, the other, (mine) own, said, (self-), the) same, ((him-, my-, thy-)self, (your-)selves, she, that, their(-s), them(-selves), there(-at, - by, -in, -into, -of, -on, -with), they, (these) things, this (man), those, together, very, which.\"]},{\"style\":\"note\",\"children\":[\"Compare \",{\"style\":\"ref\",\"strong\":\"G848\",\"children\":[\"αὑτοῦ\"]},\".\"]}]"
+    },
+    {
+      "key": "G4239",
+      "headword": "πραΰς",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "praÿs",
+      "pronunciation": "prah-ooce'",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"apparently a primary word;\"]},{\"style\":\"def\",\"children\":[\"mild, i.e. (by implication) humble\"]},{\"style\":\"kjv\",\"children\":[\"meek.\"]},{\"style\":\"note\",\"children\":[\"See also \",{\"style\":\"ref\",\"strong\":\"G4235\",\"children\":[\"πρᾷος\"]},\".\"]}]"
+    },
+    {
+      "key": "G26",
+      "headword": "ἀγάπη",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "agápē",
+      "pronunciation": "ag-ah'-pay",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"from \",{\"style\":\"ref\",\"strong\":\"G25\",\"children\":[\"ἀγαπάω\"]},\";\"]},{\"style\":\"def\",\"children\":[\"love, i.e. affection or benevolence; specially (plural) a love-feast\"]},{\"style\":\"kjv\",\"children\":[\"(feast of) charity(-ably), dear, love.\"]}]"
+    },
+    {
+      "key": "G4100",
+      "headword": "πιστεύω",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "pisteúō",
+      "pronunciation": "pist-yoo'-o",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"from \",{\"style\":\"ref\",\"strong\":\"G4102\",\"children\":[\"πίστις\"]},\";\"]},{\"style\":\"def\",\"children\":[\"to have faith (in, upon, or with respect to, a person or thing), i.e. credit; by implication, to entrust (especially one's spiritual well-being to Christ)\"]},{\"style\":\"kjv\",\"children\":[\"believe(-r), commit (to trust), put in trust with.\"]}]"
+    },
+    {
+      "key": "G3361",
+      "headword": "μή",
+      "headwordLang": "grc",
+      "homograph": "",
+      "translit": "mḗ",
+      "pronunciation": "may",
+      "allCited": false,
+      "body": "[{\"style\":\"deriv\",\"children\":[\"a primary particle of qualified negation (whereas \",{\"style\":\"ref\",\"strong\":\"G3756\",\"children\":[\"οὐ\"]},\" expresses an absolute denial);\"]},{\"style\":\"def\",\"children\":[\"(adverb) not, (conjunction) lest; also (as an interrogative implying a negative answer (whereas \",{\"style\":\"ref\",\"strong\":\"G3756\",\"children\":[\"οὐ\"]},\" expects an affirmative one)) whether\"]},{\"style\":\"kjv\",\"children\":[\"any but (that), X forbear, + God forbid, + lack, lest, neither, never, no (X wise in), none, nor, (can-)not, nothing, that not, un(-taken), without.\"]},{\"style\":\"note\",\"children\":[\"Often used in compounds in substantially the same relations. See also \",{\"style\":\"ref\",\"strong\":\"G3362\",\"children\":[\"ἐὰν μή\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3363\",\"children\":[\"ἵνα μή\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3364\",\"children\":[\"οὐ μή\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3372\",\"children\":[\"μῆκος\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3373\",\"children\":[\"μηκύνω\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3375\",\"children\":[\"μήν\"]},\", \",{\"style\":\"ref\",\"strong\":\"G3378\",\"children\":[\"μὴ οὐκ\"]},\".\"]}]"
+    }
+  ]
+}

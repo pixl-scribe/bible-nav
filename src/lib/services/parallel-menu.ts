@@ -1,6 +1,7 @@
 import type { MenuSection } from '$lib/components/module-menu.svelte';
 import type BibleTextService from './bible-text-service.svelte';
 import type { ModuleSummary } from './module-folder-service.svelte';
+import { testamentScope } from './testament-scope';
 import {
   notesTabKey,
   textTabKey,
@@ -37,6 +38,7 @@ export function parallelMenuSections(
           key: textTabKey(module.id),
           abbreviation: module.abbreviation,
           name: module.name,
+          scope: testamentScope(module.testaments, t),
           detail: openDetail(textTabKey(module.id)),
           pick: () => {
             const sid = main?.sidInView;

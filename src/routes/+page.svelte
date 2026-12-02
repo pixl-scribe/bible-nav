@@ -9,6 +9,7 @@
   import ModulesFolderNotice from '$lib/components/modules-folder-notice.svelte';
   import { SearchTabs } from '$lib/services/search-tabs.svelte';
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
+  import { testamentScope } from '$lib/services/testament-scope';
   import ModuleMenu, {
     type MenuSection,
   } from '$lib/components/module-menu.svelte';
@@ -39,6 +40,7 @@
           key: module.id,
           abbreviation: module.abbreviation,
           name: module.name,
+          scope: testamentScope(module.testaments, $_),
           detail:
             module.id === nextModuleId
               ? $_('module-menu.same-as-now')

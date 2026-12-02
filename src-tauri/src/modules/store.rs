@@ -104,6 +104,8 @@ pub struct FoundModule {
     pub module_type: String,
     /// Whether any verse has a footnote.
     pub has_notes: bool,
+    /// A Bible's testaments ("OT", "NT"); empty for a lexicon.
+    pub testaments: Vec<String>,
     /// For a lexicon, what it can be found by, such as "strong:H".
     pub lookups: Vec<String>,
     pub path: PathBuf,
@@ -332,6 +334,11 @@ pub fn scan_all(folder: &Path) -> Result<Scanned> {
                 module_type: info.module_type,
                 // A lexicon has no verses, so no footnotes.
                 has_notes: db.kind() == ModuleKind::Bible && has_notes_cached(&path, db.conn())?,
+                testaments: if db.kind() == ModuleKind::Bible {
+                    queries::testaments(db.conn())?
+                } else {
+                    Vec::new()
+                },
                 lookups: db.lookups().to_vec(),
                 path: path.clone(),
                 description: info.description,

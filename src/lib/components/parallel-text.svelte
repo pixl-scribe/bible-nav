@@ -124,6 +124,7 @@
     moduleId={tab.moduleId}
     bind:service
     showSearch={false}
+    follows
     startSid={tab.startSid}
     selectorLabel={$_('module-menu.for-parallel')}
     onModuleChange={(moduleId) => pane.setTextModule(tab.key, moduleId)}

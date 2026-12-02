@@ -40,7 +40,9 @@
   let tooltip = $state<HTMLElement>();
   let pointer = $state<HTMLElement>();
   let anchor = $state<HTMLElement | undefined>();
-  let text = $state('');
+  // Worked out again if what `textOf` reads changes while it shows, such
+  // as a word's gloss arriving from a lexicon.
+  const text = $derived(anchor ? (textOf(anchor) ?? '') : '');
 
   async function position() {
     if (!anchor || !tooltip || !pointer) return;
@@ -84,7 +86,6 @@
     const tip = target && textOf(target);
     if (!target || !tip) return;
     anchor = target;
-    text = tip;
   }
 
   function hideFor(event: Event) {
@@ -126,7 +127,7 @@
 <div
   bind:this={tooltip}
   role="tooltip"
-  class="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-xs rounded bg-neutral px-2 py-1 text-sm leading-snug text-neutral-content shadow-lg"
+  class="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-xs rounded bg-neutral px-2 py-1 text-sm leading-snug whitespace-pre-line text-neutral-content shadow-lg"
   class:hidden={!anchor}
 >
   {text}

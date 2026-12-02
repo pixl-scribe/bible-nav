@@ -45,6 +45,8 @@ pub struct ModuleSummary {
     pub module_type: String,
     /// Whether it has footnotes, so a Notes tab can be offered.
     pub has_notes: bool,
+    /// A Bible's testaments, "OT" and/or "NT", in order; empty for a lexicon.
+    pub testaments: Vec<String>,
     /// For a lexicon, what it can be found by: "strong:H" (Strong's Hebrew
     /// numbers), "strong:G", or "lemma:grc". Empty for a Bible.
     pub lookups: Vec<String>,
@@ -267,6 +269,7 @@ pub(crate) fn load_folder<R: Runtime>(
                         abbreviation: module.abbreviation,
                         module_type: module.module_type,
                         has_notes: module.has_notes,
+                        testaments: module.testaments,
                         lookups: module.lookups,
                         version: module.version,
                         description: module.description,

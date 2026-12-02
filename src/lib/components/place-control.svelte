@@ -40,11 +40,19 @@
   // they step between chapters that have matches. A reference list has no
   // arrows: its verses are only those listed.
   const searching = $derived(service.wordSearch !== undefined);
-  const showArrows = $derived(service.mode === 'chapters' || searching);
-  const fullPlace = $derived(
-    service.topSid ? service.formatRefFromSid(service.topSid) : ''
+  // Where the place's book isn't in this Bible, the pane says so and offers
+  // the way on; there's no chapter to step from.
+  const showArrows = $derived(
+    (service.mode === 'chapters' && !service.missing) || searching
   );
-  const shortPlace = $derived(service.referenceLabel);
+  const fullPlace = $derived(
+    service.topSid
+      ? service.formatRefFromSid(service.topSid)
+      : service.missing
+        ? $_('place.choose')
+        : ''
+  );
+  const shortPlace = $derived(service.referenceLabel || fullPlace);
 
   /** 'GEN 5' as 'Genesis 5'. */
   function chapterName(chapterSid: string): string {

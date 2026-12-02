@@ -661,6 +661,18 @@ fn chapter_text(conn: &Connection, book_id: i64, chapter: i64) -> Result<Chapter
     })
 }
 
+/// The testaments a Bible's books belong to, in book order: "OT", "NT", or
+/// both. A Bible with only the New Testament (the TR) shows "NT" in menus,
+/// and the reading pane says so where a book isn't there.
+pub fn testaments(conn: &Connection) -> Result<Vec<String>> {
+    let mut statement = conn.prepare(
+        "SELECT testamentCode FROM books WHERE testamentCode IS NOT NULL
+         GROUP BY testamentCode ORDER BY min(id)",
+    )?;
+    let rows = statement.query_map([], |row| row.get(0))?;
+    Ok(rows.collect::<std::result::Result<_, _>>()?)
+}
+
 /// Whether any verse has a footnote, for listing the module's Notes tab.
 pub fn has_notes(conn: &Connection) -> Result<bool> {
     Ok(conn.query_row(
@@ -761,6 +773,12 @@ mod tests {
         );
         assert_eq!(nearest_sid(conn, "XYZ 1:1").unwrap(), None);
         assert_eq!(nearest_sid(conn, "nonsense").unwrap(), None);
+    }
+
+    #[test]
+    fn the_kjv_has_both_testaments() {
+        let db = crate::modules::test_support::kjv();
+        assert_eq!(testaments(db.conn()).unwrap(), ["OT", "NT"]);
     }
 
     #[test]
