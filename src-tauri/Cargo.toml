@@ -30,6 +30,9 @@ tauri-plugin-dialog = "2"
 ed25519-dalek = "2"
 sha2 = "0.10"
 base64 = "0.22"
+# Unicode decomposition (NFD), to take accents and breathings off Greek words
+# for the search index; MIT or Apache-2.0.
+unicode-normalization = "0.1"
 # HTTP for the module catalog and downloads, only when the reader asks. TLS in
 # pure Rust with bundled root certificates; no automatic gzip decoding (the
 # .db.gz downloads are unpacked by flate2 after they're checked).

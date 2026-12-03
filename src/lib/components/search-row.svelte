@@ -170,9 +170,7 @@
               onclick={() => onClickAutoComplete(option)}
             >
               <span class="w-10 shrink-0 text-xs opacity-70">
-                {option.type === 'ref'
-                  ? $_('autocomplete.book')
-                  : $_('autocomplete.word')}
+                {$_(`autocomplete.${option.type}`)}
               </span>
               <span class="flex-1 font-semibold">{option.value}</span>
               {#if option.count !== undefined}

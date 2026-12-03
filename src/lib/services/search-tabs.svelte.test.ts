@@ -17,6 +17,20 @@ describe('SearchTabs', () => {
     expect(searches.activeIndex).toBe(1);
   });
 
+  test('a search opened from another goes just right of it', () => {
+    const searches = new SearchTabs('eng_kjv');
+    const [first] = searches.tabs;
+    const second = searches.add();
+    const opened = searches.add('grc_scrivener', 'lemma:logos', first.id);
+    expect(searches.tabs.map((t) => t.id)).toEqual([
+      first.id,
+      opened.id,
+      second.id,
+    ]);
+    expect(searches.activeId).toBe(opened.id);
+    expect(opened.search).toBe('lemma:logos');
+  });
+
   test('closing the shown search shows its left neighbour', () => {
     const searches = new SearchTabs('eng_kjv');
     const [first] = searches.tabs;

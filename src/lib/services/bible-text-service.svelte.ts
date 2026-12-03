@@ -62,6 +62,14 @@ export type { GroupingMode };
  */
 export type IfMissing = 'first' | 'note';
 
+/**
+ * The search for every form of a lemma: `lemma:λόγος`, quoted if it's more
+ * than one word (`lemma:"Ἄρειος Πάγος"`).
+ */
+export function lemmaSearch(lemma: string): string {
+  return /\s/.test(lemma) ? `lemma:"${lemma}"` : `lemma:${lemma}`;
+}
+
 /** Where reading starts. */
 const startSid = 'GEN 1:1';
 /** Verses loaded at a time in a list. */
@@ -69,6 +77,8 @@ const listPage = 100;
 /** Verses loaded before the one a list opens at, so there's text above. */
 const listBefore = 20;
 const searchDelimiters = [' ', ',', ';'];
+/** A "lemma:" left at the end of the text before the word being typed. */
+const LEMMA_BEFORE = /(^|\s)lemma:\s*$/i;
 
 /**
  * One reading pane's text: which module, what the search asks for, and the
@@ -764,6 +774,13 @@ export default class BibleTextService {
       );
       this.autoCompletePickInProgress = true;
       let value = `${before ?? ''} ${selectedOption.value}`.trim();
+      // A lemma searches every form of it: lemma:λόγος.
+      // A "lemma:" typed with a space after it ("lemma: logos") is
+      // replaced too, so it isn't written twice.
+      if (selectedOption.type === 'lemma') {
+        const rest = (before ?? '').replace(LEMMA_BEFORE, '');
+        value = `${rest} ${lemmaSearch(selectedOption.value)}`.trim();
+      }
       // A word that would read as a reference ("job", "acts") goes in
       // quotes: quotes always mean words, never a reference.
       if (
@@ -792,7 +809,7 @@ export default class BibleTextService {
   /** The suggestions for what's typed: books, then words. */
   private suggest(searchInput: string): void {
     this.autoCompleteOptions = [];
-    const [_before, after] = splitByLastDelimiter(
+    const [before, after] = splitByLastDelimiter(
       searchInput.toLowerCase(),
       searchDelimiters
     );
@@ -801,7 +818,11 @@ export default class BibleTextService {
       if (this.autoCompleteOptions.length > 0) {
         this.autoCompleteOptions[0].selected = true;
       }
-      this.addWordAutoCompleteOptions(searchInput, after);
+      this.addWordAutoCompleteOptions(
+        searchInput,
+        after,
+        LEMMA_BEFORE.test(before ?? '')
+      );
     }
   }
 
@@ -827,23 +848,42 @@ export default class BibleTextService {
    */
   private async addWordAutoCompleteOptions(
     searchInput: string,
-    prefix: string
+    prefix: string,
+    afterLemma = false
   ): Promise<void> {
-    const word = prefix.replace(/["\u201C\u201D]/g, '');
+    const typed = prefix.replace(/["\u201C\u201D]/g, '');
+    // After "lemma:" (or "lemma: ") only lemmas are offered.
+    const lemmaOnly = afterLemma || /^lemma:/i.test(typed);
+    const word = typed.replace(/^lemma:/i, '');
     if (word.length < 2) return;
     try {
-      const words = await this.moduleDbService.getWordSuggestions(word, 5);
-      if (this.searchInput !== searchInput || words.length === 0) return;
+      const [lemmas, words] = await Promise.all([
+        this.moduleDbService.getLemmaSuggestions(word, 5),
+        lemmaOnly
+          ? Promise.resolve([])
+          : this.moduleDbService.getWordSuggestions(word, 5),
+      ]);
+      if (this.searchInput !== searchInput) return;
+      if (lemmas.length === 0 && words.length === 0) return;
       const anySelected = this.autoCompleteOptions.length > 0;
       this.autoCompleteOptions = [
         ...this.autoCompleteOptions,
-        ...words.map((found, index) => ({
+        ...lemmas.map((found) => ({
+          value: found.lemma,
+          type: 'lemma' as const,
+          count: found.verses,
+          selected: false,
+        })),
+        ...words.map((found) => ({
           value: found.word,
           type: 'word' as const,
           count: found.verses,
-          selected: !anySelected && index === 0,
+          selected: false,
         })),
       ];
+      if (!anySelected && this.autoCompleteOptions.length > 0) {
+        this.autoCompleteOptions[0].selected = true;
+      }
     } catch {
       // Suggestions are only a help: a failure leaves the books shown.
     }

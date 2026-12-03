@@ -13,7 +13,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use rusqlite::Connection;
-use tauri::State;
+use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::db::ModuleDb;
 use super::error::{ModuleError, Result};
@@ -21,6 +21,8 @@ use super::integrity::ModuleKind;
 use super::lexicon::{self, LexiconEntry};
 use super::queries::{self, Book, BookOutline, IndexedVerse, ModuleInfo, RefRange, VerseRow};
 use super::search::{self, WordSuggestion};
+use super::search_index::{self, SearchIndexes};
+use super::word_search;
 
 /// The modules currently open, by id (such as "eng_kjv").
 ///
@@ -57,6 +59,25 @@ impl ModuleRegistry {
         })
     }
 
+    /// The search index files the open modules use, with their modules'
+    /// file hashes: the ones to keep when cleaning up (`search_index.rs`).
+    pub fn search_index_files(&self) -> Result<Vec<(String, String)>> {
+        let modules: Vec<_> = self.lock_map()?.values().cloned().collect();
+        let mut files = Vec::new();
+        for module in modules {
+            let db = module
+                .lock()
+                .map_err(|_| ModuleError::Task("a module is unusable after an earlier failure".into()))?;
+            if crate::modules::search_index::supported(&db)? {
+                files.push((
+                    crate::modules::search_index::file_name(&db)?,
+                    db.file_sha256().to_string(),
+                ));
+            }
+        }
+        Ok(files)
+    }
+
     fn get(&self, id: &str) -> Result<Arc<Mutex<ModuleDb>>> {
         self.lock_map()?
             .get(id)
@@ -78,6 +99,40 @@ where
     F: FnOnce(&Connection) -> Result<T> + Send + 'static,
 {
     run_kind(registry, module_id, Some(ModuleKind::Bible), query).await
+}
+
+/// Runs a query on a Bible, with its search index (`search_index.rs`) if it
+/// has one: Greek Bibles do, built on first use; others get `None`.
+async fn run_indexed<R, T, F>(
+    app: AppHandle<R>,
+    registry: &ModuleRegistry,
+    module_id: &str,
+    query: F,
+) -> Result<T>
+where
+    R: Runtime,
+    T: Send + 'static,
+    F: FnOnce(&Connection, Option<&Connection>) -> Result<T> + Send + 'static,
+{
+    let module = registry.get(module_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = module.lock().map_err(|_| {
+            ModuleError::Task("the module is unusable after an earlier failure".into())
+        })?;
+        if db.kind() != ModuleKind::Bible {
+            return Err(ModuleError::Unsupported("not a Bible".into()));
+        }
+        if !search_index::supported(&db)? {
+            return query(db.conn(), None);
+        }
+        let index = app.state::<SearchIndexes>().get(&db)?;
+        let index = index.lock().map_err(|_| {
+            ModuleError::Task("a search index is unusable after an earlier failure".into())
+        })?;
+        query(db.conn(), Some(&index))
+    })
+    .await
+    .map_err(|error| ModuleError::Task(error.to_string()))?
 }
 
 /// Runs a query on a module of the kind `kind`, or of any kind if `None`.
@@ -219,28 +274,50 @@ pub async fn ref_verses(
 
 /// Every verse matching a word search, in Bible order (see `search`).
 #[tauri::command]
-pub async fn text_sids(
+pub async fn text_sids<R: Runtime>(
+    app: AppHandle<R>,
     registry: State<'_, ModuleRegistry>,
     module_id: String,
     search: String,
 ) -> Result<Vec<String>> {
-    run(&registry, &module_id, move |conn| {
-        search::text_sids(conn, &search)
+    run_indexed(app, &registry, &module_id, move |conn, index| match index {
+        Some(index) => word_search::sids(conn, index, &search),
+        None => search::text_sids(conn, &search),
     })
     .await
 }
 
 /// One page of a word search's verses, with the words that matched.
 #[tauri::command]
-pub async fn text_verses(
+pub async fn text_verses<R: Runtime>(
+    app: AppHandle<R>,
     registry: State<'_, ModuleRegistry>,
     module_id: String,
     search: String,
     offset: u32,
     limit: u32,
 ) -> Result<Vec<IndexedVerse>> {
-    run(&registry, &module_id, move |conn| {
-        search::text_verses(conn, &search, offset, limit)
+    run_indexed(app, &registry, &module_id, move |conn, index| match index {
+        Some(index) => word_search::verses(conn, index, &search, offset, limit),
+        None => search::text_verses(conn, &search, offset, limit),
+    })
+    .await
+}
+
+/// Lemmas of a Greek Bible beginning with what's typed (Greek, accents
+/// aside, or Latin letters), the most used first, each with how many verses
+/// have it. Empty for a Bible without a search index.
+#[tauri::command]
+pub async fn lemma_suggestions<R: Runtime>(
+    app: AppHandle<R>,
+    registry: State<'_, ModuleRegistry>,
+    module_id: String,
+    prefix: String,
+    limit: u32,
+) -> Result<Vec<word_search::LemmaSuggestion>> {
+    run_indexed(app, &registry, &module_id, move |_, index| match index {
+        Some(index) => word_search::lemma_suggestions(index, &prefix, limit),
+        None => Ok(Vec::new()),
     })
     .await
 }

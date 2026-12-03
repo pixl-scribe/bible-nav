@@ -192,6 +192,21 @@ export default class ModuleDbService {
     });
   }
 
+  /**
+   * Lemmas of a Greek Bible beginning with what's typed (Greek, accents
+   * aside, or Latin letters), the most used first; empty for other Bibles.
+   */
+  public async getLemmaSuggestions(
+    prefix: string,
+    limit: number
+  ): Promise<{ lemma: string; verses: number }[]> {
+    return invoke('lemma_suggestions', {
+      moduleId: this.moduleId,
+      prefix,
+      limit,
+    });
+  }
+
   /** Every verse sid in an OSIS reference such as 'John.3.16-John.3.18'. */
   public async getSidsByRef(osisRef: string): Promise<string[]> {
     const ranges = osisToRanges(osisRef);

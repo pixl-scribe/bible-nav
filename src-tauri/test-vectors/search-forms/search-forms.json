@@ -1,0 +1,186 @@
+{
+  "note": "Expected values computed by make-vectors.py (Python unicodedata), independently of the app; Greek words copied from the TR USX.",
+  "words": [
+    {
+      "word": "Βίβλος",
+      "plain": "βιβλοσ",
+      "latin": "biblos"
+    },
+    {
+      "word": "Ἀβραάμ",
+      "plain": "αβρααμ",
+      "latin": "abraam"
+    },
+    {
+      "word": "ᾠδαῖς",
+      "plain": "ωδαισ",
+      "latin": "odais"
+    },
+    {
+      "word": "Ἐφεσίνης",
+      "plain": "εφεσινησ",
+      "latin": "ephesines"
+    },
+    {
+      "word": "ἄγγελος",
+      "plain": "αγγελοσ",
+      "latin": "angelos"
+    },
+    {
+      "word": "Χριστοῦ",
+      "plain": "χριστου",
+      "latin": "christou"
+    },
+    {
+      "word": "ψυχήν",
+      "plain": "ψυχην",
+      "latin": "psuchen"
+    },
+    {
+      "word": "φῶς",
+      "plain": "φωσ",
+      "latin": "phos"
+    },
+    {
+      "word": "ῥῆμα",
+      "plain": "ρημα",
+      "latin": "rema"
+    },
+    {
+      "word": "Ναΐν",
+      "plain": "ναιν",
+      "latin": "nain"
+    },
+    {
+      "word": "ἤκουσε",
+      "plain": "ηκουσε",
+      "latin": "ekouse"
+    },
+    {
+      "word": "ἡγιασμένοις",
+      "plain": "ηγιασμενοισ",
+      "latin": "egiasmenois"
+    },
+    {
+      "word": "ὁδόν",
+      "plain": "οδον",
+      "latin": "odon"
+    },
+    {
+      "word": "χξϛ",
+      "plain": "χξϛ",
+      "latin": "chx"
+    },
+    {
+      "word": "Ἡρῴδου",
+      "plain": "ηρωδου",
+      "latin": "erodou"
+    },
+    {
+      "word": "υἱοῦ",
+      "plain": "υιου",
+      "latin": "uiou"
+    },
+    {
+      "word": "ἐξελέξατο",
+      "plain": "εξελεξατο",
+      "latin": "exelexato"
+    },
+    {
+      "word": "σπλάγχνα",
+      "plain": "σπλαγχνα",
+      "latin": "splanchna"
+    },
+    {
+      "word": "κλητὸς",
+      "plain": "κλητοσ",
+      "latin": "kletos"
+    }
+  ],
+  "typed": [
+    {
+      "typed": "logos",
+      "key": "logos"
+    },
+    {
+      "typed": "Logos",
+      "key": "logos"
+    },
+    {
+      "typed": "hodos",
+      "key": "odos"
+    },
+    {
+      "typed": "odos",
+      "key": "odos"
+    },
+    {
+      "typed": "aggelos",
+      "key": "angelos"
+    },
+    {
+      "typed": "angelos",
+      "key": "angelos"
+    },
+    {
+      "typed": "christos",
+      "key": "christos"
+    },
+    {
+      "typed": "khristos",
+      "key": "christos"
+    },
+    {
+      "typed": "psuche",
+      "key": "psuche"
+    },
+    {
+      "typed": "psyche",
+      "key": "psuche"
+    },
+    {
+      "typed": "psychē",
+      "key": "psuche"
+    },
+    {
+      "typed": "theos",
+      "key": "theos"
+    },
+    {
+      "typed": "phos",
+      "key": "phos"
+    },
+    {
+      "typed": "fos",
+      "key": "phos"
+    },
+    {
+      "typed": "rhema",
+      "key": "rema"
+    },
+    {
+      "typed": "Rhēma",
+      "key": "rema"
+    },
+    {
+      "typed": "kai",
+      "key": "kai"
+    },
+    {
+      "typed": "cai",
+      "key": "kai"
+    },
+    {
+      "typed": "arche",
+      "key": "arche"
+    },
+    {
+      "typed": "ekklesia",
+      "key": "ekklesia"
+    },
+    {
+      "typed": "ecclesia",
+      "key": "ekklesia"
+    }
+  ]
+}

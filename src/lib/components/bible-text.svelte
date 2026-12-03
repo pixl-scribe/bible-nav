@@ -604,6 +604,8 @@
 </script>
 
 <section
+  data-module={moduleId}
+  data-follows={follows || undefined}
   aria-label={$_('bible-text.main-text')}
   class="flex min-w-0 flex-1 basis-0 flex-col rounded-box bg-base-200"
 >

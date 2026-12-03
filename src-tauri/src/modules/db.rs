@@ -57,6 +57,11 @@ pub struct ModuleDb {
     /// For a lexicon, what it can be found by, such as "strong:H", from its
     /// signed manifest.
     lookups: Vec<String>,
+    /// The module's id, version and file SHA-256, from its signed manifest:
+    /// what a search index built from it is named after and checked against.
+    id: String,
+    version: String,
+    file_sha256: String,
 }
 
 impl ModuleDb {
@@ -112,6 +117,9 @@ impl ModuleDb {
                 None
             }
         };
+        let id = manifest.module.id.clone();
+        let version = manifest.module.version.clone();
+        let file_sha256 = manifest.file.sha256.to_ascii_lowercase();
         let lookups = manifest
             .entries
             .map(|entries| entries.lookups)
@@ -121,6 +129,9 @@ impl ModuleDb {
             pin,
             kind,
             lookups,
+            id,
+            version,
+            file_sha256,
         })
     }
 
@@ -136,6 +147,22 @@ impl ModuleDb {
 
     pub fn conn(&self) -> &Connection {
         &self.conn
+    }
+
+    /// The module's id, as its signed manifest gives it.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// The module's version, as its signed manifest gives it.
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+
+    /// The SHA-256 of the module file (lower-case hex), which was checked
+    /// against the signed manifest when the module opened.
+    pub fn file_sha256(&self) -> &str {
+        &self.file_sha256
     }
 
     /// The pinned edition this module's text was checked against, if any:

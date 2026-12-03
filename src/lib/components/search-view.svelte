@@ -18,6 +18,8 @@
   import ParallelPane from './parallel-pane.svelte';
   import LexiconMissing from './lexicon-missing.svelte';
   import { defaultLexicon, strongNumbers } from '$lib/services/lexicon-service';
+  import WordMenu, { type WordChoice } from './word-menu.svelte';
+  import { everyFormSearch, exactlySearch } from '$lib/services/word-search';
 
   let {
     tab,
@@ -26,8 +28,11 @@
     labelledBy,
     onLabel,
     onModuleChange,
+    onNewSearch,
   }: {
     tab: SearchTab;
+    /** Opens a new search in a module, running `search` there. */
+    onNewSearch: (moduleId: string, search: string) => void;
     /** The search's label changed: what the reader typed. */
     onLabel: (label: string) => void;
     /** The reader picked another Bible for this search. */
@@ -46,6 +51,68 @@
   >();
   /** The word whose entry was opened last, which keeps a soft fill. */
   let openWord: HTMLElement | undefined;
+  /** A Greek or Hebrew word whose menu is open. */
+  let wordMenu = $state<
+    | {
+        anchor: HTMLElement;
+        word: string;
+        lemma: string;
+        strong: string;
+        moduleId: string;
+      }
+    | undefined
+  >();
+
+  // A new search opened from a word's menu runs its search once the text
+  // is ready.
+  $effect(() => {
+    if (!service || !tab.search) return;
+    const search = tab.search;
+    untrack(() => {
+      if (service) service.searchInput = search;
+      tab.search = undefined;
+    });
+  });
+
+  /** Opens a word's entry in its default lexicon, or offers one. */
+  function lookUp(target: HTMLElement, word: string, strong: string) {
+    const lexicon = defaultLexicon(
+      strong,
+      moduleFolderService.status?.modules ?? []
+    );
+    if (!lexicon) {
+      missing = { anchor: target, word, strong };
+      return;
+    }
+    openWord?.classList.remove('word-open');
+    target.classList.add('word-open');
+    openWord = target;
+    tab.parallel.openLexicon(lexicon.id, {
+      kind: 'strong',
+      value: strong,
+      word,
+    });
+  }
+
+  /**
+   * A choice in a word's menu: a search opens in a new search tab in the
+   * word's Bible, so this tab keeps the passage being read (maintainer,
+   * 2026-12-02); a look-up opens the lexicon.
+   */
+  function chooseWord(choice: WordChoice) {
+    const menu = wordMenu;
+    if (!menu) return;
+    const strong = strongNumbers(menu.strong)[0];
+    if (choice === 'look-up') {
+      if (strong) lookUp(menu.anchor, menu.word, strong);
+      return;
+    }
+    const search =
+      choice === 'every-form'
+        ? everyFormSearch(menu.lemma, menu.strong)
+        : exactlySearch(menu.word);
+    onNewSearch(menu.moduleId, search);
+  }
 
   // While the parallel pane has no tabs, the Parallel button offers what
   // can open in it, instead of opening an empty pane.
@@ -113,22 +180,21 @@
       const strong = strongNumbers(target.dataset.strong ?? '')[0];
       if (!strong) return;
       const word = target.textContent?.trim() ?? '';
-      const lexicon = defaultLexicon(
-        strong,
-        moduleFolderService.status?.modules ?? []
-      );
-      if (!lexicon) {
-        missing = { anchor: target, word, strong };
+      // A word of the Greek (or Hebrew) text carries its lemma: it offers
+      // searches as well as the lexicon. Other words open the lexicon.
+      const lemma = target.dataset.lemma;
+      const pane = target.closest<HTMLElement>('[data-module]');
+      if (lemma && pane?.dataset.module) {
+        wordMenu = {
+          anchor: target,
+          word,
+          lemma,
+          strong: target.dataset.strong ?? '',
+          moduleId: pane.dataset.module,
+        };
         return;
       }
-      openWord?.classList.remove('word-open');
-      target.classList.add('word-open');
-      openWord = target;
-      tab.parallel.openLexicon(lexicon.id, {
-        kind: 'strong',
-        value: strong,
-        word,
-      });
+      lookUp(target, word, strong);
     };
     element.addEventListener('click', onClick);
     return () => element?.removeEventListener('click', onClick);
@@ -157,4 +223,18 @@
 </div>
 {#if missing}
   <LexiconMissing {...missing} onclose={() => (missing = undefined)} />
+{/if}
+{#if wordMenu}
+  <WordMenu
+    anchor={wordMenu.anchor}
+    word={wordMenu.word}
+    lemma={wordMenu.lemma.split(' ').join(' + ')}
+    strong={strongNumbers(wordMenu.strong).join(' + ')}
+    lexiconName={defaultLexicon(
+      strongNumbers(wordMenu.strong)[0] ?? '',
+      moduleFolderService.status?.modules ?? []
+    )?.name}
+    onchoose={chooseWord}
+    onclose={() => (wordMenu = undefined)}
+  />
 {/if}

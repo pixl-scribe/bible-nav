@@ -13,6 +13,7 @@ pub fn run() {
         .manage(modules::commands::ModuleRegistry::default())
         .manage(modules::folder::FolderState::default())
         .manage(modules::downloads::CatalogState::default())
+        .manage(modules::search_index::SearchIndexes::default())
         .invoke_handler(tauri::generate_handler![
             modules::commands::module_info,
             modules::commands::lexicon_lookup,
@@ -25,6 +26,7 @@ pub fn run() {
             modules::commands::text_verses,
             modules::commands::verses_for_sids,
             modules::commands::word_suggestions,
+            modules::commands::lemma_suggestions,
             modules::commands::chapter_notes,
             modules::commands::nearest_sid,
             modules::commands::chapter_at,

@@ -36,6 +36,8 @@ pub mod pins;
 pub mod problem;
 pub mod queries;
 pub mod search;
+pub mod search_index;
+pub mod word_search;
 pub mod statements;
 pub mod store;
 pub mod text_tree;

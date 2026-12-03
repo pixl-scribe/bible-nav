@@ -9,6 +9,8 @@ export interface SearchTab {
   moduleId: string;
   /** What the reader typed, or '' for a new search. */
   label: string;
+  /** A search to run when the tab opens (a word's menu), then cleared. */
+  search?: string;
   parallel: ParallelPane;
 }
 
@@ -29,9 +31,10 @@ export class SearchTabs {
   /**
    * Opens a new, empty search and shows it, in `moduleId`, or by default in
    * the module of the tab nearest the + button (the last one): most new
-   * searches stay in the same Bible.
+   * searches stay in the same Bible. With `afterId`, it opens just right
+   * of that search.
    */
-  public add(moduleId?: string): SearchTab {
+  public add(moduleId?: string, search?: string, afterId?: number): SearchTab {
     const tab: SearchTab = {
       id: this.nextId++,
       moduleId:
@@ -39,9 +42,14 @@ export class SearchTabs {
         this.tabs[this.tabs.length - 1]?.moduleId ??
         this.defaultModuleId,
       label: '',
+      search,
       parallel: new ParallelPane(),
     };
-    this.tabs.push(tab);
+    // Opened from a search (a word's menu), it goes just right of that
+    // search, as a link opened in a new browser tab does; else at the end.
+    const after = this.tabs.findIndex((other) => other.id === afterId);
+    if (after >= 0) this.tabs.splice(after + 1, 0, tab);
+    else this.tabs.push(tab);
     this.activeId = tab.id;
     return tab;
   }

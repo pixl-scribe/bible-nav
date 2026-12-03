@@ -154,6 +154,8 @@
           labelledBy="search-tab-{tab.id}"
           onLabel={(text) => searches.setLabel(tab.id, text)}
           onModuleChange={(moduleId) => searches.setModule(tab.id, moduleId)}
+          onNewSearch={(moduleId, search) =>
+            searches.add(moduleId, search, tab.id)}
         />
       {/each}
     </div>

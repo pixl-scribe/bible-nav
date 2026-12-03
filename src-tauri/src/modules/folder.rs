@@ -17,6 +17,7 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_store::StoreExt;
 
 use super::commands::ModuleRegistry;
+use super::search_index::SearchIndexes;
 use super::error::{ModuleError, Result};
 use super::problem::Problem;
 use super::store::{self, FolderChoice, InstallOutcome};
@@ -295,6 +296,22 @@ pub(crate) fn load_folder<R: Runtime>(
         Err(error) => status
             .problems
             .push(Problem::new("problem.folderUnreadable").detail(error)),
+    }
+    // Search indexes: in the app's cache folder, or only in memory for a
+    // portable copy, which writes nothing to the computer. Those of modules
+    // no longer in use are deleted. A failure here only costs a rebuild.
+    let indexes = app.state::<SearchIndexes>();
+    let folder = if choice.portable {
+        None
+    } else {
+        app.path().app_cache_dir().ok().map(|dir| dir.join("search"))
+    };
+    let cleaned = indexes
+        .set_folder(folder)
+        .and_then(|()| registry.search_index_files())
+        .and_then(|keep| indexes.clean_up(&keep));
+    if let Err(error) = cleaned {
+        eprintln!("search indexes: {error}");
     }
     status
 }
