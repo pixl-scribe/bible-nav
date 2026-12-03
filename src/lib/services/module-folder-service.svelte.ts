@@ -29,6 +29,8 @@ export interface ModuleSummary {
   /** From the module itself, which its signed file hash covers. */
   description: string;
   language: string;
+  /** ISO 639-3, such as "grc". */
+  languageCode: string;
   license: string;
   /** The app carries this module. */
   builtIn: boolean;

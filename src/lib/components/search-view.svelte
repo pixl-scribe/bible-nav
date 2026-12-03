@@ -20,6 +20,10 @@
   import { defaultLexicon, strongNumbers } from '$lib/services/lexicon-service';
   import WordMenu, { type WordChoice } from './word-menu.svelte';
   import { everyFormSearch, exactlySearch } from '$lib/services/word-search';
+  import {
+    OPEN_SEARCH_EVENT,
+    type OpenSearchRequest,
+  } from '$lib/services/lexicon-search';
 
   let {
     tab,
@@ -155,6 +159,18 @@
       const sid = service?.sidInView;
       if (sid) tab.parallel.followChapter(sid);
     });
+  });
+
+  // "Every form in the TR" in a lexicon tab opens a new search beside this.
+  $effect(() => {
+    if (!element) return;
+    const onSearch = (event: Event) => {
+      const { moduleId, search } = (event as CustomEvent<OpenSearchRequest>)
+        .detail;
+      onNewSearch(moduleId, { search });
+    };
+    element.addEventListener(OPEN_SEARCH_EVENT, onSearch);
+    return () => element?.removeEventListener(OPEN_SEARCH_EVENT, onSearch);
   });
 
   // A footnote clicked in the main pane opens it in the Notes tab.

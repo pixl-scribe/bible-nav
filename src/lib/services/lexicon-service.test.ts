@@ -38,6 +38,7 @@ function module(id: string, lookups: string[]): ModuleSummary {
     file: `${id}-1.0.0.db`,
     description: '',
     language: 'English',
+    languageCode: 'eng',
     license: '',
     builtIn: false,
     textVerified: false,

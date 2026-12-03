@@ -56,6 +56,8 @@ pub struct ModuleSummary {
     /// From the module itself, so covered by its signed file hash.
     pub description: String,
     pub language: String,
+    /// ISO 639-3, such as "grc".
+    pub language_code: String,
     pub license: String,
     /// The app carries this module (`resources`).
     pub built_in: bool,
@@ -275,6 +277,7 @@ pub(crate) fn load_folder<R: Runtime>(
                         version: module.version,
                         description: module.description,
                         language: module.language,
+                        language_code: module.language_code,
                         license: module.license,
                         text_verified: module.text_verified,
                     }),

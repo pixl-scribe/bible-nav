@@ -30,6 +30,11 @@
   import { modulesDialogService } from '$lib/services/modules-dialog-service.svelte';
   import type BibleTextService from '$lib/services/bible-text-service.svelte';
   import {
+    lexiconSearch,
+    requestSearch,
+    type LexiconSearch,
+  } from '$lib/services/lexicon-search';
+  import {
     entryBlocks,
     headwordLine,
     type LexiconItem,
@@ -55,6 +60,8 @@
   let heading = $state<HTMLElement>();
   /** Other lexicons that have this number, found after the entry loads. */
   let alsoIn = $state<{ id: string; abbreviation: string; name: string }[]>([]);
+  /** A search of the TR for this word, found after the entry loads. */
+  let bibleSearch = $state<LexiconSearch | undefined>();
 
   const modules = $derived(moduleFolderService.status?.modules ?? []);
   const lexicon = $derived(modules.find((m) => m.id === tab.moduleId));
@@ -79,6 +86,7 @@
       if (wanted === loaded) return;
       error = undefined;
       alsoIn = [];
+      bibleSearch = undefined;
       lookUp(tab.moduleId, place)
         .then(async (found) => {
           if (wanted !== placeId) return;
@@ -92,6 +100,7 @@
           await tick();
           scroller?.scrollTo({ top: 0 });
           findOthers(place, wanted);
+          findSearch(place, found[0], wanted);
         })
         .catch((err) => (error = err));
     });
@@ -112,6 +121,20 @@
       }
     }
     if (wanted === placeId) alsoIn = found;
+  }
+
+  /** "Every form in the TR", if the TR has the word. */
+  async function findSearch(
+    place: LexiconPlace,
+    entry: LexiconEntry | undefined,
+    wanted: string
+  ) {
+    try {
+      const found = await lexiconSearch(place, entry, modules);
+      if (wanted === placeId) bibleSearch = found;
+    } catch {
+      // A Bible that can't answer is simply not offered.
+    }
   }
 
   /**
@@ -259,6 +282,32 @@
                         })}>{other.abbreviation} · {other.name} ›</button
                     >
                   {/each}
+                </nav>
+              {/if}
+              {#if bibleSearch && entry === entries[0]}
+                {@const found = bibleSearch}
+                <nav
+                  aria-label={$_('lexicon.search-label')}
+                  class="mt-1 flex flex-wrap items-center gap-2"
+                >
+                  <span class="text-xs text-base-content/60"
+                    >{$_('lexicon.search')}</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-soft btn-primary btn-xs"
+                    onclick={(event) =>
+                      requestSearch(event.currentTarget, {
+                        moduleId: found.moduleId,
+                        search: found.search,
+                      })}
+                    >{$_('lexicon.every-form-in', {
+                      values: {
+                        bible: found.abbreviation,
+                        count: found.verses,
+                      },
+                    })} ›</button
+                  >
                 </nav>
               {/if}
             </div>

@@ -421,6 +421,7 @@ mod tests {
             file: format!("eng_kjv-{version}.db"),
             description: String::new(),
             language: String::new(),
+            language_code: "eng".into(),
             license: String::new(),
             built_in: true,
             text_verified: true,
