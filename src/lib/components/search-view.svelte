@@ -3,7 +3,7 @@
    * One search: its main pane and, beside it, its parallel pane. Hidden
    * searches stay mounted, so switching tabs keeps each one's place.
    */
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { _ } from 'svelte-i18n';
   import BibleTextService from '$lib/services/bible-text-service.svelte';
   import { chapterOf } from '$lib/services/parallel-pane.svelte';
@@ -32,7 +32,11 @@
   }: {
     tab: SearchTab;
     /** Opens a new search in a module, running `search` there. */
-    onNewSearch: (moduleId: string, search: string) => void;
+    /** Opens a search in a new tab just right of this one. */
+    onNewSearch: (
+      moduleId: string,
+      opening: { search: string; highlightSid?: string }
+    ) => void;
     /** The search's label changed: what the reader typed. */
     onLabel: (label: string) => void;
     /** The reader picked another Bible for this search. */
@@ -63,14 +67,20 @@
     | undefined
   >();
 
-  // A new search opened from a word's menu runs its search once the text
-  // is ready.
+  // A new search opened from a word's menu or a verse's "Show in context"
+  // runs its search once the text is ready. The highlight is set after the
+  // search box's effect has run, which clears any highlight.
   $effect(() => {
     if (!service || !tab.search) return;
     const search = tab.search;
+    const highlightSid = tab.highlightSid;
     untrack(() => {
-      if (service) service.searchInput = search;
+      const text = service;
+      if (!text) return;
+      text.searchInput = search;
       tab.search = undefined;
+      tab.highlightSid = undefined;
+      if (highlightSid) tick().then(() => (text.highlightSid = highlightSid));
     });
   });
 
@@ -111,7 +121,7 @@
       choice === 'every-form'
         ? everyFormSearch(menu.lemma, menu.strong)
         : exactlySearch(menu.word);
-    onNewSearch(menu.moduleId, search);
+    onNewSearch(menu.moduleId, { search });
   }
 
   // While the parallel pane has no tabs, the Parallel button offers what
@@ -169,6 +179,20 @@
     if (!element) return;
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0) return;
+      // A verse label in a list: show the verse in its chapter, in a new
+      // tab in the label's Bible (main or parallel text).
+      const context = (event.target as Element | null)?.closest<HTMLElement>(
+        'button[data-context]'
+      );
+      if (context) {
+        const pane = context.closest<HTMLElement>('[data-module]');
+        const sid = context.closest<HTMLElement>('[data-sid]')?.dataset.sid;
+        const search = context.dataset.context;
+        if (pane?.dataset.module && search) {
+          onNewSearch(pane.dataset.module, { search, highlightSid: sid });
+        }
+        return;
+      }
       const target = (event.target as Element | null)?.closest<HTMLElement>(
         'span.word[data-strong]'
       );

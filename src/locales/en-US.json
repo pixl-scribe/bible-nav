@@ -12,6 +12,8 @@
   "autocomplete.book": "Book",
   "autocomplete.word": "Word",
   "autocomplete.lemma": "Lemma",
+  "verse.show-in-context": "Show in context",
+  "verse.show-ref-in-context": "Show {ref} in context",
   "word-menu.label": "Search for or look up {word}",
   "word-menu.every-form": "Every form of this word",
   "word-menu.every-form-detail": "{lemma}, in all its forms",

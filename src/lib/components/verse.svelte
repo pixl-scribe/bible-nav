@@ -6,6 +6,7 @@
   import type BibleTextService from '$lib/services/bible-text-service.svelte.js';
   import VerseText from './verse-text.svelte';
   import HeadingText from './heading-text.svelte';
+  import { _ } from 'svelte-i18n';
 
   let {
     verse,
@@ -25,6 +26,12 @@
       ? bibleTextService.formatAbbreviatedRefFromSid(verse.sid)
       : bibleTextService?.formatRefFromSid(verse.sid)
   );
+
+  // In a list of verses (a word search, or a reference range or list) the
+  // label opens the verse in its chapter, in a new search tab (decided
+  // 2026-12-02); the search view handles the click (`data-context`).
+  const inList = $derived(bibleTextService?.mode === 'list');
+  const fullRef = $derived(bibleTextService?.formatRefFromSid(verse.sid));
 </script>
 
 <!-- The verse's id is on this wrapper, so going to a verse shows the
@@ -40,9 +47,16 @@
       bibleTextService?.highlightSid === verse.sid && 'pair-highlight',
     ]}
   >
-    <span class="text-xs text-base-content/60">{label}</span>{' '}<VerseText
-      {verse}
-    />
+    {#if inList && fullRef}<button
+        type="button"
+        class="context-link -mx-0.5 cursor-pointer rounded px-0.5 text-xs text-primary hover:bg-primary/15 focus-visible:bg-primary/15"
+        data-context={fullRef}
+        data-tip={$_('verse.show-in-context')}
+        aria-label={$_('verse.show-ref-in-context', {
+          values: { ref: fullRef },
+        })}>{label}</button
+      >{:else}<span class="text-xs text-base-content/60">{label}</span
+      >{/if}{' '}<VerseText {verse} />
   </p>
   {#each verse.headingsAfter as heading (heading.id)}
     <HeadingText {heading} />

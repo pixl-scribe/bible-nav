@@ -11,7 +11,18 @@ export interface SearchTab {
   label: string;
   /** A search to run when the tab opens (a word's menu), then cleared. */
   search?: string;
+  /** A verse to highlight once that search has run ("Show in context"). */
+  highlightSid?: string;
   parallel: ParallelPane;
+}
+
+/** A search opened from another: what it runs, and where its tab goes. */
+export interface TabOpening {
+  search: string;
+  /** A verse to highlight once the search has run. */
+  highlightSid?: string;
+  /** The search it came from: the new tab goes just right of it. */
+  afterId?: number;
 }
 
 /** The open searches, any number of them, and which one is shown. */
@@ -34,7 +45,7 @@ export class SearchTabs {
    * searches stay in the same Bible. With `afterId`, it opens just right
    * of that search.
    */
-  public add(moduleId?: string, search?: string, afterId?: number): SearchTab {
+  public add(moduleId?: string, opening?: TabOpening): SearchTab {
     const tab: SearchTab = {
       id: this.nextId++,
       moduleId:
@@ -42,12 +53,13 @@ export class SearchTabs {
         this.tabs[this.tabs.length - 1]?.moduleId ??
         this.defaultModuleId,
       label: '',
-      search,
+      search: opening?.search,
+      highlightSid: opening?.highlightSid,
       parallel: new ParallelPane(),
     };
     // Opened from a search (a word's menu), it goes just right of that
     // search, as a link opened in a new browser tab does; else at the end.
-    const after = this.tabs.findIndex((other) => other.id === afterId);
+    const after = this.tabs.findIndex((other) => other.id === opening?.afterId);
     if (after >= 0) this.tabs.splice(after + 1, 0, tab);
     else this.tabs.push(tab);
     this.activeId = tab.id;

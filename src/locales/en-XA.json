@@ -12,6 +12,8 @@
   "autocomplete.book": "[!!ßōōķ!!]",
   "autocomplete.word": "[!!Ŵōŕď!!]",
   "autocomplete.lemma": "[!!Ĺēḿḿà!!]",
+  "verse.show-in-context": "[!!Śĥōŵ ĩń ćōńţēxţ!!]",
+  "verse.show-ref-in-context": "[!!Śĥōŵ {ref} ĩń ćōńţēxţ!!]",
   "word-menu.label": "[!!Śēàŕćĥ ƒōŕ ōŕ ĺōōķ ũƥ {word}!!]",
   "word-menu.every-form": "[!!Ēvēŕŷ ƒōŕḿ ōƒ ţĥĩś ŵōŕď!!]",
   "word-menu.every-form-detail": "[!!{lemma}, ĩń àĺĺ ĩţś ƒōŕḿś!!]",

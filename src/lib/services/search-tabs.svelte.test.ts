@@ -21,7 +21,10 @@ describe('SearchTabs', () => {
     const searches = new SearchTabs('eng_kjv');
     const [first] = searches.tabs;
     const second = searches.add();
-    const opened = searches.add('grc_scrivener', 'lemma:logos', first.id);
+    const opened = searches.add('grc_scrivener', {
+      search: 'lemma:logos',
+      afterId: first.id,
+    });
     expect(searches.tabs.map((t) => t.id)).toEqual([
       first.id,
       opened.id,

@@ -702,6 +702,12 @@
     </div>
     <!-- The pane's one shared footnote tooltip, kept inside the pane. -->
     <FootnoteTooltip pane={scrollableElement} />
+    <!-- One for verse labels in a list: "Show in context". -->
+    <TipTooltip
+      root={scrollableElement}
+      boundary={scrollableElement}
+      selector="button[data-context]"
+    />
     <!-- And one for words with a Strong's number: "beginning · H7225". -->
     <TipTooltip
       root={scrollableElement}
