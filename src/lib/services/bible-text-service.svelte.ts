@@ -9,7 +9,9 @@ import {
 import type { AutoCompleteOption } from '$lib/model/auto-complete-option';
 import { splitByLastDelimiter } from '$lib/services/string-utils';
 import { parseSearch } from '$lib/services/search-parser';
-import ModuleDbService from '$lib/services/module-db-service.svelte';
+import ModuleDbService, {
+  type TermSummary,
+} from '$lib/services/module-db-service.svelte';
 import {
   chapterOfSid,
   firstVerseOf,
@@ -63,11 +65,13 @@ export type { GroupingMode };
 export type IfMissing = 'first' | 'note';
 
 /**
- * The search for every form of a lemma: `lemma:λόγος`, quoted if it's more
- * than one word (`lemma:"Ἄρειος Πάγος"`).
+ * The search for every form of a word: the dictionary form itself
+ * (`λόγος`; a Greek word typed alone means every form of it). One of more
+ * than one word keeps `lemma:` (`lemma:"Ἄρειος Πάγος"`), since words in
+ * quotes alone are a phrase.
  */
 export function lemmaSearch(lemma: string): string {
-  return /\s/.test(lemma) ? `lemma:"${lemma}"` : `lemma:${lemma}`;
+  return /\s/.test(lemma) ? `lemma:"${lemma}"` : lemma;
 }
 
 /** Where reading starts. */
@@ -77,8 +81,10 @@ const listPage = 100;
 /** Verses loaded before the one a list opens at, so there's text above. */
 const listBefore = 20;
 const searchDelimiters = [' ', ',', ';'];
-/** A "lemma:" left at the end of the text before the word being typed. */
-const LEMMA_BEFORE = /(^|\s)lemma:\s*$/i;
+/** A "lemma:" or "exact:" left at the end of the text before the word being typed. */
+const PREFIX_BEFORE = /(^|\s)(lemma|exact|word):\s*$/i;
+/** A "lemma:" or "exact:" at the start of the word being typed. */
+const PREFIX_START = /^(lemma|exact|word):/i;
 
 /**
  * One reading pane's text: which module, what the search asks for, and the
@@ -98,6 +104,13 @@ export default class BibleTextService {
   public moduleVersion = $state<string>('');
   /** A short name for the module, such as "KJV". */
   public moduleAbbreviation = $state<string>('');
+  /** The module's language, such as "grc"; Greek Bibles search by form. */
+  public languageCode = $state<string>('');
+  /**
+   * What a Greek word search looks for, term by term, for the summary
+   * ("every form of λόγος"); undefined for other searches.
+   */
+  public searchTerms = $state<TermSummary[] | undefined>();
   public books = $state<Record<string, Book>>({});
   /** Every book's chapters and verse counts, in order. */
   public outline = $state<BookOutline[]>([]);
@@ -435,6 +448,16 @@ export default class BibleTextService {
       : this.chapters.slice(0, this.chapters.length - count);
   }
 
+  /** What a Greek search looks for, for the summary line. */
+  private async describe(search: string, seq: number): Promise<void> {
+    try {
+      const terms = await this.moduleDbService.describeSearch(search);
+      if (seq === this.loadSeq && terms.length > 0) this.searchTerms = terms;
+    } catch {
+      // The summary then shows what was typed.
+    }
+  }
+
   /**
    * Shows a list one verse at a time: a reference list, a word search, or
    * another text's verses. It starts at verse `at` if the list has it (a
@@ -446,6 +469,8 @@ export default class BibleTextService {
     this.jumpedSid = undefined;
     this.mode = 'list';
     this.listSource = source;
+    this.searchTerms = undefined;
+    if (source.kind === 'text') this.describe(source.search, seq);
     this.listSids = [];
     this.listVerses = [];
     this.chapters = [];
@@ -774,12 +799,16 @@ export default class BibleTextService {
       );
       this.autoCompletePickInProgress = true;
       let value = `${before ?? ''} ${selectedOption.value}`.trim();
-      // A lemma searches every form of it: lemma:λόγος.
-      // A "lemma:" typed with a space after it ("lemma: logos") is
-      // replaced too, so it isn't written twice.
-      if (selectedOption.type === 'lemma') {
-        const rest = (before ?? '').replace(LEMMA_BEFORE, '');
-        value = `${rest} ${lemmaSearch(selectedOption.value)}`.trim();
+      // A dictionary form searches every form of it (λόγος); a form,
+      // exactly it (exact:λογον). A "lemma:" or "exact:" typed with a
+      // space after it ("exact: logon") is replaced, not written twice.
+      if (selectedOption.type === 'lemma' || selectedOption.type === 'exact') {
+        const rest = (before ?? '').replace(PREFIX_BEFORE, '');
+        const term =
+          selectedOption.type === 'lemma'
+            ? lemmaSearch(selectedOption.value)
+            : `exact:${selectedOption.value}`;
+        value = `${rest} ${term}`.trim();
       }
       // A word that would read as a reference ("job", "acts") goes in
       // quotes: quotes always mean words, never a reference.
@@ -821,7 +850,7 @@ export default class BibleTextService {
       this.addWordAutoCompleteOptions(
         searchInput,
         after,
-        LEMMA_BEFORE.test(before ?? '')
+        PREFIX_BEFORE.exec(before ?? '')?.[2]
       );
     }
   }
@@ -849,17 +878,25 @@ export default class BibleTextService {
   private async addWordAutoCompleteOptions(
     searchInput: string,
     prefix: string,
-    afterLemma = false
+    prefixBefore?: string
   ): Promise<void> {
     const typed = prefix.replace(/["\u201C\u201D]/g, '');
-    // After "lemma:" (or "lemma: ") only lemmas are offered.
-    const lemmaOnly = afterLemma || /^lemma:/i.test(typed);
-    const word = typed.replace(/^lemma:/i, '');
+    // After "lemma:" only dictionary forms are offered; after "exact:"
+    // (or "word:") only forms. Either may have a space after it.
+    const given = (
+      prefixBefore ?? PREFIX_START.exec(typed)?.[1]
+    )?.toLowerCase();
+    const word = typed.replace(PREFIX_START, '');
     if (word.length < 2) return;
+    // In a Greek Bible a word alone means every form of it, so its forms
+    // are offered as "exactly".
+    const greek = this.languageCode === 'grc';
     try {
       const [lemmas, words] = await Promise.all([
-        this.moduleDbService.getLemmaSuggestions(word, 5),
-        lemmaOnly
+        given === 'exact' || given === 'word'
+          ? Promise.resolve([])
+          : this.moduleDbService.getLemmaSuggestions(word, 5),
+        given === 'lemma'
           ? Promise.resolve([])
           : this.moduleDbService.getWordSuggestions(word, 5),
       ]);
@@ -876,7 +913,7 @@ export default class BibleTextService {
         })),
         ...words.map((found) => ({
           value: found.word,
-          type: 'word' as const,
+          type: greek ? ('exact' as const) : ('word' as const),
           count: found.verses,
           selected: false,
         })),
@@ -939,6 +976,7 @@ export default class BibleTextService {
     this.moduleName = info.name;
     this.moduleVersion = info.version;
     this.moduleAbbreviation = info.abbreviation;
+    this.languageCode = info.languageCode;
   }
 
   private async getBooks(): Promise<void> {

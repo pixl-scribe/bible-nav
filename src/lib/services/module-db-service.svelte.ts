@@ -25,6 +25,19 @@ interface ModuleInfo {
   abbreviation: string;
   version: string;
   formatVersion: number;
+  /** ISO 639-3, such as "grc". */
+  languageCode: string;
+}
+
+/**
+ * What one term of a Greek search looks for (Rust `TermSummary`): every
+ * form of `lemmas`, exactly a spelling, a form or phrase accents aside, or
+ * a Strong's number; with what was typed for it.
+ */
+export interface TermSummary {
+  kind: 'every' | 'exact' | 'form' | 'strong';
+  typed: string;
+  lemmas: string[];
 }
 
 interface ChapterRow {
@@ -67,6 +80,7 @@ export default class ModuleDbService {
     name: string;
     abbreviation: string;
     version: string;
+    languageCode: string;
   }> {
     const info = await invoke<ModuleInfo>('module_info', {
       moduleId: this.moduleId,
@@ -75,6 +89,7 @@ export default class ModuleDbService {
       name: info.name,
       abbreviation: info.abbreviation,
       version: info.version,
+      languageCode: info.languageCode,
     };
   }
 
@@ -205,6 +220,14 @@ export default class ModuleDbService {
       prefix,
       limit,
     });
+  }
+
+  /**
+   * What each term of a search looks for, in a Greek Bible; empty for
+   * other Bibles.
+   */
+  public async describeSearch(search: string): Promise<TermSummary[]> {
+    return invoke('describe_search', { moduleId: this.moduleId, search });
   }
 
   /** Every verse sid in an OSIS reference such as 'John.3.16-John.3.18'. */

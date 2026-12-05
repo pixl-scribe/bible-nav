@@ -322,6 +322,23 @@ pub async fn lemma_suggestions<R: Runtime>(
     .await
 }
 
+/// What each term of a search looks for in a Greek Bible ("every form of
+/// λόγος"), for the summary above the results. Empty for a Bible without a
+/// search index, whose searches are described by the page.
+#[tauri::command]
+pub async fn describe_search<R: Runtime>(
+    app: AppHandle<R>,
+    registry: State<'_, ModuleRegistry>,
+    module_id: String,
+    search: String,
+) -> Result<Vec<word_search::TermSummary>> {
+    run_indexed(app, &registry, &module_id, move |_, index| match index {
+        Some(index) => word_search::describe(index, &search),
+        None => Ok(Vec::new()),
+    })
+    .await
+}
+
 /// The verses with these sids, in order, skipping any this module lacks:
 /// a parallel text showing another Bible's search results.
 #[tauri::command]

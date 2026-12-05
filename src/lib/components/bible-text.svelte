@@ -79,10 +79,38 @@
 
   let bibleTextService = $state<BibleTextService | undefined>();
   let summary = $state<HTMLElement | undefined>();
-  /** A word search's words, without its quotes, for the summary. */
-  const searchWords = $derived(
-    (bibleTextService?.wordSearch ?? '').replace(/["\u201C\u201D]/g, '').trim()
-  );
+  /**
+   * What a word search looks for, for the summary: in a Greek Bible each
+   * term in words ("every form of λόγος", "exactly “λόγον”"), joined by
+   * "and"; otherwise the words typed, in quotes.
+   */
+  const searchWords = $derived.by(() => {
+    const terms = bibleTextService?.searchTerms;
+    if (!terms) {
+      const words = (bibleTextService?.wordSearch ?? '')
+        .replace(/["\u201C\u201D]/g, '')
+        .trim();
+      return $_('search.quoted', { values: { words } });
+    }
+    return terms
+      .map((term) => {
+        switch (term.kind) {
+          case 'every':
+            return $_('search.term.every', {
+              values: { lemmas: term.lemmas.join($_('search.term.or')) },
+            });
+          case 'exact':
+            return $_('search.term.exact', { values: { word: term.typed } });
+          case 'strong':
+            return $_('search.term.strong', {
+              values: { number: term.typed.toUpperCase() },
+            });
+          default:
+            return $_('search.term.form', { values: { word: term.typed } });
+        }
+      })
+      .join($_('search.term.and'));
+  });
   const textMaxWidth = $derived(textMaxWidths[appSettingsService.textWidth]);
   let scrollableElement = $state<HTMLElement | undefined>();
 
@@ -635,7 +663,11 @@
       {:else if bibleTextService.listTotal === 0}
         {$_('search.none', { values: { words: searchWords } })}
       {:else}
-        <span data-tip={$_('search.forms')}>
+        <span
+          data-tip={bibleTextService.searchTerms
+            ? undefined
+            : $_('search.forms')}
+        >
           {$_('search.summary', {
             values: {
               count: bibleTextService.listTotal,

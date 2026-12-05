@@ -27,6 +27,7 @@ pub fn run() {
             modules::commands::verses_for_sids,
             modules::commands::word_suggestions,
             modules::commands::lemma_suggestions,
+            modules::commands::describe_search,
             modules::commands::chapter_notes,
             modules::commands::nearest_sid,
             modules::commands::chapter_at,

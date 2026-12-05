@@ -1,8 +1,9 @@
 /**
- * A book (a reference), a word in the module (a word search), or a lemma
- * of a Greek Bible (every form of it: `lemma:λόγος`).
+ * A book (a reference), a word in the module (a word search), or, in a
+ * Greek Bible, a dictionary form (every form of it: `λόγος`) or a form
+ * (exactly it: `exact:λογον`).
  */
-export type AutoCompleteOptionType = 'ref' | 'word' | 'lemma';
+export type AutoCompleteOptionType = 'ref' | 'word' | 'lemma' | 'exact';
 
 export interface AutoCompleteOption {
   selected: boolean;

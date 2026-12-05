@@ -42,7 +42,7 @@ case; kh as ch, f as ph, y as u, c as k (ch stays); an h not after t, p or c
 dropped (so "hodos" and "rhema" match ὁδός and ῥῆμα); g before g, k, x or ch
 as n ("aggelos" is "angelos").
 
-**Exact key**, for `word:`: the letters with their accents and breathings,
+**Exact key**, for `exact:`: the letters with their accents and breathings,
 lower case, a grave accent counted as acute, final sigma as sigma (NFC).
 So ἤ (or), ἡ (the) and ἦ (truly) stay apart, and ἢ is ἤ.
 
@@ -57,6 +57,7 @@ A small SQLite database:
 |---|---|
 | `meta` | `indexFormat`, `moduleId`, `moduleVersion`, `moduleSha256`, `languageCode` |
 | `lemmas` | `id`, `lemma` (as in the module), `plainForm`, `latinKey`, `verses` (how many verses use it) |
+| `form_lemmas` | `exactKey`, `plainForm`, `latinKey`, `lemmaId`: each spelling in the text and the lemma its words have (only words with one lemma, so ἱνατί isn't listed) |
 | `morphs` | `id`, `morph` (grammar code) |
 | `forms_fts` | per verse: its words' plain forms, in order |
 | `latin_fts` | per verse: its words' Latin keys, in order |
@@ -72,18 +73,37 @@ number. The TR's index is about 3.6 MB and builds in about half a second.
 
 ## Searching
 
-Typed into the search box of a Greek Bible (a verse must match every term):
+A search that is wholly a reference ("John 1", "John 1:5, Romans 3") goes
+to that place, as in any Bible. Anything else typed into the search box of
+a Greek Bible is a word search (a verse must match every term):
 
 | Typed | Finds |
 |---|---|
-| `lemma:λόγος`, `lemma:logos` | every form of the word (`lemmas_fts`) |
-| `word:λόγον` | exactly this word (plain form in `forms_fts`, then the exact key checked in each verse) |
+| `λόγος`, `λόγον`, `logos` | every form of the word (`lemmas_fts`) |
+| `exact:λόγον` | exactly this word, with these accents and breathings (plain form in `forms_fts`, then the exact key checked in each verse) |
+| `exact:λογον`, `exact:logon` | this form however it's accented, in Greek or Latin letters |
 | `G3056` | Strong's number (`strongs_fts`) |
-| `λογος`, `logos` | this form, accents aside, in Greek or Latin letters |
-| `"en arche"` | a phrase |
+| `"en arche"` | a phrase: these words in this order, accents aside |
 
-Clicking a Greek word offers "Every form of this word" (`lemma:`) and
-"Exactly this word" (`word:`), which write these searches into the box.
+**Every form of a word typed alone.** If what's typed is a dictionary
+form (a `lemma`), it means that lemma. Otherwise it means the lemma(s) its
+words have in the text (`form_lemmas`), so `λόγον` finds every form of
+λόγος. Typed with accents and breathings, these must agree with it; typed
+without them, or in Latin letters, they're set aside. So `αυτη` finds every
+form of both αὐτός and οὗτος (the summary above the results names both),
+while `αὕτη` finds only οὗτος. A word with no lemma in the text is looked
+for as a form, which finds nothing unless it's there. A single word in
+quotes (`"ge"`) is the same, but never read as a reference (γε, not
+Genesis).
+
+`lemma:` and `word:` (the syntax before 2026-12-05) are still read, as a
+word alone and as `exact:`. A lemma of two words is written
+`lemma:"Ἄρειος Πάγος"`, since two words in quotes alone are a phrase.
+
+Clicking a Greek word offers "Every form of this word" (its lemma alone)
+and "Exactly this word" (`exact:`), which write these searches into the
+box. Suggestions while typing offer lemmas first ("Every form") and then
+forms ("Exactly").
 
 Nothing typed reaches FTS5 as query syntax: every token is made plain and
 quoted, and bound as a parameter. Results are always read back from the

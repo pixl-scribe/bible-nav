@@ -2,13 +2,19 @@
 //! docs/search-index.md). What the reader types is read into terms, and a
 //! verse must match every term:
 //!
-//! - `lemma:λόγος` (or `lemma:logos`): every form of the word, by its lemma;
-//! - `word:λόγον`: exactly this word, spelled with these accents and
-//!   breathings (case, and grave for acute, aside), so ἤ, ἡ and ἦ differ;
+//! - a word, as typed (`λόγος`, `λόγον`, `logos`): every form of it. A
+//!   dictionary form stands for itself; any other form for the dictionary
+//!   form(s) its words have in the text (decided 2026-12-05). `lemma:` is
+//!   kept as another way to write it;
+//! - `exact:λόγον`: exactly this word. Typed with accents and breathings it
+//!   matches them (case, and grave for acute, aside), so ἤ, ἡ and ἦ differ;
+//!   typed without them, or in Latin letters, any accenting. `word:` is kept
+//!   as another way to write it;
 //! - `G3056`: a Strong's number;
-//! - plain words, Greek or Latin letters, accents aside (`λογος`, `logos`),
-//!   and phrases in quotes (`"en arche"`).
+//! - phrases in quotes (`"en arche"`): those words in that order, accents
+//!   aside.
 //!
+//! References ("John 1") are read by the page before a search gets here.
 //! As with English search, nothing typed reaches FTS5 as syntax: every
 //! token is made plain and quoted, and bound as a parameter.
 
@@ -22,37 +28,21 @@ use unicode_normalization::UnicodeNormalization;
 use super::error::Result;
 use super::lexicon::normalize_strong;
 use super::queries::{assign_note_starts, attach_headings, verse_from_row, IndexedVerse, VERSE_COLUMNS};
-use super::search_index::{is_latin, latin_key, plain_form, typed_latin_key};
+use super::search_index::{exact_key, is_latin, latin_key, plain_form, typed_latin_key};
 
 /// One part of a search.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Term {
-    /// Every form of a lemma, as typed after `lemma:`.
-    Lemma(String),
-    /// Exactly this spelling (`word:`), as an exact key.
-    Word(String),
+    /// Every form of a word, as typed.
+    Every(String),
+    /// Exactly this spelling, with its accents (`exact:`), as an exact key.
+    Exact(String),
     /// A Strong's number in normal form, such as "G3056".
     Strong(String),
     /// Plain Greek forms, one word or a phrase.
     Forms(Vec<String>),
     /// Latin keys, one word or a phrase.
     Latin(Vec<String>),
-}
-
-/// A word's exact key: its letters with their accents and breathings,
-/// lower case, a grave accent counted as acute, final sigma as sigma.
-pub fn exact_key(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.nfd() {
-        if is_combining_mark(c) {
-            out.push(if c == '\u{0300}' { '\u{0301}' } else { c });
-        } else if c.is_alphabetic() {
-            for lower in c.to_lowercase() {
-                out.push(if lower == '\u{03C2}' { '\u{03C3}' } else { lower });
-            }
-        }
-    }
-    out.nfc().collect()
 }
 
 /// The pieces of a search: words, and quoted phrases, each with any
@@ -91,7 +81,7 @@ fn pieces(search: &str) -> Vec<(Option<String>, String, bool)> {
                 in_quotes = !in_quotes;
             }
             c if c.is_whitespace() && !in_quotes => finish(&mut current, &mut prefix, &mut quoted),
-            ':' if !in_quotes && prefix.is_none() && matches!(current.to_lowercase().as_str(), "lemma" | "word") => {
+            ':' if !in_quotes && prefix.is_none() && matches!(current.to_lowercase().as_str(), "lemma" | "word" | "exact") => {
                 prefix = Some(current.to_lowercase());
                 current.clear();
             }
@@ -103,41 +93,53 @@ fn pieces(search: &str) -> Vec<(Option<String>, String, bool)> {
 }
 
 /// The terms of a search; empty if it holds nothing to look for.
+#[cfg(test)]
 pub fn parse(search: &str) -> Vec<Term> {
+    parse_typed(search).into_iter().map(|(term, _)| term).collect()
+}
+
+/// Each term with the text the reader typed for it.
+fn parse_typed(search: &str) -> Vec<(Term, String)> {
     let mut terms = Vec::new();
     for (prefix, text, quoted) in pieces(search) {
-        match prefix.as_deref() {
-            Some("lemma") => terms.push(Term::Lemma(text)),
-            Some("word") => {
-                if is_latin(&text) {
-                    terms.push(Term::Latin(vec![typed_latin_key(&text)]));
+        let words: Vec<&str> = text.split_whitespace().collect();
+        let term = match prefix.as_deref() {
+            Some("lemma") => Some(Term::Every(text.clone())),
+            Some("exact" | "word") if words.len() == 1 && !is_latin(&text) && has_marks(&text) => {
+                Some(Term::Exact(exact_key(&text)))
+            }
+            Some(_) => form_term(&text, &words),
+            None => {
+                if let Some(number) = (!quoted).then(|| strong_number(&text)).flatten() {
+                    Some(Term::Strong(number))
+                } else if words.len() > 1 {
+                    form_term(&text, &words)
                 } else {
-                    terms.push(Term::Word(exact_key(&text)));
+                    Some(Term::Every(text.clone()))
                 }
             }
-            _ => {
-                if !quoted {
-                    if let Some(number) = strong_number(&text) {
-                        terms.push(Term::Strong(number));
-                        continue;
-                    }
-                }
-                let words: Vec<&str> = text.split_whitespace().collect();
-                if is_latin(&text) {
-                    let keys: Vec<String> = words.iter().map(|w| typed_latin_key(w)).filter(|k| !k.is_empty()).collect();
-                    if !keys.is_empty() {
-                        terms.push(Term::Latin(keys));
-                    }
-                } else {
-                    let forms: Vec<String> = words.iter().map(|w| plain_form(w)).filter(|f| !f.is_empty()).collect();
-                    if !forms.is_empty() {
-                        terms.push(Term::Forms(forms));
-                    }
-                }
-            }
+        };
+        if let Some(term) = term {
+            terms.push((term, text));
         }
     }
     terms
+}
+
+/// Forms accents aside, in Greek or Latin letters: one word or a phrase.
+fn form_term(text: &str, words: &[&str]) -> Option<Term> {
+    if is_latin(text) {
+        let keys: Vec<String> = words.iter().map(|w| typed_latin_key(w)).filter(|k| !k.is_empty()).collect();
+        (!keys.is_empty()).then_some(Term::Latin(keys))
+    } else {
+        let forms: Vec<String> = words.iter().map(|w| plain_form(w)).filter(|f| !f.is_empty()).collect();
+        (!forms.is_empty()).then_some(Term::Forms(forms))
+    }
+}
+
+/// Whether Greek text carries accents, breathings or other marks.
+fn has_marks(text: &str) -> bool {
+    text.nfd().any(is_combining_mark)
 }
 
 /// "G3056", "g03056" or "H430" as a Strong's number in normal form.
@@ -156,28 +158,45 @@ fn quoted(tokens: &[String]) -> String {
     format!("\"{}\"", tokens.join(" ").replace('"', ""))
 }
 
-/// The lemmas a `lemma:` term means: the lemma as written, else every
-/// lemma with that plain form (accents aside), or, typed in Latin letters,
-/// with that Latin key.
+/// The lemmas a word typed for every form means, the most used first:
+/// the dictionary form(s) it is, else those its words have in the text.
+/// Typed with accents and breathings, they must agree; typed without them,
+/// or in Latin letters, they're set aside.
 fn lemmas_for(index: &Connection, text: &str) -> Result<Vec<(i64, String)>> {
-    let mut statement = index.prepare_cached("SELECT id, lemma FROM lemmas WHERE lemma = ?1")?;
-    let nfc: String = text.nfc().collect();
-    let exact: Vec<(i64, String)> = statement
-        .query_map([&nfc], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect::<rusqlite::Result<_>>()?;
-    if !exact.is_empty() {
-        return Ok(exact);
-    }
-    let (column, key) = if is_latin(text) {
-        ("latinKey", typed_latin_key(text))
-    } else {
-        ("plainForm", plain_form(text))
+    let rows = |sql: &str, key: &str| -> Result<Vec<(i64, String)>> {
+        let mut statement = index.prepare_cached(sql)?;
+        let found = statement
+            .query_map([key], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(found)
     };
-    let mut statement = index.prepare(&format!("SELECT id, lemma FROM lemmas WHERE {column} = ?1"))?;
-    let found = statement
-        .query_map([key], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect::<rusqlite::Result<_>>()?;
-    Ok(found)
+    let lemma_sql = |column: &str| format!("SELECT id, lemma FROM lemmas WHERE {column} = ?1 ORDER BY verses DESC, lemma");
+    let form_sql = |column: &str| {
+        format!(
+            "SELECT DISTINCT l.id, l.lemma, l.verses FROM form_lemmas f JOIN lemmas l ON l.id = f.lemmaId
+             WHERE f.{column} = ?1 ORDER BY l.verses DESC, l.lemma"
+        )
+    };
+    if is_latin(text) {
+        let key = typed_latin_key(text);
+        let found = rows(&lemma_sql("latinKey"), &key)?;
+        return if found.is_empty() { rows(&form_sql("latinKey"), &key) } else { Ok(found) };
+    }
+    let plain = plain_form(text);
+    if !has_marks(text) {
+        let found = rows(&lemma_sql("plainForm"), &plain)?;
+        return if found.is_empty() { rows(&form_sql("plainForm"), &plain) } else { Ok(found) };
+    }
+    let key = exact_key(text);
+    let found: Vec<(i64, String)> = rows(&lemma_sql("plainForm"), &plain)?
+        .into_iter()
+        .filter(|(_, lemma)| exact_key(lemma) == key)
+        .collect();
+    if found.is_empty() {
+        rows(&form_sql("exactKey"), &key)
+    } else {
+        Ok(found)
+    }
 }
 
 /// The verse ids matching one FTS table query.
@@ -189,54 +208,101 @@ fn fts_ids(index: &Connection, table: &str, query: &str) -> Result<BTreeSet<i64>
     Ok(ids)
 }
 
-/// A search worked out against the index: the terms, and for `lemma:`
-/// terms the lemmas they mean, for marking the matched words.
+/// A term worked out against the index.
+#[derive(Debug, Clone)]
+enum Find {
+    /// Every form of these lemmas (ids and lemmas, the most used first).
+    Lemmas(Vec<(i64, String)>),
+    Strong(String),
+    Exact(String),
+    Forms(Vec<String>),
+    Latin(Vec<String>),
+}
+
+/// What one term of a search looks for, for the page to say in words
+/// ("every form of λόγος").
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TermSummary {
+    /// "every" (every form of `lemmas`), "exact" (exactly this spelling),
+    /// "form" (this form or phrase, accents aside) or "strong".
+    pub kind: &'static str,
+    /// What the reader typed for it.
+    pub typed: String,
+    pub lemmas: Vec<String>,
+}
+
+/// A search worked out against the index: each term with what it finds,
+/// for choosing verses and marking the matched words.
 pub struct Search {
-    terms: Vec<Term>,
-    /// For each `lemma:` term in order, the lemmas it means, with their ids.
-    lemmas: Vec<Vec<(i64, String)>>,
+    finds: Vec<(Find, String)>,
 }
 
 impl Search {
     pub fn new(index: &Connection, search: &str) -> Result<Self> {
-        let terms = parse(search);
-        let mut lemmas = Vec::new();
-        for term in &terms {
-            if let Term::Lemma(text) = term {
-                lemmas.push(lemmas_for(index, text)?);
+        let mut finds = Vec::new();
+        for (term, typed) in parse_typed(search) {
+            let find = match term {
+                Term::Every(text) => {
+                    let lemmas = lemmas_for(index, &text)?;
+                    if !lemmas.is_empty() {
+                        Some(Find::Lemmas(lemmas))
+                    } else {
+                        // Not a word of this text's: look for the form
+                        // itself, which finds nothing unless it's there.
+                        let words: Vec<&str> = text.split_whitespace().collect();
+                        form_term(&text, &words).map(Find::from)
+                    }
+                }
+                term => Some(Find::from(term)),
+            };
+            match find {
+                Some(find) => finds.push((find, typed)),
+                // Nothing to look for in a term (only punctuation): the
+                // search finds nothing rather than ignoring it.
+                None => return Ok(Self { finds: vec![(Find::Forms(Vec::new()), typed)] }),
             }
         }
-        Ok(Self { terms, lemmas })
+        Ok(Self { finds })
+    }
+
+    /// What each term looks for.
+    pub fn summary(&self) -> Vec<TermSummary> {
+        self.finds
+            .iter()
+            .map(|(find, typed)| {
+                let (kind, lemmas) = match find {
+                    Find::Lemmas(found) => ("every", found.iter().map(|(_, l)| l.clone()).collect()),
+                    Find::Strong(_) => ("strong", Vec::new()),
+                    Find::Exact(_) => ("exact", Vec::new()),
+                    Find::Forms(_) | Find::Latin(_) => ("form", Vec::new()),
+                };
+                TermSummary { kind, typed: typed.clone(), lemmas }
+            })
+            .collect()
     }
 
     /// The ids of every matching verse, in Bible order.
     pub fn verse_ids(&self, index: &Connection, module: &Connection) -> Result<Vec<i64>> {
-        if self.terms.is_empty() {
+        if self.finds.is_empty() {
             return Ok(Vec::new());
         }
         let mut found: Option<BTreeSet<i64>> = None;
-        let mut lemma_sets = self.lemmas.iter();
         let mut needs_check = false;
-        for term in &self.terms {
-            let ids = match term {
-                Term::Lemma(_) => {
-                    let ids: Vec<String> = lemma_sets
-                        .next()
-                        .map(|found| found.iter().map(|(id, _)| format!("\"l{id}\"")).collect())
-                        .unwrap_or_default();
-                    if ids.is_empty() {
-                        BTreeSet::new()
-                    } else {
-                        fts_ids(index, "lemmas_fts", &ids.join(" OR "))?
-                    }
+        for (find, _) in &self.finds {
+            let ids = match find {
+                Find::Lemmas(lemmas) => {
+                    let ids: Vec<String> = lemmas.iter().map(|(id, _)| format!("\"l{id}\"")).collect();
+                    fts_ids(index, "lemmas_fts", &ids.join(" OR "))?
                 }
-                Term::Strong(number) => fts_ids(index, "strongs_fts", &quoted(&[number.to_lowercase()]))?,
-                Term::Word(key) => {
+                Find::Strong(number) => fts_ids(index, "strongs_fts", &quoted(&[number.to_lowercase()]))?,
+                Find::Exact(key) => {
                     needs_check = true;
                     fts_ids(index, "forms_fts", &quoted(&[plain_form(key)]))?
                 }
-                Term::Forms(forms) => fts_ids(index, "forms_fts", &quoted(forms))?,
-                Term::Latin(keys) => fts_ids(index, "latin_fts", &quoted(keys))?,
+                Find::Forms(forms) if forms.is_empty() => BTreeSet::new(),
+                Find::Forms(forms) => fts_ids(index, "forms_fts", &quoted(forms))?,
+                Find::Latin(keys) => fts_ids(index, "latin_fts", &quoted(keys))?,
             };
             found = Some(match found {
                 None => ids,
@@ -244,14 +310,14 @@ impl Search {
             });
         }
         let mut ids: Vec<i64> = found.unwrap_or_default().into_iter().collect();
-        // `word:` was looked up accents aside; keep the verses where the
+        // `exact:` was looked up accents aside; keep the verses where the
         // word is spelled exactly so.
         if needs_check && !ids.is_empty() {
             let children = children_of(module, &ids)?;
             ids.retain(|id| {
                 children.get(id).is_some_and(|json| {
-                    self.terms.iter().all(|term| match term {
-                        Term::Word(key) => words_in(json).iter().any(|w| exact_key(&w.txt) == *key),
+                    self.finds.iter().all(|(find, _)| match find {
+                        Find::Exact(key) => words_in(json).iter().any(|w| exact_key(&w.txt) == *key),
                         _ => true,
                     })
                 })
@@ -266,17 +332,14 @@ impl Search {
         let mut out: Vec<String> = Vec::new();
         for word in words_in(children) {
             let plain = plain_form(&word.txt);
-            let mut lemma_sets = self.lemmas.iter();
-            let hit = self.terms.iter().any(|term| match term {
-                Term::Lemma(_) => lemma_sets.next().is_some_and(|found| {
-                    found.iter().any(|(_, lemma)| {
-                        word.lemmas.contains(lemma) || word.lemma.as_ref() == Some(lemma)
-                    })
-                }),
-                Term::Strong(number) => word.strongs.iter().any(|n| n == number),
-                Term::Word(key) => exact_key(&word.txt) == *key,
-                Term::Forms(forms) => forms.contains(&plain),
-                Term::Latin(keys) => keys.contains(&latin_key(&plain)),
+            let hit = self.finds.iter().any(|(find, _)| match find {
+                Find::Lemmas(found) => found
+                    .iter()
+                    .any(|(_, lemma)| word.lemmas.contains(lemma) || word.lemma.as_ref() == Some(lemma)),
+                Find::Strong(number) => word.strongs.iter().any(|n| n == number),
+                Find::Exact(key) => exact_key(&word.txt) == *key,
+                Find::Forms(forms) => forms.contains(&plain),
+                Find::Latin(keys) => keys.contains(&latin_key(&plain)),
             });
             if hit && !out.contains(&word.txt) {
                 out.push(word.txt.clone());
@@ -284,6 +347,24 @@ impl Search {
         }
         out
     }
+}
+
+impl From<Term> for Find {
+    fn from(term: Term) -> Self {
+        match term {
+            // Worked out in `Search::new`; never reaches here.
+            Term::Every(_) => Find::Forms(Vec::new()),
+            Term::Exact(key) => Find::Exact(key),
+            Term::Strong(number) => Find::Strong(number),
+            Term::Forms(forms) => Find::Forms(forms),
+            Term::Latin(keys) => Find::Latin(keys),
+        }
+    }
+}
+
+/// What each term of a search looks for (see `TermSummary`).
+pub fn describe(index: &Connection, search: &str) -> Result<Vec<TermSummary>> {
+    Ok(Search::new(index, search)?.summary())
 }
 
 /// A word of a verse, with its data split into parts.
@@ -420,22 +501,28 @@ pub fn verses(
 mod tests {
     use super::*;
 
+    const LOGOS: &str = "\u{03BB}\u{03CC}\u{03B3}\u{03BF}\u{03C2}"; // λόγος
+    const LOGON: &str = "\u{03BB}\u{03CC}\u{03B3}\u{03BF}\u{03BD}"; // λόγον
+
     #[test]
     fn reads_terms() {
-        let lo = "\u{03BB}\u{03CC}\u{03B3}\u{03BF}\u{03C2}"; // λόγος
-        assert_eq!(parse(&format!("lemma:{lo}")), vec![Term::Lemma(lo.into())]);
+        // A word, or `lemma:` before it: every form.
+        assert_eq!(parse(LOGOS), vec![Term::Every(LOGOS.into())]);
+        assert_eq!(parse(&format!("lemma:{LOGOS}")), vec![Term::Every(LOGOS.into())]);
+        assert_eq!(parse("logos"), vec![Term::Every("logos".into())]);
+        // A single word in quotes too (quotes only keep it from being a
+        // reference, as "ge" from Genesis).
+        assert_eq!(parse("\"ge\""), vec![Term::Every("ge".into())]);
         assert_eq!(parse("G03056"), vec![Term::Strong("G3056".into())]);
-        assert_eq!(parse("logos"), vec![Term::Latin(vec!["logos".into()])]);
+        // exact: with accents keeps them; without, or in Latin, sets them aside.
+        assert_eq!(parse(&format!("exact:{LOGON}")), vec![Term::Exact(exact_key(LOGON))]);
+        assert_eq!(parse(&format!("Word:{LOGON}")), vec![Term::Exact(exact_key(LOGON))]);
+        assert_eq!(parse(&format!("exact:{}", plain_form(LOGON))), vec![Term::Forms(vec![plain_form(LOGON)])]);
+        assert_eq!(parse("exact:logon"), vec![Term::Latin(vec!["logon".into()])]);
+        // A phrase: those words in order, accents aside.
         assert_eq!(
-            parse("\"en arche\" Lemma:logos"),
-            vec![
-                Term::Latin(vec!["en".into(), "arche".into()]),
-                Term::Lemma("logos".into())
-            ]
-        );
-        assert_eq!(
-            parse(&format!("{lo} OR")),
-            vec![Term::Forms(vec![plain_form(lo)]), Term::Latin(vec!["or".into()])]
+            parse("\"en arche\" lemma:logos"),
+            vec![Term::Latin(vec!["en".into(), "arche".into()]), Term::Every("logos".into())]
         );
         let two = "lemma:\"\u{1F0C}\u{03C1}\u{03B5}\u{03B9}\u{03BF}\u{03C2} \u{03A0}\u{03AC}\u{03B3}\u{03BF}\u{03C2}\"";
         assert_eq!(parse(two).len(), 1);
@@ -471,28 +558,51 @@ mod tests {
         crate::modules::search_index::build(&module, &index).unwrap();
         let conn = module.conn();
         let count = |search: &str| sids(conn, &index, search).unwrap().len();
-        let logos = "\u{03BB}\u{03CC}\u{03B3}\u{03BF}\u{03C2}";
-        let every = count(&format!("lemma:{logos}"));
-        assert!(every > 300, "lemma:logos {every}");
-        assert_eq!(count("lemma:logos"), every);
-        assert_eq!(count("G3056"), every);
-        // One form is fewer; typed in Greek or Latin letters it's the same.
-        let one = count("logos");
-        assert!(one > 0 && one < every);
-        assert_eq!(count(logos), one);
-        assert_eq!(count(&format!("word:{logos}")), one);
+        let lemmas = |search: &str| -> Vec<String> {
+            let summary = describe(&index, search).unwrap();
+            assert_eq!(summary.len(), 1, "{summary:?}");
+            summary[0].lemmas.clone()
+        };
+        // Every form: the dictionary form, any other form of it, in Greek
+        // or Latin letters, `lemma:`, and its Strong's number all agree.
+        let every = count(LOGOS);
+        assert!(every > 300, "logos {every}");
+        for search in ["logos", "lemma:logos", "G3056", LOGON, "logon", &plain_form(LOGON)] {
+            assert_eq!(count(search), every, "{search}");
+        }
+        assert_eq!(lemmas(LOGON), vec![LOGOS.to_string()]);
+        assert_eq!(describe(&index, LOGON).unwrap()[0].kind, "every");
+        // Exactly one form is fewer: with accents, without, in Latin.
+        let one = count(&format!("exact:{LOGON}"));
+        assert!(one > 0 && one < every, "{one}");
+        assert_eq!(count(&format!("word:{LOGON}")), one);
+        // Accents aside it's the same form here; in Latin letters o is
+        // both omicron and omega, so λόγων (of words) comes too.
+        assert_eq!(count(&format!("exact:{}", plain_form(LOGON))), one);
+        assert!(count("exact:logon") > one);
+        assert_eq!(describe(&index, "exact:logon").unwrap()[0].kind, "form");
+        // A form two words share, accents aside: both, named; typed with
+        // its accents, only the one spelled so.
+        let autos = "\u{03B1}\u{1F50}\u{03C4}\u{03CC}\u{03C2}"; // αὐτός
+        let houtos = "\u{03BF}\u{1F57}\u{03C4}\u{03BF}\u{03C2}"; // οὗτος
+        let both = lemmas("\u{03B1}\u{03C5}\u{03C4}\u{03B7}"); // αυτη
+        assert!(both.contains(&autos.to_string()) && both.contains(&houtos.to_string()), "{both:?}");
+        assert_eq!(lemmas("\u{03B1}\u{1F55}\u{03C4}\u{03B7}"), vec![houtos.to_string()]); // αὕτη
+        assert_eq!(lemmas("\u{03B1}\u{1F50}\u{03C4}\u{03AE}"), vec![autos.to_string()]); // αὐτή
         // John 1:1 has the phrase "en arche" and logos.
-        let both = sids(conn, &index, "\"en arche\" lemma:logos").unwrap();
+        let both = sids(conn, &index, "\"en arche\" logos").unwrap();
         assert!(both.contains(&"JHN 1:1".to_string()), "{both:?}");
         // The words to highlight in John 1:1: every form of logos there.
-        let page = verses(conn, &index, "lemma:logos", 0, 2000).unwrap();
+        let page = verses(conn, &index, LOGON, 0, 2000).unwrap();
         let john = page.iter().find(|v| v.verse.sid == "JHN 1:1").unwrap();
         assert_eq!(john.verse.matches.len(), 1, "{:?}", john.verse.matches);
         assert!(john.verse.matches[0].starts_with("\u{03BB}\u{03CC}\u{03B3}"));
         // Suggestions: typing "log" offers logos among the first.
         let offered = lemma_suggestions(&index, "log", 5).unwrap();
-        assert!(offered.iter().any(|s| s.lemma == logos), "{offered:?}");
-        // Nothing typed, nothing found.
+        assert!(offered.iter().any(|s| s.lemma == LOGOS), "{offered:?}");
+        // A word not in the text, or nothing typed, finds nothing.
+        assert_eq!(count("xyzzy"), 0);
+        assert_eq!(describe(&index, "xyzzy").unwrap()[0].kind, "form");
         assert_eq!(count(""), 0);
     }
 

@@ -27,7 +27,7 @@ use super::lexicon::normalize_strong;
 
 /// The layout of the index files this app builds. Increase it whenever the
 /// tables or the word rules change, so older files are rebuilt.
-pub const INDEX_FORMAT: i64 = 1;
+pub const INDEX_FORMAT: i64 = 2;
 
 /// Index files end with this; only such files are ever deleted.
 const SUFFIX: &str = ".search.db";
@@ -200,6 +200,22 @@ fn parts(word: &Word) -> Vec<(String, Option<String>, Option<String>)> {
         .collect()
 }
 
+/// A word's exact key: its letters with their accents and breathings,
+/// lower case, a grave accent counted as acute, final sigma as sigma.
+pub fn exact_key(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.nfd() {
+        if is_combining_mark(c) {
+            out.push(if c == '\u{0300}' { '\u{0301}' } else { c });
+        } else if c.is_alphabetic() {
+            for lower in c.to_lowercase() {
+                out.push(if lower == '\u{03C2}' { '\u{03C3}' } else { lower });
+            }
+        }
+    }
+    out.nfc().collect()
+}
+
 /// Whether a module can have a search index: a Bible in a language whose
 /// word rules this app knows (Greek), whose words carry their data.
 pub fn supported(module: &ModuleDb) -> Result<bool> {
@@ -228,6 +244,15 @@ pub fn build(module: &ModuleDb, target: &Connection) -> Result<()> {
          );
          CREATE INDEX lemmas_plain ON lemmas (plainForm);
          CREATE INDEX lemmas_latin ON lemmas (latinKey);
+         CREATE TABLE form_lemmas (
+           exactKey TEXT NOT NULL,
+           plainForm TEXT NOT NULL,
+           latinKey TEXT NOT NULL,
+           lemmaId INTEGER NOT NULL,
+           PRIMARY KEY (exactKey, lemmaId)
+         ) WITHOUT ROWID;
+         CREATE INDEX form_lemmas_plain ON form_lemmas (plainForm);
+         CREATE INDEX form_lemmas_latin ON form_lemmas (latinKey);
          CREATE TABLE morphs (id INTEGER PRIMARY KEY, morph TEXT NOT NULL UNIQUE);
          CREATE VIRTUAL TABLE forms_fts USING fts5(t, content='', tokenize='unicode61 remove_diacritics 0');
          CREATE VIRTUAL TABLE latin_fts USING fts5(t, content='', tokenize='unicode61 remove_diacritics 0');
@@ -242,6 +267,11 @@ pub fn build(module: &ModuleDb, target: &Connection) -> Result<()> {
         let mut lemma_ids: HashMap<String, (i64, i64, i64)> = HashMap::new(); // lemma -> (id, verses, last verse)
         let mut lemma_order: Vec<String> = Vec::new();
         let mut morph_ids: HashMap<String, i64> = HashMap::new();
+        // Each spelling (exact key) and the one lemma its word has, for a
+        // typed form to find its dictionary form. Words whose parts have
+        // two lemmas (διατί: διά + τίς) aren't listed: a form leads to
+        // every form of one word, never of two.
+        let mut form_lemmas: HashSet<(String, i64)> = HashSet::new();
         let mut insert_morph = tx.prepare("INSERT INTO morphs (id, morph) VALUES (?1, ?2)")?;
         let mut inserts = ["forms_fts", "latin_fts", "lemmas_fts", "strongs_fts", "morphs_fts"]
             .map(|table| format!("INSERT INTO {table} (rowid, t) VALUES (?1, ?2)"));
@@ -296,6 +326,11 @@ pub fn build(module: &ModuleDb, target: &Connection) -> Result<()> {
                         tokens[4].push(format!("m{id}"));
                     }
                 }
+                if seen_lemmas.len() == 1 {
+                    if let Some(&id) = seen_lemmas.iter().next() {
+                        form_lemmas.insert((exact_key(&word.txt), id));
+                    }
+                }
             }
             for (statement, list) in statements.iter_mut().zip(tokens.iter()) {
                 statement.execute(params![verse_id, list.join(" ")])?;
@@ -308,6 +343,13 @@ pub fn build(module: &ModuleDb, target: &Connection) -> Result<()> {
             let (id, verses, _) = lemma_ids[lemma];
             let plain = plain_form(lemma);
             insert_lemma.execute(params![id, lemma, plain, latin_key(&plain), verses])?;
+        }
+        let mut insert_form = tx.prepare(
+            "INSERT INTO form_lemmas (exactKey, plainForm, latinKey, lemmaId) VALUES (?1, ?2, ?3, ?4)",
+        )?;
+        for (key, id) in &form_lemmas {
+            let plain = plain_form(key);
+            insert_form.execute(params![key, plain, latin_key(&plain), id])?;
         }
         let mut insert_meta = tx.prepare("INSERT INTO meta (key, value) VALUES (?1, ?2)")?;
         for (key, value) in [

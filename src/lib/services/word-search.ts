@@ -6,7 +6,7 @@ import { lemmaSearch } from './bible-text-service.svelte';
  */
 
 /**
- * Every form of the word: `lemma:λόγος`. A word counted as two (ἱνατί,
+ * Every form of the word: its dictionary form, `λόγος`. A word counted as two (ἱνατί,
  * ἵνα + τίς, one lemma per Strong's number) searches for verses with both
  * lemmas; a one-number name of two words (Ἄρειος Πάγος) is one lemma.
  */
@@ -19,7 +19,7 @@ export function everyFormSearch(lemma: string, strong: string): string {
   return lemmaSearch(lemma);
 }
 
-/** Exactly this word, spelled as printed: `word:λόγον`. */
+/** Exactly this word, spelled as printed: `exact:λόγον`. */
 export function exactlySearch(word: string): string {
-  return `word:${word}`;
+  return `exact:${word}`;
 }

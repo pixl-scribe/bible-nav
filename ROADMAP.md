@@ -16,8 +16,6 @@ dates: text accuracy comes before speed of delivery. See
   dictionary form and grammar for every word, checked against scans of the
   printed edition. It will be signed, pinned and bundled with the app,
   with the page scans published alongside as source documentation.
-- **Plainer search summaries**, such as "every form of λόγος" in place of
-  the search syntax.
 
 ## Later
 
@@ -38,8 +36,9 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Recently done
 
-- Search the Greek text by dictionary form, exact spelling, Strong's
-  number, or Latin letters ("logos").
+- Search the Greek text by typing a word, in Greek or Latin letters
+  ("logos"), to find every form of it; or by exact spelling (`exact:`) or
+  Strong's number. The results say in plain words what was searched for.
 - Click a Greek word to search every form of it, search that exact word,
   or look it up; tooltips give its dictionary form, meaning, and grammar
   in plain words.
