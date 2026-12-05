@@ -113,9 +113,17 @@ vulnerability is in [SECURITY.md](../SECURITY.md).
   new release, so releases must be well tested and easy to verify.
 - **Defence in depth:** the page's Tauri permissions stay minimal
   (`src-tauri/capabilities/`), text from modules and downloads is always
-  shown as text (never `{@html}`), and the page is to have a content
-  security policy (`tauri.conf.json`; not yet set) so that injected script
-  couldn't run or send anything out.
+  shown as text (never `{@html}`), and the page has a content security
+  policy (`src-tauri/tauri.conf.json`), so that injected script couldn't
+  run or send anything out. It allows only the app's own scripts (Tauri
+  adds hashes for the inline start-up script at build time), its own
+  styles, fonts and images (plus DaisyUI's `data:` images), and Tauri's
+  channel to Rust; no other network, frames, plugins or forms. Inline
+  styles are allowed, because SvelteKit, Svelte and Floating UI set them;
+  with no outside images or fonts allowed, CSS can't send anything out.
+  `devCsp` also allows inline scripts and Vite's live-reload connection,
+  for `npm run tauri dev` only. A new feature that needs more (an image
+  from the web, say) must change the policy deliberately.
 
 ## Modules
 
