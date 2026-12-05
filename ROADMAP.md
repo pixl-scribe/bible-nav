@@ -22,17 +22,21 @@ dates: text accuracy comes before speed of delivery. See
 - **The Masoretic Hebrew Old Testament** (the Westminster Leningrad
   Codex), with dictionary forms and grammar for every word, in its own
   Hebrew verse numbering, mapped to the KJV's for reading side by side.
-- **More word searches**: words from the same root, and words with the same
-  grammar.
-- **A portable edition** for a thumb drive that runs without installing
-  and leaves nothing on the computer.
+- **Select verses and copy them** with their reference, keeping italics
+  and the divine name, ready to paste into a word processor for preparing
+  Bible study lessons.
 - **A website** at biblenav.org, telling how to download Bible Nav and how
   to check a copy.
+- **Select verses and print them.**
 - **More modules**: possibly Thayer's Greek lexicon (once a reliable
   transcription is found), and the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
   uses for a Greek or Hebrew word.
 - **Settings**: turning the red letters on or off, and font sizes.
+- **More word searches**: words from the same root, and words with the same
+  grammar.
+- **A privacy-oriented portable edition** for a thumb drive that runs
+  without installing and leaves nothing on the computer.
 
 ## Recently done
 
