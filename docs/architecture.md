@@ -98,6 +98,11 @@ vulnerability is in [SECURITY.md](../SECURITY.md).
   `cargo test --release`) and a look at the running app.
 - **Major versions** (Tauri, Svelte, SvelteKit, Vite...) deliberately, each
   as its own piece of work.
+- **Overrides** in `package.json` force a fixed version of a package that
+  a dependency hasn't updated yet (`js-yaml` under the YAML plugin, `esbuild`
+  under `svelte-i18n`). Keep each as narrow as possible, within the same
+  major version, and remove it once the dependency catches up; check them
+  at each quarterly update.
 - **Updating is a risk too.** Malicious releases of popular packages are
   usually caught within days, so let a new release sit about a week before
   adopting it, unless it's a security fix. Look at what changed; never
