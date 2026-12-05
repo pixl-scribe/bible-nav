@@ -6,20 +6,19 @@ Bible Nav is a cross-platform Bible desktop application built to be
 - :racing_car: high performant
 - :footprints: with a small footprint
 
-## Planned Features
+## Purpose
 
-- [x] Themes
-- [x] Module builder project using [USX](https://ubsicap.github.io/usx/index.html) as the source text format
-- [ ] Bundled with KJV fully searchable with [FTS5 and porter tokenizer](https://www.sqlite.org/fts5.html#porter_tokenizer)
-- [ ] Interact with strong's numbering
-- [ ] Add translator notes
-- [ ] Module import
-- [ ] Add Geneva Bible (1599) translation module for download
-- [ ] Add Greek Textus Receptus with Morphology
-- [ ] Add Masoretic Hebrew with Morphology
-- [ ] Support Bible Dictionary modules
-- [ ] Support Lexicon modules
-- [ ] USB stick ghost bible (future project for the church under persecution)
+Bible Nav is an opinionated Bible platform, devoted to the preservation
+of the traditional Reformation text of Christian Scripture (i.e., the
+Masoretic Text of the Hebrew Old Testament and Received Text of the Greek
+New Testament), with the King James Version as the default English
+text. It exists to make that text easy to read and study. Its texts are
+signed and checked, so a copy passed from hand to hand can be verified,
+with no internet needed.
+
+- [Goals and priorities](GOALS.md)
+- [Roadmap](ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Dev Steps
 

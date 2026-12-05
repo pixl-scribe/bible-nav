@@ -1,0 +1,51 @@
+# Roadmap
+
+What's planned for Bible Nav and its modules. There are no promised
+dates: text accuracy comes before speed of delivery. See
+[GOALS.md](GOALS.md) for the project's goals.
+
+## Now
+
+- **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
+  word clicked in the KJV or the Greek text always has a dictionary to
+  open, with no download.
+
+## Next
+
+- **Release the Greek Textus Receptus** (Scrivener's 1894 edition), with a
+  dictionary form and grammar for every word, checked against scans of the
+  printed edition. It will be signed, pinned and bundled with the app,
+  with the page scans published alongside as source documentation.
+- **Plainer search summaries**, such as "every form of λόγος" in place of
+  the search syntax.
+
+## Later
+
+- **The Masoretic Hebrew Old Testament** (the Westminster Leningrad
+  Codex), with dictionary forms and grammar for every word, in its own
+  Hebrew verse numbering, mapped to the KJV's for reading side by side.
+- **More word searches**: words from the same root, and words with the same
+  grammar.
+- **A portable edition** for a thumb drive that runs without installing
+  and leaves nothing on the computer.
+- **A website** at biblenav.org, telling how to download Bible Nav and how
+  to check a copy.
+- **More modules**: possibly Thayer's Greek lexicon (once a reliable
+  transcription is found), and the Geneva Bible (1599).
+- **Search the KJV by Strong's number**, to see every English word the KJV
+  uses for a Greek or Hebrew word.
+- **Settings**: turning the red letters on or off, and font sizes.
+
+## Recently done
+
+- Search the Greek text by dictionary form, exact spelling, Strong's
+  number, or Latin letters ("logos").
+- Click a Greek word to search every form of it, search that exact word,
+  or look it up; tooltips give its dictionary form, meaning, and grammar
+  in plain words.
+- "Show in context" from search results, and searches started from
+  lexicon entries.
+- Lexicons: Strong's Hebrew and Greek, the Intermediate Liddell and Scott,
+  and Brown-Driver-Briggs.
+- Signed modules, checked before use: the KJV bundled with the app, and
+  the Literal Standard Version and Webster's Bible (1833) to download.
