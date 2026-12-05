@@ -82,6 +82,41 @@ does the rest. There is no server; the app works fully offline.
   reading history may not.
 - Run `npm run check`, `npm run lint` and `npm test` before finishing.
 
+## Dependencies and security
+
+Every dependency is code we trust with readers' safety, so there are few
+of them, and they're kept up to date on a routine. How to report a
+vulnerability is in [SECURITY.md](../SECURITY.md).
+
+- **Security advisories: as soon as they're known.** A fix for a
+  vulnerability that affects the app isn't held for the routine.
+- **Monthly: audit.** `npm audit` in both repositories, and `cargo audit`
+  (RustSec's advisory database) in `src-tauri/`. Fix what affects us.
+- **Quarterly: update.** Everything else within its current major
+  versions, then the full checks (`npm run check`, `npm run lint`,
+  `npm test`, `cargo clippy --all-targets`, `cargo test`, and
+  `cargo test --release`) and a look at the running app.
+- **Major versions** (Tauri, Svelte, SvelteKit, Vite...) deliberately, each
+  as its own piece of work.
+- **Updating is a risk too.** Malicious releases of popular packages are
+  usually caught within days, so let a new release sit about a week before
+  adopting it, unless it's a security fix. Look at what changed; never
+  auto-merge. Keep the lockfiles committed and build from them
+  (`npm ci`, `cargo build --locked`).
+- **What ships matters most:** Tauri, rusqlite's bundled SQLite (a module
+  reaches SQLite only after its signature and hash check out), ureq and
+  rustls for downloads, and the page's runtime libraries. Build tools
+  (Vite, ESLint, Vitest) don't reach readers, but they run on the
+  developer's machine, so they're kept up to date too. The system's web
+  engine is updated with the operating system.
+- **Copies in the field may never update.** A fix reaches readers only in a
+  new release, so releases must be well tested and easy to verify.
+- **Defence in depth:** the page's Tauri permissions stay minimal
+  (`src-tauri/capabilities/`), text from modules and downloads is always
+  shown as text (never `{@html}`), and the page is to have a content
+  security policy (`tauri.conf.json`; not yet set) so that injected script
+  couldn't run or send anything out.
+
 ## Modules
 
 - Modules live in a visible folder (by default `Documents/BibleNav`), meant
