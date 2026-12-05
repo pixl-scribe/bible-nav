@@ -47,6 +47,10 @@ to fork the project under the [MIT-0](LICENSE) license.
 
 ## Code
 
+Read [docs/architecture.md](docs/architecture.md) and
+[docs/style-guide.md](docs/style-guide.md) first: they give the rules the
+app is built by, each with its reason.
+
 - The app is Tauri 2 with SvelteKit, Tailwind and DaisyUI, and a slim Rust
   backend. Modules are built by the separate
   [bible-nav-modules](https://github.com/pixl-scribe/bible-nav-modules)
