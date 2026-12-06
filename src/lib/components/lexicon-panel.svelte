@@ -196,7 +196,7 @@
 {/snippet}
 
 <div
-  class="pane-header flex shrink-0 items-center gap-2.5 border-b border-base-300 px-4"
+  class="pane-header flex shrink-0 items-center gap-2.5 border-b border-base-300 px-2.5"
 >
   {#if previous}
     <button
@@ -218,7 +218,7 @@
   >
 </div>
 
-<div bind:this={scroller} class="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
+<div bind:this={scroller} class="my-2.5 min-h-0 flex-1 overflow-y-auto px-4 pb-8">
   <div class="mx-auto flex flex-col gap-6" style:max-width={textMaxWidth}>
     {#if error}
       <div role="alert" class="alert alert-error whitespace-normal">

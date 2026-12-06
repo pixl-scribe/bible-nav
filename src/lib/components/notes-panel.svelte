@@ -79,7 +79,7 @@
 </script>
 
 <div
-  class="pane-header flex shrink-0 items-center border-b border-base-300 px-4 text-sm text-[var(--bn-muted)]"
+  class="pane-header flex shrink-0 items-center border-b border-base-300 px-2.5 text-sm text-[var(--bn-muted)]"
 >
   {$_('notes.heading', {
     values: { abbr: service.moduleAbbreviation, chapter: chapterName },
@@ -87,7 +87,7 @@
 </div>
 <div
   bind:this={list}
-  class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8"
+  class="relative my-2.5 min-h-0 flex-1 overflow-y-auto px-4 pb-8"
 >
   <div class="mx-auto flex flex-col gap-1.5" style:max-width={textMaxWidth}>
     {#if error}

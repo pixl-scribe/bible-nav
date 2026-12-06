@@ -139,8 +139,10 @@
     <button
       type="button"
       class={[
+        // Always just outlined, open or not and under the pointer too: the
+        // open pane shows the state (maintainer 2026-12-06).
         'btn btn-outline btn-primary h-10 font-medium',
-        parallelOpen && 'btn-active',
+        'hover:border-primary hover:bg-transparent hover:text-primary',
       ]}
       data-tip={offersMenu
         ? $_('parallel.tip-open')
