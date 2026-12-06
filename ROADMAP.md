@@ -6,6 +6,11 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Now
 
+- **A new look:** a flat, quiet interface around a page that reads like an
+  early printed Bible, with Night, Day and Paper themes, EB Garamond text
+  with versals at chapter starts, a search bar spanning the whole search,
+  and the app's own title bar (with the system's as an option). See the
+  [style guide](docs/style-guide.md).
 - **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
   word clicked in the KJV or the Greek text always has a dictionary to
   open, with no download.

@@ -682,7 +682,7 @@
   {/if}
   <div class="flex min-h-0 w-full flex-1 pt-2 pl-2 pb-2">
     <div
-      class="reading-scroll h-full flex-1 overflow-y-auto overflow-x-hidden pr-2 text-lg leading-relaxed"
+      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pr-2 text-[1.375rem] leading-relaxed"
       bind:this={scrollableElement}
     >
       <!-- The reading column: centered, at most the chosen text width. -->
@@ -714,7 +714,7 @@
           <!-- The place's book isn't in this Bible (Genesis in the TR). -->
           <div
             role="status"
-            class="mx-auto my-16 flex max-w-prose flex-col items-center gap-3 px-4 text-center text-base text-base-content/80"
+            class="mx-auto my-16 flex max-w-prose font-sans flex-col items-center gap-3 px-4 text-center text-base text-base-content/80"
           >
             <p>{missingNote.text}</p>
             {#if follows}
