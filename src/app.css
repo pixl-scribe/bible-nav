@@ -194,13 +194,14 @@
 
 /* The interface: IBM Plex Sans, which has no polytonic Greek, so Gentium
    Book draws Greek and Ezra SIL Hebrew (each limited to its script by
-   unicode-range). The Bible text: EB Garamond, which has every character of
-   the TR, with Ezra SIL for Hebrew. */
+   unicode-range). The Bible text: EB Garamond, with Gentium Book for Greek
+   (upright, where EB Garamond's Greek leans like handwriting; the
+   maintainer's choice, 2026-12-06) and Ezra SIL for Hebrew. */
 @theme {
     --font-sans: "Ezra SIL", "Gentium Book", "IBM Plex Sans", ui-sans-serif, system-ui,
         sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
         "Noto Color Emoji";
-    --font-serif: "Ezra SIL", "EB Garamond", Georgia, serif;
+    --font-serif: "Ezra SIL", "Gentium Book", "EB Garamond", Georgia, serif;
     --font-versal: "Grenze Gotisch", "EB Garamond", serif;
 }
 
@@ -289,10 +290,9 @@ body {
     }
 }
 
-/* EB Garamond's Greek is small beside its Latin letters, and its accents
-   and breathings need a little more room: the Greek text is set larger. */
+/* Greek (Gentium Book) is set at the English size, its accents and
+   breathings given a little more room between lines. */
 .reading-text:lang(grc) {
-    font-size: 1.6875rem;
     line-height: 1.25;
 }
 
@@ -365,6 +365,23 @@ body {
         -webkit-initial-letter: 3;
         initial-letter: 3;
     }
+}
+
+/* Greek and Hebrew Bibles open a chapter with its number, two lines tall,
+   in the primary colour, as printed Greek Testaments do; a letter would
+   suit their scripts less well. Generated content, so not part of the
+   text. */
+.reading-text:is(:lang(grc), :lang(hbo)) [data-chapter-number]::before {
+    content: attr(data-chapter-number);
+    float: inline-start;
+    margin-block-start: 0.02em;
+    margin-inline-end: 0.15em;
+    font-family: var(--font-serif);
+    font-size: 2.75em;
+    font-weight: 500;
+    font-variant-numeric: lining-nums proportional-nums;
+    line-height: 0.8;
+    color: var(--color-primary);
 }
 
 .reading-text:not(:lang(grc), :lang(hbo)) p.chapter-opening::first-line {

@@ -731,17 +731,18 @@ export default class BibleTextService {
   }
 
   /**
-   * The book's printed title, from its first chapter's sid ('1KI 1'): its
-   * main title, then any secondary title ("Commonly Called the Third Book of
-   * the Kings"), or the long title if the module has no main title. Empty
-   * for any other chapter, since the title stands only where a book begins.
+   * The book's title, from its first chapter's sid ('ROM 1'): the module's
+   * long title (`toc1`), which holds the whole title in one line, where the
+   * main and secondary titles (`mt1`, `mt2`) may split it (the TR's Romans
+   * has "Η ΠΡΟΣ" as a secondary line). Empty for any other chapter, since
+   * the title stands only where a book begins.
    */
   public bookTitleLines(chapterSid: string): string[] {
     const [bookId, chapter] = chapterSid.split(' ');
     const book = this.books[bookId];
     if (!book || chapter !== '1') return [];
-    const main = book.mt1 || book.toc1;
-    return [main, book.mt2].filter((line): line is string => !!line);
+    const title = book.toc1 || book.mt1;
+    return title ? [title] : [];
   }
 
   /** A chapter's name from any verse in it: 'PSA 12:3' gives 'Psalms 12'. */

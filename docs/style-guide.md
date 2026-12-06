@@ -65,9 +65,9 @@ defaults; new work follows this guide.
 - **The reading text** is a centered column at the width chosen in Settings
   (`textMaxWidths`), ragged at the line end (never justified), 24px with a
   line height of 1.2, close to a printed Bible's (Garamond's small x-height
-  needs the size). Greek is set at 27px and 1.25, since EB Garamond's Greek
-  letters are small beside its Latin ones and the accents need room; each
-  reading pane carries its Bible's language in `lang` for this. Verse
+  needs the size). Greek is also 24px, with a line height of 1.25 so the
+  accents have room; each reading pane carries its Bible's language in
+  `lang` for this. Verse
   numbers and labels are 14px. The parallel pane uses the same sizes as the
   main pane (`reading-text` in `app.css`).
 - **A chapter opens like a printed Bible:** where a book begins, its title
@@ -79,12 +79,13 @@ defaults; new work follows this guide.
   than a fixed number of words). The versal is drawn from the text's own
   first letter (CSS `initial-letter`, or `::first-letter`), so copying,
   searching and screen readers still get the verse exactly. Versals are
-  for Latin-script Bibles; Greek and Hebrew texts show an enlarged chapter
-  number instead.
+  for Latin-script Bibles; Greek and Hebrew texts show the chapter's
+  number instead, two lines tall in the primary colour (drawn by CSS, so
+  not part of the text either).
 - **Greek and Hebrew** use their bundled fonts, which `app.css` applies by
-  Unicode range, so don't set fonts on them (Ezra SIL for Hebrew; for
-  Greek, Gentium Book until EB Garamond's coverage of every TR character is
-  checked). Mark original-language text with `lang` (and `dir="rtl"` for
+  Unicode range, so don't set fonts on them: Ezra SIL for Hebrew, and
+  Gentium Book for Greek, upright and made for Greek (EB Garamond's Greek
+  leans like handwriting). Mark original-language text with `lang` (and `dir="rtl"` for
   Hebrew).
 - **Right to left:** use logical properties and Tailwind's `rtl:`
   variants (`ps-`, `pe-`, `text-start`), never left/right, so the layout

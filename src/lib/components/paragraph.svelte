@@ -28,7 +28,9 @@
    * The paragraph that opens a chapter. Its first verse has no number: the
    * chapter's label stands above it, and in a Latin-script Bible its first
    * letter becomes a versal (app.css), drawn from the text's own letter so
-   * the text stays exactly the module's.
+   * the text stays exactly the module's. A Greek or Hebrew Bible shows the
+   * chapter's number enlarged instead, drawn by CSS from
+   * `data-chapter-number`, so it isn't part of the text either.
    */
   const opening = $derived(paragraph.verses[0]?.nbr === 1);
 
@@ -63,7 +65,8 @@
         ]}
         >{#if opening && i === 0}<!-- The anchor holds the text: WebKit
             draws no ::first-letter after an empty element. --><span
-            id={verse.sid}><VerseText {verse} /></span
+            id={verse.sid}
+            data-chapter-number={verse.chapter}><VerseText {verse} /></span
           >{:else}<span
             class="font-sans text-[0.875rem] text-[var(--bn-muted)]"
             id={verse.sid}
