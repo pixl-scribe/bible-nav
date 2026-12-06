@@ -1,7 +1,11 @@
 <script lang="ts">
   import { ChevronLeft } from '@lucide/svelte';
   import { _ } from 'svelte-i18n';
-  import { themeService } from '$lib/services/theme-service.svelte';
+  import {
+    THEMES,
+    normalizeTheme,
+    themeService,
+  } from '$lib/services/theme-service.svelte';
   import I18nService from '$lib/services/i18n-service.svelte';
   import {
     type AppSettings,
@@ -53,7 +57,7 @@
 </script>
 
 {#snippet themeOption(value: string)}
-  <option {value} selected={appSettings?.theme === value}
+  <option {value} selected={normalizeTheme(appSettings?.theme) === value}
     >{$_(`settings.theme.${value}`)}</option
   >
 {/snippet}
@@ -75,16 +79,9 @@
   <fieldset class="fieldset">
     <legend class="fieldset-legend">{$_('settings.theme')}</legend>
     <select class="select" onchange={setTheme}>
-      {@render themeOption('default')}
-      {@render themeOption('light')}
-      {@render themeOption('dark')}
-      {@render themeOption('autumn')}
-      {@render themeOption('cupcake')}
-      {@render themeOption('dim')}
-      {@render themeOption('emerald')}
-      {@render themeOption('night')}
-      {@render themeOption('nord')}
-      {@render themeOption('retro')}
+      {#each THEMES as theme (theme)}
+        {@render themeOption(theme)}
+      {/each}
     </select>
   </fieldset>
 

@@ -29,7 +29,7 @@ export interface AppSettings {
 }
 
 const defaultSettings: AppSettings = {
-  theme: 'default',
+  theme: 'system',
   locale: 'en-US',
   lastSearch: '',
   lastVerseSid: 'GEN 1:1', // sid = verse start identifier. See https://ubsicap.github.io/usx/elements.html#verse

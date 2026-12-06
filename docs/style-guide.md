@@ -29,6 +29,11 @@ defaults; new work follows this guide.
 
   Night's colours follow the Tokyo Night palette (MIT). Secondary text
   (labels, counts, verse numbers) is a muted shade that still meets 4.5:1.
+  The themes are in `src/app.css`; their extra shades (`--bn-border`,
+  `--bn-strong`, `--bn-muted`) sit beside DaisyUI's tokens.
+- **Settings offer System, Night, Day and Paper.** System, the default,
+  is Day, or Night when the computer prefers dark, and follows it as it
+  changes; a saved theme the app no longer has counts as System.
 - **Primary is for controls and the book's ornaments, never plain text.**
   Buttons, +, the chapter arrows and the open-tab marker use it, and so do
   the versals and the wordmark's letter. *Why: readers learn that the one

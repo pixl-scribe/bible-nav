@@ -31,7 +31,7 @@
 {#snippet text(
   value: string
 )}{#if marks}{#each splitMatches(value, marks) as part, index (index)}{#if part.hit}<mark
-          class="rounded-sm bg-primary/30 text-inherit">{part.text}</mark
+          class="bg-primary/30 text-inherit">{part.text}</mark
         >{:else}{part.text}{/if}{/each}{:else}{value}{/if}{/snippet}
 
 {#each items as item, index (index)}{#if typeof item === 'string'}{@render text(

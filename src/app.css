@@ -1,6 +1,128 @@
 @import "tailwindcss";
+/* Bible Nav's three themes (docs/style-guide.md, "Colour and theme"): flat
+   and square, one primary colour each. DaisyUI's own themes are left out.
+   With no data-theme set (the "System" setting), Day is used, or Night
+   when the system prefers dark. Night follows the Tokyo Night palette
+   (MIT). */
 @plugin "daisyui" {
-    themes: light, dark --default --prefersdark, night, dim, nord, autumn, cupcake, emerald, retro ;
+    themes: false;
+}
+
+@plugin "daisyui/theme" {
+    name: "night";
+    default: false;
+    prefersdark: true;
+    color-scheme: dark;
+    --color-base-100: #1a1b26;
+    --color-base-200: #16161e;
+    --color-base-300: #292e42;
+    --color-base-content: #a9b1d6;
+    --color-primary: #9ece6a;
+    --color-primary-content: #1a1b26;
+    --color-secondary: #9ece6a;
+    --color-secondary-content: #1a1b26;
+    --color-accent: #9ece6a;
+    --color-accent-content: #1a1b26;
+    --color-neutral: #3b4261;
+    --color-neutral-content: #c0caf5;
+    --color-info: #7aa2f7;
+    --color-info-content: #1a1b26;
+    --color-success: #9ece6a;
+    --color-success-content: #1a1b26;
+    --color-warning: #e0af68;
+    --color-warning-content: #1a1b26;
+    --color-error: #f7768e;
+    --color-error-content: #1a1b26;
+    --radius-selector: 0rem;
+    --radius-field: 0rem;
+    --radius-box: 0rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+    /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
+    --bn-border: #3b4261;
+    --bn-strong: #c0caf5;
+    --bn-muted: #8a92bd;
+}
+
+@plugin "daisyui/theme" {
+    name: "day";
+    default: true;
+    prefersdark: false;
+    color-scheme: light;
+    --color-base-100: #f4f5f8;
+    --color-base-200: #e9ebf1;
+    --color-base-300: #d4d7e1;
+    --color-base-content: #343b58;
+    --color-primary: #2e5fb8;
+    --color-primary-content: #ffffff;
+    --color-secondary: #2e5fb8;
+    --color-secondary-content: #ffffff;
+    --color-accent: #2e5fb8;
+    --color-accent-content: #ffffff;
+    --color-neutral: #343b58;
+    --color-neutral-content: #f4f5f8;
+    --color-info: #1d64c8;
+    --color-info-content: #ffffff;
+    --color-success: #387068;
+    --color-success-content: #ffffff;
+    --color-warning: #7a5c2e;
+    --color-warning-content: #ffffff;
+    --color-error: #c4314b;
+    --color-error-content: #ffffff;
+    --radius-selector: 0rem;
+    --radius-field: 0rem;
+    --radius-box: 0rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+    /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
+    --bn-border: #b9bdcc;
+    --bn-strong: #1f2335;
+    --bn-muted: #5a6076;
+}
+
+@plugin "daisyui/theme" {
+    name: "paper";
+    default: false;
+    prefersdark: false;
+    color-scheme: light;
+    --color-base-100: #f3ecdc;
+    --color-base-200: #e9dfc8;
+    --color-base-300: #d6c9ab;
+    --color-base-content: #2a241c;
+    --color-primary: #9b2c1f;
+    --color-primary-content: #fbf7ee;
+    --color-secondary: #9b2c1f;
+    --color-secondary-content: #fbf7ee;
+    --color-accent: #9b2c1f;
+    --color-accent-content: #fbf7ee;
+    --color-neutral: #2a241c;
+    --color-neutral-content: #f3ecdc;
+    --color-info: #2f5f8a;
+    --color-info-content: #fbf7ee;
+    --color-success: #4f6b2a;
+    --color-success-content: #fbf7ee;
+    --color-warning: #75591a;
+    --color-warning-content: #fbf7ee;
+    --color-error: #b3261e;
+    --color-error-content: #fbf7ee;
+    --radius-selector: 0rem;
+    --radius-field: 0rem;
+    --radius-box: 0rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+    /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
+    --bn-border: #b9a986;
+    --bn-strong: #17130e;
+    --bn-muted: #6b5f4a;
 }
 
 /* The original languages' own fonts (static/fonts/README.md). Each draws
@@ -103,7 +225,8 @@ span.it {
 /* A word with a Strong's number: plain until hovered, then a dotted
    underline (decided 2026-11-17) in the primary colour, marking it as a
    link while the word keeps its own colour (2026-11-18). A click opens its
-   lexicon entry; the word whose entry is open keeps a soft fill. */
+   lexicon entry; the word whose entry is open keeps a soft, flat fill
+   (square, no bar: docs/style-guide.md). */
 span.word[data-strong]:hover {
     text-decoration: underline dotted var(--color-primary);
     text-decoration-thickness: 2px;
@@ -112,7 +235,5 @@ span.word[data-strong]:hover {
 }
 
 span.word.word-open {
-    border-radius: 0.2rem;
-    background-color: color-mix(in oklab, var(--color-primary) 25%, transparent);
-    box-shadow: inset 0 -2px 0 var(--color-primary);
+    background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
 }
