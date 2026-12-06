@@ -14,25 +14,43 @@
    * and grammar code in `data-lemma` and `data-morph`: its search handles
    * every click and hover on such words at once (search-view.svelte, and
    * the tooltip in bible-text.svelte), so no word needs listeners of its
-   * own.
+   * own. Inside the divine name (`nd`), each word's capitals after its first
+   * are wrapped to be drawn as small capitals (small-caps.ts), so "LORD"
+   * reads as printed Bibles set it while the text stays the same.
    */
   import type { VerseChild } from '$lib/model/verse';
   import InlineContent from './inline-content.svelte';
   import Footnote from './footnote.svelte';
   import { splitMatches } from '$lib/services/highlight';
+  import { splitCapitals } from '$lib/services/small-caps';
 
   let {
     items,
     sid,
     marks,
-  }: { items: VerseChild[]; sid?: string; marks?: RegExp } = $props();
+    nd = false,
+  }: {
+    items: VerseChild[];
+    sid?: string;
+    marks?: RegExp;
+    /** Inside the divine name. */
+    nd?: boolean;
+  } = $props();
 </script>
+
+{#snippet caps(
+  value: string
+)}{#if nd}{#each splitCapitals(value) as part, index (index)}{#if part.small}<span
+          class="nd-sc">{part.text}</span
+        >{:else}{part.text}{/if}{/each}{:else}{value}{/if}{/snippet}
 
 {#snippet text(
   value: string
 )}{#if marks}{#each splitMatches(value, marks) as part, index (index)}{#if part.hit}<mark
-          class="search-match">{part.text}</mark
-        >{:else}{part.text}{/if}{/each}{:else}{value}{/if}{/snippet}
+          class="search-match">{@render caps(part.text)}</mark
+        >{:else}{@render caps(part.text)}{/if}{/each}{:else}{@render caps(
+      value
+    )}{/if}{/snippet}
 
 {#each items as item, index (index)}{#if typeof item === 'string'}{@render text(
       item
@@ -45,9 +63,14 @@
       note={item}
       {sid}
     />{:else if item.style === 'add'}<em class="add"
-      ><InlineContent items={item.children} {sid} {marks} /></em
+      ><InlineContent items={item.children} {sid} {marks} {nd} /></em
     >{:else if item.style === 'wj'}<span class="wj text-error"
-      ><InlineContent items={item.children} {sid} {marks} /></span
+      ><InlineContent items={item.children} {sid} {marks} {nd} /></span
     >{:else}<span class={item.style}
-      ><InlineContent items={item.children} {sid} {marks} /></span
+      ><InlineContent
+        items={item.children}
+        {sid}
+        {marks}
+        nd={nd || item.style === 'nd'}
+      /></span
     >{/if}{/each}

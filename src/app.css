@@ -146,7 +146,8 @@
 }
 
 /* The app's own fonts (static/fonts/README.md; docs/style-guide.md). EB
-   Garamond sets the Bible text, Greek included; IBM Plex Sans the interface;
+   Garamond sets the Bible text (Gentium Book its Greek); IBM Plex Sans the
+   interface;
    Grenze Gotisch the versals. Each is the designers' own web-font file. */
 @font-face {
     font-family: "EB Garamond";
@@ -230,6 +231,17 @@ span.it {
    lexicon entry; the word whose entry is open keeps the same flat fill as
    a selected verse or note and a search match (base-300: square, no bar,
    no primary: docs/style-guide.md). */
+/* The divine name in small capitals, as printed Bibles set "LORD": its
+   lowercase letters by font-variant-caps, and its capitals after the first
+   (marked by small-caps.ts) by the font's capitals-to-small-capitals. */
+.nd {
+    font-variant-caps: small-caps;
+}
+
+.nd-sc {
+    font-feature-settings: "c2sc";
+}
+
 span.word[data-strong]:hover {
     text-decoration: underline dotted var(--color-primary);
     text-decoration-thickness: 2px;

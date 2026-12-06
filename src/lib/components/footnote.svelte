@@ -45,7 +45,7 @@
   };
 </script>
 
-<sup class="footnote" data-footnote
+<sup class="footnote text-[0.8125rem]" data-footnote
   ><span
     role="button"
     tabindex="0"
