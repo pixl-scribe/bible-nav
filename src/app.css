@@ -226,8 +226,9 @@ span.it {
 /* A word with a Strong's number: plain until hovered, then a dotted
    underline (decided 2026-11-17) in the primary colour, marking it as a
    link while the word keeps its own colour (2026-11-18). A click opens its
-   lexicon entry; the word whose entry is open keeps a soft, flat fill
-   (square, no bar: docs/style-guide.md). */
+   lexicon entry; the word whose entry is open keeps the same flat fill as
+   a selected verse or note and a search match (base-300: square, no bar,
+   no primary: docs/style-guide.md). */
 span.word[data-strong]:hover {
     text-decoration: underline dotted var(--color-primary);
     text-decoration-thickness: 2px;
@@ -236,7 +237,7 @@ span.word[data-strong]:hover {
 }
 
 span.word.word-open {
-    background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    background-color: var(--color-base-300);
 }
 
 /* Every pane header (and the parallel pane's tab strip) has this height, so
@@ -293,4 +294,80 @@ body {
 .reading-text:lang(grc) {
     font-size: 1.6875rem;
     line-height: 1.25;
+}
+
+/* A chapter opens like a printed Bible (docs/style-guide.md): a small label
+   with the book and chapter, then, in a Latin-script Bible, a versal in the
+   primary colour about three lines high, with the rest of the first line in
+   small capitals. Both come from the text's own first letter and line, so
+   copying, searching and screen readers still get the verse exactly. Greek
+   and Hebrew texts have no versal. */
+/* A book's printed title (its main title from the module), once, above its
+   first chapter: centred, in small capitals whatever the source's case (the
+   KJV's New Testament titles are in capitals), with a rule below. Greek and
+   Hebrew titles keep their own letters. */
+.book-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15em;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--bn-border);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--bn-strong);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+}
+
+.book-title > span + span {
+    font-size: 0.85em;
+    color: var(--bn-muted);
+}
+
+.reading-text:is(:lang(grc), :lang(hbo)) .book-title {
+    font-variant-caps: normal;
+    letter-spacing: normal;
+}
+
+.reading-text > div > div:first-child > .book-title:first-child {
+    margin-top: 0.5rem;
+}
+
+.chapter-label {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bn-muted);
+}
+
+.reading-text:not(:lang(grc), :lang(hbo)) p.chapter-opening::first-letter {
+    float: inline-start;
+    margin: 0.06em 0.15em 0 0;
+    font-family: var(--font-versal);
+    font-size: 3.6em;
+    font-weight: 500;
+    line-height: 0.8;
+    color: var(--color-primary);
+}
+
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+    .reading-text:not(:lang(grc), :lang(hbo)) p.chapter-opening::first-letter {
+        float: none;
+        margin: 0;
+        margin-inline-end: 0.3em;
+        font-size: inherit;
+        line-height: inherit;
+        -webkit-initial-letter: 3;
+        initial-letter: 3;
+    }
+}
+
+.reading-text:not(:lang(grc), :lang(hbo)) p.chapter-opening::first-line {
+    font-variant-caps: small-caps;
+    letter-spacing: 0.04em;
 }

@@ -687,6 +687,19 @@
           {#each bibleTextService.chapters as chapter (chapter.sid)}
             <div data-chapter={chapter.sid}>
               {#if bibleTextService.groupingMode === 'paragraph'}
+                {@const titleLines = bibleTextService.bookTitleLines(
+                  chapter.sid
+                )}
+                {#if titleLines.length > 0}
+                  <!-- A book's printed title, once, where it begins. -->
+                  <h2 class="book-title">
+                    {#each titleLines as line, i (i)}<span>{line}</span>{/each}
+                  </h2>
+                {/if}
+                <!-- The chapter's label, above its title or first verse. -->
+                <p class="chapter-label">
+                  {bibleTextService.formatChapterFromSid(chapter.sid)}
+                </p>
                 {#each chapter.paragraphs as paragraph (paragraph.id)}
                   <Paragraph {paragraph} {bibleTextService} />
                 {/each}

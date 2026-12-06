@@ -25,6 +25,14 @@
   const poetry = $derived(paragraph.style === 'q1');
 
   /**
+   * The paragraph that opens a chapter. Its first verse has no number: the
+   * chapter's label stands above it, and in a Latin-script Bible its first
+   * letter becomes a versal (app.css), drawn from the text's own letter so
+   * the text stays exactly the module's.
+   */
+  const opening = $derived(paragraph.verses[0]?.nbr === 1);
+
+  /**
    * The first verse of a prose paragraph shows its full reference. Each
    * poetic line holds one verse, so poetry shows the full reference only at
    * the start of a chapter, and verse numbers otherwise.
@@ -39,7 +47,13 @@
 {:else if paragraph.style === 'b'}
   <div class="h-3" aria-hidden="true"></div>
 {:else}
-  <p class="{className} {poetry ? 'my-0.5 pl-10 -indent-6' : 'my-2'}">
+  <p
+    class={[
+      className,
+      poetry ? 'my-0.5 pl-10 -indent-6' : 'my-2',
+      opening && 'chapter-opening',
+    ]}
+  >
     {#each paragraph.verses as verse, i (verse.sid)}
       <span
         data-sid={verse.sid}
@@ -47,11 +61,16 @@
           'box-decoration-clone',
           bibleTextService?.highlightSid === verse.sid && 'pair-highlight',
         ]}
-        ><span class="font-sans text-[0.875rem] text-[var(--bn-muted)]" id={verse.sid}
-          >{showFullRef(i, verse.nbr)
-            ? bibleTextService?.formatRefFromSid(verse.sid)
-            : verse.nbr}</span
-        >{' '}<VerseText {verse} /></span
+        >{#if opening && i === 0}<!-- The anchor holds the text: WebKit
+            draws no ::first-letter after an empty element. --><span
+            id={verse.sid}><VerseText {verse} /></span
+          >{:else}<span
+            class="font-sans text-[0.875rem] text-[var(--bn-muted)]"
+            id={verse.sid}
+            >{showFullRef(i, verse.nbr)
+              ? bibleTextService?.formatRefFromSid(verse.sid)
+              : verse.nbr}</span
+          >{' '}<VerseText {verse} />{/if}</span
       >{' '}
     {/each}
   </p>

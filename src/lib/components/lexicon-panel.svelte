@@ -218,7 +218,10 @@
   >
 </div>
 
-<div bind:this={scroller} class="my-2.5 min-h-0 flex-1 overflow-y-auto px-4 pb-8">
+<div
+  bind:this={scroller}
+  class="my-2.5 min-h-0 flex-1 overflow-y-auto px-4 pb-8"
+>
   <div class="mx-auto flex flex-col gap-6" style:max-width={textMaxWidth}>
     {#if error}
       <div role="alert" class="alert alert-error whitespace-normal">

@@ -730,6 +730,20 @@ export default class BibleTextService {
     }
   }
 
+  /**
+   * The book's printed title, from its first chapter's sid ('1KI 1'): its
+   * main title, then any secondary title ("Commonly Called the Third Book of
+   * the Kings"), or the long title if the module has no main title. Empty
+   * for any other chapter, since the title stands only where a book begins.
+   */
+  public bookTitleLines(chapterSid: string): string[] {
+    const [bookId, chapter] = chapterSid.split(' ');
+    const book = this.books[bookId];
+    if (!book || chapter !== '1') return [];
+    const main = book.mt1 || book.toc1;
+    return [main, book.mt2].filter((line): line is string => !!line);
+  }
+
   /** A chapter's name from any verse in it: 'PSA 12:3' gives 'Psalms 12'. */
   public formatChapterFromSid(sid: string) {
     const [bookId, verseRef] = sid.split(' ');

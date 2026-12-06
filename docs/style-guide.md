@@ -70,10 +70,13 @@ defaults; new work follows this guide.
   reading pane carries its Bible's language in `lang` for this. Verse
   numbers and labels are 14px. The parallel pane uses the same sizes as the
   main pane (`reading-text` in `app.css`).
-- **A chapter opens like a printed Bible:** a running title (the book's long
-  title, small capitals, a rule below), a small "Chapter 2" label, a versal
+- **A chapter opens like a printed Bible:** where a book begins, its title
+  as the module prints it ("The First Book of Moses, called Genesis"),
+  centred in small capitals with a rule below; then a small spaced label
+  ("GENESIS 2") above every chapter, in place of verse 1's number; a versal
   in the primary colour spanning about three lines, and the rest of the
-  opening words in small capitals. The versal is drawn from the text's own
+  first line in small capitals (the whole line, whatever the width, rather
+  than a fixed number of words). The versal is drawn from the text's own
   first letter (CSS `initial-letter`, or `::first-letter`), so copying,
   searching and screen readers still get the verse exactly. Versals are
   for Latin-script Bibles; Greek and Hebrew texts show an enlarged chapter
