@@ -15,6 +15,7 @@
   import { parallelMenuSections } from '$lib/services/parallel-menu';
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
   import BibleText from './bible-text.svelte';
+  import SearchBar from './search-bar.svelte';
   import ParallelPane from './parallel-pane.svelte';
   import LexiconMissing from './lexicon-missing.svelte';
   import { defaultLexicon, strongNumbers } from '$lib/services/lexicon-service';
@@ -246,20 +247,26 @@
   {id}
   role="tabpanel"
   aria-labelledby={labelledBy}
-  class={['flex min-h-0 min-w-0 flex-1 gap-2', hidden && 'hidden']}
+  class={['flex min-h-0 min-w-0 flex-1 flex-col', hidden && 'hidden']}
 >
-  <BibleText
-    moduleId={tab.moduleId}
-    bind:service
-    selectorLabel={$_('module-menu.for-search')}
-    {onModuleChange}
+  <SearchBar
+    bibleTextService={service}
     parallelOpen={tab.parallel.open}
     onToggleParallel={() => tab.parallel.toggle()}
     {parallelMenu}
   />
-  {#if tab.parallel.open}
-    <ParallelPane pane={tab.parallel} {service} />
-  {/if}
+  <div class="flex min-h-0 flex-1">
+    <BibleText
+      moduleId={tab.moduleId}
+      bind:service
+      selectorLabel={$_('module-menu.for-search')}
+      {onModuleChange}
+    />
+    {#if tab.parallel.open}
+      <div class="w-px shrink-0 bg-[var(--bn-border)]" aria-hidden="true"></div>
+      <ParallelPane pane={tab.parallel} {service} />
+    {/if}
+  </div>
 </div>
 {#if missing}
   <LexiconMissing {...missing} onclose={() => (missing = undefined)} />

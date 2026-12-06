@@ -70,7 +70,7 @@
   bind:this={element}
   role="menu"
   aria-label={label}
-  class="absolute z-30 flex min-w-72 flex-col gap-0.5 rounded-box border border-base-content/15 bg-base-100 p-1.5 shadow-lg {className}"
+  class="absolute z-30 flex min-w-72 flex-col gap-0.5 border border-[var(--bn-border)] bg-base-100 p-1.5 {className}"
 >
   {#each sections as section, index (section.heading)}
     {#if index > 0}<div class="mx-1.5 my-1 h-px bg-base-content/10"></div>{/if}
@@ -84,7 +84,7 @@
         aria-checked={checkable ? !!item.checked : undefined}
         class={[
           'btn btn-ghost h-auto justify-start gap-3 py-2 text-left font-normal',
-          item.checked && 'bg-primary/15',
+          item.checked && 'bg-base-200',
         ]}
         onclick={() => {
           item.pick();

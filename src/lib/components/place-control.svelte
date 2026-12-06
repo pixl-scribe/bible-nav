@@ -157,15 +157,15 @@
   bind:this={element}
   role="group"
   aria-label={$_('place.label')}
-  class="flex h-8 shrink-0 items-stretch rounded-field border border-primary/50 bg-primary/15 text-base-content"
+  class="flex h-10 shrink-0 items-stretch border border-[var(--bn-border)] text-[var(--bn-strong)]"
 >
   {#if showArrows}
     <button
       type="button"
       data-tip={previousTip}
       class={[
-        'flex w-8 items-center justify-center border-e border-primary/35 text-primary',
-        previous ? 'hover:bg-primary/20' : 'cursor-default opacity-35',
+        'flex w-9 items-center justify-center border-e border-[var(--bn-border)] text-primary',
+        previous ? 'hover:bg-base-200' : 'cursor-default opacity-35',
       ]}
       aria-label={previousTip}
       aria-disabled={!previous}
@@ -177,7 +177,7 @@
   {/if}
   <button
     type="button"
-    class="flex items-center gap-1.5 px-2.5 text-sm font-semibold hover:bg-primary/20"
+    class="flex items-center gap-1.5 px-3.5 text-sm font-medium hover:bg-base-200"
     data-tip={$_('place.tip')}
     aria-haspopup="dialog"
     aria-keyshortcuts="Control+G"
@@ -194,8 +194,8 @@
       type="button"
       data-tip={nextTip}
       class={[
-        'flex w-8 items-center justify-center border-s border-primary/35 text-primary',
-        next ? 'hover:bg-primary/20' : 'cursor-default opacity-35',
+        'flex w-9 items-center justify-center border-s border-[var(--bn-border)] text-primary',
+        next ? 'hover:bg-base-200' : 'cursor-default opacity-35',
       ]}
       aria-label={nextTip}
       aria-disabled={!next}

@@ -43,19 +43,20 @@
   <p
     class={[
       className,
-      'my-1 rounded-sm',
+      'my-1',
       bibleTextService?.highlightSid === verse.sid && 'pair-highlight',
     ]}
   >
     {#if inList && fullRef}<button
         type="button"
-        class="context-link font-sans -mx-0.5 cursor-pointer rounded px-0.5 text-xs text-primary hover:bg-primary/15 focus-visible:bg-primary/15"
+        class="context-link quiet-link font-sans text-xs"
         data-context={fullRef}
         data-tip={$_('verse.show-in-context')}
         aria-label={$_('verse.show-ref-in-context', {
           values: { ref: fullRef },
         })}>{label}</button
-      >{:else}<span class="font-sans text-xs text-base-content/60">{label}</span
+      >{:else}<span class="font-sans text-xs text-[var(--bn-muted)]"
+        >{label}</span
       >{/if}{' '}<VerseText {verse} />
   </p>
   {#each verse.headingsAfter as heading (heading.id)}

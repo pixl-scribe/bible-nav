@@ -76,7 +76,7 @@
   aria-label={$_(
     hebrew ? 'lexicon.missing.title-hebrew' : 'lexicon.missing.title-greek'
   )}
-  class="fixed top-0 left-0 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2.5 rounded-box border border-base-content/15 bg-base-100 p-4 shadow-xl"
+  class="fixed top-0 left-0 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2.5 border border-[var(--bn-border)] bg-base-100 p-4"
 >
   <div class="flex items-baseline gap-2">
     <span class="text-base font-bold">{word}</span>

@@ -91,7 +91,7 @@
 <div
   bind:this={tooltip}
   role="tooltip"
-  class="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-xs rounded bg-neutral px-2 py-1 text-sm leading-snug text-neutral-content shadow-lg"
+  class="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-xs bg-neutral px-2 py-1 font-sans text-sm leading-snug text-neutral-content"
   class:hidden={!anchor}
 >
   {text}

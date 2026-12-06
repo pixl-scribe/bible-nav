@@ -7,14 +7,13 @@
   } from '$lib/services/bible-text-service.svelte.js';
   import Paragraph from './paragraph.svelte';
   import Verse from './verse.svelte';
-  import SearchRow from './search-row.svelte';
+  import PaneHeader from './pane-header.svelte';
   import FootnoteTooltip from './footnote-tooltip.svelte';
   import TipTooltip from './tip-tooltip.svelte';
   import { strongNumbers } from '$lib/services/lexicon-service';
   import { describeMorph } from '$lib/services/morphology';
   import { glossOf } from '$lib/services/word-gloss';
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
-  import type { MenuSection } from './module-menu.svelte';
   import {
     appSettingsService,
     textMaxWidths,
@@ -47,9 +46,6 @@
     // can't see.
     // eslint-disable-next-line no-useless-assignment
     service = $bindable(),
-    parallelOpen = false,
-    onToggleParallel,
-    parallelMenu,
     showSearch = true,
     follows = false,
     startSid,
@@ -58,11 +54,10 @@
   }: {
     moduleId: string;
     service?: BibleTextService;
-    parallelOpen?: boolean;
-    onToggleParallel?: () => void;
-    /** What the Parallel button offers while the parallel pane is empty. */
-    parallelMenu?: MenuSection[];
-    /** A parallel text shows no search box, only the Bible selector. */
+    /**
+     * The main text, whose search is in the search bar above the panes: its
+     * header shows the search's summary. A parallel text's shows its place.
+     */
     showSearch?: boolean;
     /**
      * This text follows another (a parallel text): where the main text's
@@ -635,54 +630,50 @@
   data-module={moduleId}
   data-follows={follows || undefined}
   aria-label={$_('bible-text.main-text')}
-  class="flex min-w-0 flex-1 basis-0 flex-col rounded-box bg-base-200"
+  class="flex min-w-0 flex-1 basis-0 flex-col bg-base-100"
 >
-  <SearchRow
+  <PaneHeader
     {bibleTextService}
-    {parallelOpen}
-    {onToggleParallel}
-    {parallelMenu}
-    {showSearch}
     {selectorLabel}
     onSelectModule={onModuleChange}
-  />
+  >
+    {#if showSearch && bibleTextService?.wordSearch !== undefined}
+      <!-- A word search's summary: how many verses, in how many books. -->
+      <div class="min-w-0 truncate" aria-live="polite" bind:this={summary}>
+        {#if bibleTextService.loading && bibleTextService.listTotal === 0}
+          {$_('search.searching')}
+        {:else if bibleTextService.listTotal === 0}
+          {$_('search.none', { values: { words: searchWords } })}
+        {:else}
+          <span
+            data-tip={bibleTextService.searchTerms
+              ? undefined
+              : $_('search.forms')}
+          >
+            {$_('search.summary', {
+              values: {
+                count: bibleTextService.listTotal,
+                words: searchWords,
+                books: bibleTextService.hits?.byBook.size ?? 0,
+              },
+            })}
+          </span>
+        {/if}
+      </div>
+      <TipTooltip root={summary} placement="bottom" />
+    {:else if !showSearch}
+      <!-- A parallel text follows the main text: its place is shown only. -->
+      <div class="ms-auto shrink-0">{bibleTextService?.referenceLabel}</div>
+    {/if}
+  </PaneHeader>
   {#if bibleTextService?.loadError}
     <div role="alert" class="alert alert-error m-2 whitespace-normal">
       <ModuleMessage error={bibleTextService.loadError} />
     </div>
   {/if}
-  {#if showSearch && bibleTextService?.wordSearch !== undefined}
-    <!-- A word search's summary: how many verses, in how many books. -->
+  <div class="flex min-h-0 w-full flex-1 ps-4 pt-4">
     <div
-      class="border-b border-base-content/10 px-4 py-1.5 text-sm text-base-content/60"
-      aria-live="polite"
-      bind:this={summary}
-    >
-      {#if bibleTextService.loading && bibleTextService.listTotal === 0}
-        {$_('search.searching')}
-      {:else if bibleTextService.listTotal === 0}
-        {$_('search.none', { values: { words: searchWords } })}
-      {:else}
-        <span
-          data-tip={bibleTextService.searchTerms
-            ? undefined
-            : $_('search.forms')}
-        >
-          {$_('search.summary', {
-            values: {
-              count: bibleTextService.listTotal,
-              words: searchWords,
-              books: bibleTextService.hits?.byBook.size ?? 0,
-            },
-          })}
-        </span>
-      {/if}
-    </div>
-    <TipTooltip root={summary} placement="bottom" />
-  {/if}
-  <div class="flex min-h-0 w-full flex-1 pt-2 pl-2 pb-2">
-    <div
-      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pr-2 text-[1.375rem] leading-relaxed"
+      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pe-4 pb-8 text-[1.375rem] leading-relaxed"
       bind:this={scrollableElement}
     >
       <!-- The reading column: centered, at most the chosen text width. -->

@@ -49,7 +49,7 @@
   ><span
     role="button"
     tabindex="0"
-    class="relative cursor-pointer rounded px-0.5 text-primary hover:bg-primary/15 before:absolute before:-inset-x-2 before:top-1/2 before:h-7 before:-translate-y-1/2 before:content-['']"
+    class="quiet-link relative px-0.5 font-sans before:absolute before:-inset-x-2 before:top-1/2 before:h-7 before:-translate-y-1/2 before:content-['']"
     aria-label={label}
     onmouseenter={show}
     onmouseleave={hide}

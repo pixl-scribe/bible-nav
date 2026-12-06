@@ -72,16 +72,18 @@
 
 <section
   aria-label={$_('parallel.label')}
-  class="flex min-w-0 flex-1 basis-0 flex-col rounded-box bg-base-200"
+  class="flex min-w-0 flex-1 basis-0 flex-col bg-base-100"
 >
+  <!-- The tabs sit on a darker strip; the selected one takes the page
+       colour and opens into its content (docs/style-guide.md, "Layout"). -->
   <div
-    class="relative flex items-center gap-1.5 border-b border-base-content/10 p-2"
+    class="pane-header relative flex shrink-0 items-stretch border-b border-[var(--bn-border)] bg-base-200"
   >
     <div
       bind:this={tablist}
       role="tablist"
       aria-label={$_('parallel.tabs')}
-      class="flex flex-wrap items-center gap-0.5"
+      class="flex min-w-0 items-stretch"
     >
       {#each pane.tabs as tab (tab.key)}
         {@const selected = tab.key === pane.activeKey}
@@ -116,7 +118,7 @@
     </div>
     <button
       type="button"
-      class="btn btn-soft btn-primary btn-sm btn-square"
+      class="flex w-11 shrink-0 cursor-pointer items-center justify-center text-primary hover:bg-base-100/60"
       aria-label={$_('parallel.add')}
       aria-haspopup="menu"
       aria-expanded={menuOpen}
@@ -132,7 +134,7 @@
       <ModuleMenu
         {sections}
         label={$_('parallel.add')}
-        class="top-11 left-2"
+        class="top-11 left-0"
         onclose={() => (menuOpen = false)}
       />
     {/if}
@@ -177,52 +179,32 @@
 </section>
 
 <style>
-  /* Box tabs separated by short vertical rules, as in Brave's tab strip. The
-     rules beside the selected or hovered tab are hidden. */
+  /* Flat tabs divided by rules. The selected one takes the page colour and
+     covers the strip's rule below it, so it opens into its content. */
   .ptab {
-    position: relative;
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 2px;
-    height: 1.875rem;
-    padding: 0 0.25rem 0 0.75rem;
-    margin: 0 3px;
-    border-radius: 0.45rem;
-    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
-    font-size: 0.8125rem;
+    padding: 0 0.375rem 0 0.875rem;
+    border-inline-end: 1px solid var(--bn-border);
+    color: var(--bn-muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
   }
   .ptab:hover {
-    background: color-mix(in oklab, var(--color-base-content) 7%, transparent);
+    color: var(--bn-strong);
   }
   .ptab.on {
-    background: color-mix(in oklab, var(--color-primary) 25%, transparent);
-    color: var(--color-base-content);
+    margin-bottom: -1px;
+    background: var(--color-base-100);
+    color: var(--bn-strong);
     font-weight: 600;
   }
-  .ptab + .ptab::before,
-  .ptab:last-child::after {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    width: 1px;
-    background: color-mix(in oklab, var(--color-base-content) 25%, transparent);
-  }
-  .ptab + .ptab::before {
-    left: -4px;
-  }
-  .ptab:last-child::after {
-    right: -4px;
-  }
-  .ptab.on::before,
-  .ptab.on + .ptab::before,
-  .ptab.on:last-child::after,
-  .ptab:hover::before,
-  .ptab:hover + .ptab::before,
-  .ptab:hover:last-child::after {
-    display: none;
-  }
   .ptab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     height: 100%;
     padding: 0;
     border: 0;

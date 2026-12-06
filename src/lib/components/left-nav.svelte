@@ -20,14 +20,15 @@
   }
 </script>
 
+<!-- A narrow rail; it moves into the title bar later (docs/style-guide.md). -->
 <ul
-  class="menu bg-base-100 rounded-box rounded-xl space-y-1 self-start"
+  class="menu w-14 shrink-0 items-center gap-1 border-e border-[var(--bn-border)] bg-base-200 px-0 pt-3"
   bind:this={nav}
 >
   <li>
     <!-- svelte-ignore a11y_missing_attribute, a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <a
-      class="btn btn-soft btn-primary"
+      class="btn btn-ghost btn-square text-[var(--bn-muted)] hover:text-[var(--bn-strong)]"
       data-tip={$_('left-nav.modules')}
       aria-label={$_('left-nav.modules')}
       onclick={() => modulesDialogService.open()}
@@ -38,7 +39,7 @@
   <li>
     <!-- svelte-ignore a11y_missing_attribute, a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <a
-      class="btn btn-soft btn-primary"
+      class="btn btn-ghost btn-square text-[var(--bn-muted)] hover:text-[var(--bn-strong)]"
       data-tip={$_('left-nav.settings')}
       aria-label={$_('left-nav.settings')}
       onclick={openSettingsDrawer}
@@ -49,7 +50,7 @@
   <li>
     <!-- svelte-ignore a11y_missing_attribute, a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <a
-      class="btn btn-soft btn-primary"
+      class="btn btn-ghost btn-square text-[var(--bn-muted)] hover:text-[var(--bn-strong)]"
       data-tip={$_('left-nav.about')}
       aria-label={$_('left-nav.about')}
       onclick={() => {

@@ -79,7 +79,7 @@
 </script>
 
 <div
-  class="border-b border-base-content/10 px-3.5 py-1.5 text-xs text-base-content/60"
+  class="pane-header flex shrink-0 items-center border-b border-base-300 px-4 text-sm text-[var(--bn-muted)]"
 >
   {$_('notes.heading', {
     values: { abbr: service.moduleAbbreviation, chapter: chapterName },
@@ -87,7 +87,7 @@
 </div>
 <div
   bind:this={list}
-  class="relative min-h-0 flex-1 overflow-y-auto px-3 pt-2.5 pb-6"
+  class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8"
 >
   <div class="mx-auto flex flex-col gap-1.5" style:max-width={textMaxWidth}>
     {#if error}
@@ -107,17 +107,19 @@
           note.letter === tab.focusLetter && note.sid === service.highlightSid}
         <div
           data-focused={focused || undefined}
-          class={['rounded-lg px-2.5 py-2', focused && 'pair-highlight']}
+          class={['px-2.5 py-2', focused && 'pair-highlight']}
         >
           <button
             type="button"
-            class="link link-primary link-hover cursor-pointer text-sm font-semibold"
+            class="quiet-link text-sm"
             onclick={() => goTo(note)}
           >
             {service.formatRefFromSid(note.sid)}
-            <span class="font-medium text-base-content">{note.letter}</span>
+            <span class="font-medium">{note.letter}</span>
           </button>
-          <p class="mt-1 text-sm leading-normal">{noteText(note.note)}</p>
+          <p class="mt-1 font-serif text-xl leading-relaxed">
+            {noteText(note.note)}
+          </p>
         </div>
       {/each}
     {/if}

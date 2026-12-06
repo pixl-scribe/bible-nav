@@ -55,25 +55,24 @@
   });
 </script>
 
-<main class="drawer flex min-h-0 flex-1 gap-2 bg-base-300 p-2">
+<main class="drawer flex min-h-0 flex-1 bg-base-200">
   <LeftNav />
   <div class="flex min-w-0 flex-1 flex-col">
-    <!-- Search tabs are classic tabs joined to the content below. The first
-         sits flush with the content's left edge, so the content's top-left
-         corner is square only while the first tab is selected. -->
+    <!-- Search tabs: flat, divided by rules; the open one takes the page
+         colour and joins the search below it (docs/style-guide.md). -->
     <div
       role="tablist"
       aria-label={$_('search-tabs.label')}
-      class="flex flex-wrap items-end gap-0.5 pr-1"
+      class="flex flex-wrap items-stretch border-b border-[var(--bn-border)]"
     >
       {#each searches.tabs as tab (tab.id)}
         {@const selected = tab.id === searches.activeId}
         <div
           class={[
-            'flex h-9 items-center rounded-t-lg text-sm',
+            '-mb-px flex h-10 items-center border-e border-b border-[var(--bn-border)] text-sm',
             selected
-              ? 'bg-base-100 text-base-content'
-              : 'text-base-content/60 hover:bg-base-100/50',
+              ? 'border-b-transparent bg-base-100 text-[var(--bn-strong)]'
+              : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',
           ]}
         >
           <button
@@ -85,7 +84,7 @@
             class="h-full max-w-56 cursor-pointer truncate pr-1 pl-3.5"
             onclick={() => searches.select(tab.id)}
             >{label(tab.label)}{#if abbreviationOf(tab.moduleId)}<span
-                class="ml-2 rounded bg-base-content/10 px-1.5 py-0.5 text-[0.6875rem]"
+                class="ms-2 border border-[var(--bn-border)] px-1.5 text-xs text-[var(--bn-muted)]"
                 >{abbreviationOf(tab.moduleId)}</span
               >{/if}</button
           >
@@ -101,10 +100,13 @@
           </button>
         </div>
       {/each}
-      <div class="join relative mb-0.5 ml-1" bind:this={newSearchGroup}>
+      <div
+        class="relative flex items-stretch border-e border-[var(--bn-border)]"
+        bind:this={newSearchGroup}
+      >
         <button
           type="button"
-          class="btn btn-soft btn-primary btn-sm btn-square join-item"
+          class="flex w-10 cursor-pointer items-center justify-center text-primary hover:bg-base-100/60"
           aria-label={$_('main.new-search-in', {
             values: { abbr: abbreviationOf(nextModuleId) },
           })}
@@ -117,7 +119,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-soft btn-primary btn-sm join-item w-6 px-0"
+          class="flex w-6 cursor-pointer items-center justify-center text-primary hover:bg-base-100/60"
           aria-label={$_('main.new-search-choose')}
           data-tip={$_('main.new-search-choose')}
           aria-haspopup="menu"
@@ -133,19 +135,14 @@
           <ModuleMenu
             sections={newSearchSections}
             label={$_('module-menu.new-search-in')}
-            class="top-9 left-0"
+            class="top-10 left-0"
             onclose={() => (newSearchMenuOpen = false)}
           />
         {/if}
       </div>
       <TipTooltip root={newSearchGroup} placement="bottom" />
     </div>
-    <div
-      class={[
-        'flex min-h-0 flex-1 rounded-box bg-base-100 p-2',
-        searches.activeIndex === 0 && 'rounded-tl-none',
-      ]}
-    >
+    <div class="flex min-h-0 flex-1 bg-base-100">
       {#each searches.tabs as tab (tab.id)}
         <SearchView
           {tab}

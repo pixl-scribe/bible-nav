@@ -206,9 +206,10 @@
 
 /* The selected verse and its note, in the main pane and the Notes tab. They
    always change together, so they share one look: a fill, which also wraps
-   cleanly with inline verse text (an outline would box each line). */
+   cleanly with inline verse text (an outline would box each line). It's
+   the same subtle fill as search matches, never the primary colour. */
 @utility pair-highlight {
-    background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    background-color: var(--color-base-300);
 }
 
 /* Formatting in a text's own markup (inline-content.svelte gives each styled
@@ -236,4 +237,42 @@ span.word[data-strong]:hover {
 
 span.word.word-open {
     background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+}
+
+/* Every pane header (and the parallel pane's tab strip) has this height, so
+   their rules form one line across the window (docs/style-guide.md,
+   "Layout"). */
+@utility pane-header {
+    /* A 30px selector, 6px above and below it, and the 1px rule. */
+    height: calc(1.875rem + 0.75rem + 1px);
+}
+
+/* A link within text: the text's muted colour with a faint underline that
+   turns the text colour on hover and keyboard focus. Verse labels, footnote
+   letters and references in notes and lexicons (docs/style-guide.md). */
+@utility quiet-link {
+    color: var(--bn-muted);
+    text-decoration-line: underline;
+    text-decoration-color: var(--bn-border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+        color: var(--bn-strong);
+        text-decoration-color: currentColor;
+    }
+}
+
+/* Words a search matched: a subtle lighter background and slightly brighter
+   text, never the primary colour. */
+mark.search-match {
+    background-color: var(--color-base-300);
+    color: var(--bn-strong);
+}
+
+/* The interface's figures are lining and equal-width everywhere. */
+body {
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
 }

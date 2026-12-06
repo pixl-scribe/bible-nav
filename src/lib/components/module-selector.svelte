@@ -55,7 +55,7 @@
 <div class="relative min-w-0">
   <button
     type="button"
-    class="btn btn-sm h-8 max-w-full min-w-0 flex-nowrap gap-2 border-primary/40 bg-primary/10 px-1 pr-2.5 font-normal shadow-none hover:bg-primary/20"
+    class="flex h-[1.875rem] max-w-full min-w-0 cursor-pointer items-center gap-2.5 border border-[var(--bn-border)] px-2.5 text-xs text-base-content hover:border-[var(--bn-muted)]"
     aria-haspopup="menu"
     aria-expanded={open}
     aria-label={$_('module-menu.selector-label', {
@@ -67,8 +67,7 @@
     }}
   >
     {#if name}
-      <span
-        class="shrink-0 rounded bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-content"
+      <span class="shrink-0 font-bold text-[var(--bn-strong)]"
         >{abbreviation}</span
       >
       <span class="min-w-0 truncate text-xs">
@@ -81,7 +80,7 @@
     <ModuleMenu
       {sections}
       {label}
-      class="top-9 left-0"
+      class="top-8 left-0"
       onclose={() => (open = false)}
     />
   {/if}

@@ -137,7 +137,7 @@
       type="button"
       class="lexicon-ref"
       onclick={() => open(item)}
-      >{#if attr(item, 'strong')}<span class="text-xs font-semibold"
+      >{#if attr(item, 'strong')}<span class="font-sans text-xs"
           >{`${attr(item, 'strong')} `}</span
         >{/if}<span
         lang={refLang(item)}
@@ -163,42 +163,37 @@
   .original {
     font-size: 1.15em;
   }
-  .lexicon-ref {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.35em;
-    padding: 0 0.4em;
-    border: 1px solid color-mix(in oklab, var(--color-primary) 50%, transparent);
-    border-radius: 0.375rem;
-    background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-    font: inherit;
-    line-height: inherit;
-    cursor: pointer;
-  }
-  .lexicon-ref:hover {
-    background: color-mix(in oklab, var(--color-primary) 22%, transparent);
-  }
-  .lexicon-ref .original {
-    color: var(--color-base-content);
-  }
-  /* A scripture reference: a quiet link, as there are thousands. */
+  /* Links within an entry (another entry, a scripture reference) are
+     quiet links (docs/style-guide.md): muted, with a faint underline that
+     turns the text colour on hover and focus. */
+  .lexicon-ref,
   .lexicon-bref {
     display: inline;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--color-primary);
+    color: var(--bn-muted);
     font: inherit;
     line-height: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--bn-border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
     cursor: pointer;
   }
-  .lexicon-bref:hover {
-    text-decoration: underline;
+  .lexicon-ref:hover,
+  .lexicon-ref:focus-visible,
+  .lexicon-bref:hover,
+  .lexicon-bref:focus-visible {
+    color: var(--bn-strong);
+    text-decoration-color: currentColor;
+  }
+  .lexicon-ref .original {
+    color: var(--color-base-content);
   }
   /* BDB misprinted the number: shown as printed, linked to the verse meant. */
   .lexicon-bref-meant {
-    text-decoration: underline dotted;
+    text-decoration-style: dotted;
   }
   .lexicon-big {
     font-size: 1.25em;

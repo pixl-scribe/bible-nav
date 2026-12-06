@@ -112,7 +112,7 @@
   role="menu"
   tabindex="-1"
   aria-label={$_('word-menu.label', { values: { word } })}
-  class="fixed top-0 left-0 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-0.5 rounded-box border border-base-content/15 bg-base-100 p-1.5 shadow-xl"
+  class="fixed top-0 left-0 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-0.5 border border-[var(--bn-border)] bg-base-100 p-1.5"
   onkeydown={onKey}
 >
   <div class="px-2.5 pt-1 pb-1.5 text-base font-bold">{word}</div>

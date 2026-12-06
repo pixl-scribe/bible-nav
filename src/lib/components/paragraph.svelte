@@ -44,10 +44,10 @@
       <span
         data-sid={verse.sid}
         class={[
-          'rounded-sm box-decoration-clone',
+          'box-decoration-clone',
           bibleTextService?.highlightSid === verse.sid && 'pair-highlight',
         ]}
-        ><span class="font-sans text-xs text-base-content/60" id={verse.sid}
+        ><span class="font-sans text-xs text-[var(--bn-muted)]" id={verse.sid}
           >{showFullRef(i, verse.nbr)
             ? bibleTextService?.formatRefFromSid(verse.sid)
             : verse.nbr}</span

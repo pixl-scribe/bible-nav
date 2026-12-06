@@ -196,12 +196,12 @@
 {/snippet}
 
 <div
-  class="flex items-center gap-2.5 border-b border-base-content/10 px-3 py-1.5"
+  class="pane-header flex shrink-0 items-center gap-2.5 border-b border-base-300 px-4"
 >
   {#if previous}
     <button
       type="button"
-      class="btn btn-soft btn-primary btn-sm"
+      class="btn btn-outline btn-primary btn-sm"
       aria-label={$_('lexicon.back', {
         values: { word: previous.headword ?? previous.value },
       })}
@@ -213,7 +213,7 @@
       )}
     </button>
   {/if}
-  <span class="truncate text-xs text-base-content/60"
+  <span class="truncate text-sm text-[var(--bn-muted)]"
     >{lexicon?.name ?? ''}</span
   >
 </div>
@@ -273,7 +273,7 @@
                   {#each alsoIn as other (other.id)}
                     <button
                       type="button"
-                      class="btn btn-soft btn-primary btn-xs"
+                      class="btn btn-outline btn-primary btn-xs font-normal"
                       onclick={() =>
                         pane.openLexicon(other.id, {
                           kind: 'strong',
@@ -295,7 +295,7 @@
                   >
                   <button
                     type="button"
-                    class="btn btn-soft btn-primary btn-xs"
+                    class="btn btn-outline btn-primary btn-xs font-normal"
                     onclick={(event) =>
                       requestSearch(event.currentTarget, {
                         moduleId: found.moduleId,
@@ -368,7 +368,7 @@
                   {$_(SECTIONS[part.style])}
                 </h3>
               {/if}
-              <p class="m-0 leading-relaxed">
+              <p class="m-0 font-serif text-xl leading-relaxed">
                 {#if part.pre}{`${part.pre} `}{/if}{#if part.allCited}<span
                     class="lexicon-mark me-0.5"
                     title={$_('lexicon.all-cited')}>†</span
