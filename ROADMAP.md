@@ -37,6 +37,12 @@ dates: text accuracy comes before speed of delivery. See
   grammar.
 - **A privacy-oriented portable edition** for a thumb drive that runs
   without installing and leaves nothing on the computer.
+- **Evaluate Dioxus**, a Rust interface framework, on an experimental
+  branch: the reading pane rebuilt with real English, Greek and Hebrew
+  text, and compared with today's app on memory, start-up time,
+  scrolling on low-end hardware, download size, and how Hebrew and Greek
+  are displayed. A move would be planned only if the results clearly
+  favour it.
 
 ## Recently done
 

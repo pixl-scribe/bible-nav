@@ -8,28 +8,72 @@ Bible students, most without training in Greek or Hebrew
 For a new screen or a large change, agree a mockup with the maintainer
 before building it.
 
+**The look (decided 2026-12-05; being built).** A flat, sharp-edged, quiet
+interface around a page that looks like an early printed Bible: square
+corners, thin rules instead of boxes and shadows, one colour used
+sparingly, and a serif text with versals at chapter starts. Until the
+build is finished, parts of the app still show the earlier DaisyUI
+defaults; new work follows this guide.
+
 ## Colour and theme
 
-- **Use theme colours only:** DaisyUI 5's tokens (`primary`,
-  `base-100`/`200`, `base-content`, with opacity such as
-  `text-base-content/60`), never fixed colours. *Why: every theme (light,
-  dark and the others in `app.css`) must work.*
-- **Primary means "you can click this".** Links, chips, footnote markers,
-  "Show in context" labels and hovered words use `primary`; plain text
-  never does. *Why: readers learn to look for one colour.* Dimmed grey
-  (`text-base-content/60`) is for secondary text such as labels and counts.
-- **Highlights use primary at low strength:** the selected verse and its
-  note share `pair-highlight` (primary at 20%); the word whose entry is
-  open has a soft fill and underline (`app.css`).
+- **Three themes, each with one primary colour,** set as our own DaisyUI
+  themes so components use their tokens (`primary`, `base-100`/`200`/`300`,
+  `base-content`), never fixed colours:
+
+  | Theme | Page | Text | Primary |
+  |---|---|---|---|
+  | Night | `#1a1b26` | `#a9b1d6` (headings `#c0caf5`) | green `#9ece6a` |
+  | Day | `#f4f5f8` | `#343b58` | blue `#2e5fb8` |
+  | Paper | `#f3ecdc` | `#2a241c` | burgundy `#9b2c1f` |
+
+  Night's colours follow the Tokyo Night palette (MIT). Secondary text
+  (labels, counts, verse numbers) is a muted shade that still meets 4.5:1.
+- **Primary is for controls and the book's ornaments, never plain text.**
+  Buttons, +, the chapter arrows and the open-tab marker use it, and so do
+  the versals and the wordmark's letter. *Why: readers learn that the one
+  colour means "act here"; the ornaments are large and plainly not
+  buttons.*
+- **Links within text are quiet:** the text's own muted colour with a
+  faint underline (the border colour, 1px, about 4px below the letters)
+  that turns the text colour on hover and keyboard focus. Verse labels
+  ("Gen 5:29", "Show in context") and footnote letters work this way.
+  *Why: a list of results would otherwise be full of colour competing with
+  the text.*
+- **Search matches** have a subtle lighter background (on Night `#292e42`)
+  and slightly brighter text: no primary, no underline.
+- **Flat and square:** no rounded corners, shadows or gradients. Areas are
+  divided by 1px rules; a selected tab or item is shown by the page colour
+  or a thin primary bar, not by a raised box.
 
 ## Type and text
 
+- **Two families, plus versals,** all under the SIL Open Font License and
+  bundled as the designers' own web font files:
+  - **EB Garamond** for module text (the default), with its true italic
+    for the KJV's added words and real small capitals for LORD (`nd`);
+  - **IBM Plex Sans** for everything else: the interface, verse numbers
+    and labels, always with lining, equal-width figures
+    (`font-variant-numeric: lining-nums tabular-nums`). Readers may choose
+    it for module text too (a Settings option);
+  - **Grenze Gotisch** for versals (and the wordmark's letter).
 - **The reading text** is a centered column at the width chosen in Settings
-  (`textMaxWidths`), ragged at the line end (never justified), `text-lg`
-  with relaxed leading. Verse labels are small (`text-xs`).
-- **Greek and Hebrew** use their bundled fonts (Gentium Book, Ezra SIL),
-  which `app.css` applies by Unicode range, so don't set fonts on them.
-  Mark original-language text with `lang` (and `dir="rtl"` for Hebrew).
+  (`textMaxWidths`), ragged at the line end (never justified), about 22-23px
+  with generous leading (Garamond's small x-height needs the size). The
+  parallel pane uses the same size as the main pane.
+- **A chapter opens like a printed Bible:** a running title (the book's long
+  title, small capitals, a rule below), a small "Chapter 2" label, a versal
+  in the primary colour spanning about three lines, and the rest of the
+  opening words in small capitals. The versal is drawn from the text's own
+  first letter (CSS `initial-letter`, or `::first-letter`), so copying,
+  searching and screen readers still get the verse exactly. Versals are
+  for Latin-script Bibles; Greek and Hebrew texts show an enlarged chapter
+  number instead.
+- **Greek and Hebrew** use their bundled fonts, which `app.css` applies by
+  Unicode range, so don't set fonts on them (Ezra SIL for Hebrew; for
+  Greek, Gentium Book until EB Garamond's coverage of every TR character is
+  checked). Mark original-language text with `lang` (and `dir="rtl"` for
+  Hebrew).
 - **Right to left:** use logical properties and Tailwind's `rtl:`
   variants (`ps-`, `pe-`, `text-start`), never left/right, so the layout
   turns around for right-to-left text and languages.
@@ -96,18 +140,34 @@ bug, the same as a wrong word.
 string looks accented and lengthened, so any plain English on screen that
 isn't module data was written directly in code.
 
+## Layout
+
+- **The search tabs** run along the top. The open tab joins the search
+  block below it (page colour, no border between), which spans the whole
+  window: everything below the tabs belongs to that search.
+- **The search block is one row:** the search box, then the place control
+  (‹ Genesis 2:1 ▾ ›, which opens the reference picker), then Parallel. The
+  reference picker is therefore always in the same place, top right, in
+  every search.
+- **Each pane has a header row, and both are the same height,** so their
+  rules form one line across the window: the main pane's holds its Bible
+  selector and, during a word search, the results summary ("46 verses with
+  “noah”, in 9 books"); the parallel pane's holds its tabs, with each
+  parallel text's own Bible selector just below.
+- **Parallel tabs** sit on a darker strip; the selected one takes the page
+  colour and opens into its content with no border under it.
+
 ## Controls
 
-- **DaisyUI components** (`btn`, `menu`, `tabs`, `modal`), with icons from
-  `@lucide/svelte`. Common buttons:
-  - main action: `btn btn-sm btn-primary`;
-  - chip or quiet action: `btn btn-soft btn-primary btn-xs` (or `btn-sm`);
-  - secondary: `btn btn-outline btn-primary`; subtle: `btn btn-ghost`.
-- **Tabs.** Search tabs are classic tabs joined to the content below; tabs
-  in the parallel pane are boxes separated by short rules. **A tab opened
-  from another (a word's menu, "Show in context", a lexicon chip) goes just
-  to its right**, like a link opened in a new browser tab; the + button
-  adds at the end.
+- **DaisyUI components** (`btn`, `menu`, `tabs`, `modal`), styled square by
+  the themes, with icons from `@lucide/svelte`. Buttons:
+  - the one main action in view: filled primary;
+  - other actions (Parallel, Bible selectors): outlined, primary or border
+    colour;
+  - small actions (+, arrows): text in primary, no box.
+- **A tab opened from another (a word's menu, "Show in context", a lexicon
+  chip) goes just to its right**, like a link opened in a new browser tab;
+  the + button adds at the end.
 - **Large dialogs** (Modules, About, the reference picker) are modal and
   fill most of the window.
 - **Controls whose place matters don't move.** A control that can't act
@@ -139,7 +199,8 @@ isn't module data was written directly in code.
 
 ## Before calling it done
 
-- [ ] Theme colours only; primary only on clickable things.
+- [ ] Theme colours only; primary only on controls and ornaments; links in
+      text quiet and underlined; square, flat, ruled.
 - [ ] Every new string the app shows is in `en-US.json` (labels,
       aria-labels, tooltips, separators), `en-XA` regenerated, and the
       screen checked in `en-XA`.
@@ -150,4 +211,5 @@ isn't module data was written directly in code.
 - [ ] Logical properties, `lang`/`dir` on original-language text.
 - [ ] New tabs beside the one they came from.
 - [ ] Nothing offered that leads to an empty result.
-- [ ] Tried in a light and a dark theme, and at a narrow window width.
+- [ ] Figures in IBM Plex Sans are lining and equal-width.
+- [ ] Tried in Night, Day and Paper, and at a narrow window width.
