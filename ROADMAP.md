@@ -37,7 +37,8 @@ dates: text accuracy comes before speed of delivery. See
   transcription is found), and the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
   uses for a Greek or Hebrew word.
-- **Settings**: turning the red letters on or off, and font sizes.
+- **Settings**: turning the red letters on or off, and the reading font,
+  text size and line spacing.
 - **More word searches**: words from the same root, and words with the same
   grammar.
 - **A privacy-oriented portable edition** for a thumb drive that runs

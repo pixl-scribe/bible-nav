@@ -276,3 +276,21 @@ body {
     font-family: var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* The Bible text in both panes: larger, with leading close to a printed
+   Bible's (maintainer 2026-12-06: print is about 1.1-1.2). Footnote letters
+   are raised without opening up their line. */
+@utility reading-text {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    & sup {
+        line-height: 0;
+    }
+}
+
+/* EB Garamond's Greek is small beside its Latin letters, and its accents
+   and breathings need a little more room: the Greek text is set larger. */
+.reading-text:lang(grc) {
+    font-size: 1.6875rem;
+    line-height: 1.25;
+}

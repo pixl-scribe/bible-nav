@@ -49,13 +49,13 @@
   >
     {#if inList && fullRef}<button
         type="button"
-        class="context-link quiet-link font-sans text-xs"
+        class="context-link quiet-link font-sans text-[0.875rem]"
         data-context={fullRef}
         data-tip={$_('verse.show-in-context')}
         aria-label={$_('verse.show-ref-in-context', {
           values: { ref: fullRef },
         })}>{label}</button
-      >{:else}<span class="font-sans text-xs text-[var(--bn-muted)]"
+      >{:else}<span class="font-sans text-[0.875rem] text-[var(--bn-muted)]"
         >{label}</span
       >{/if}{' '}<VerseText {verse} />
   </p>

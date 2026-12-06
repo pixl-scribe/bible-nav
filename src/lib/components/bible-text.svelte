@@ -671,9 +671,10 @@
       <ModuleMessage error={bibleTextService.loadError} />
     </div>
   {/if}
-  <div class="flex min-h-0 w-full flex-1 ps-4 pt-4">
+  <div class="flex min-h-0 w-full flex-1 ps-4 py-2.5">
     <div
-      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pe-4 pb-8 text-[1.375rem] leading-relaxed"
+      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pe-4 pb-8 reading-text"
+      lang={bibleTextService?.languageCode || undefined}
       bind:this={scrollableElement}
     >
       <!-- The reading column: centered, at most the chosen text width. -->

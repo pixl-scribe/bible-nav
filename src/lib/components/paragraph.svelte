@@ -47,7 +47,7 @@
           'box-decoration-clone',
           bibleTextService?.highlightSid === verse.sid && 'pair-highlight',
         ]}
-        ><span class="font-sans text-xs text-[var(--bn-muted)]" id={verse.sid}
+        ><span class="font-sans text-[0.875rem] text-[var(--bn-muted)]" id={verse.sid}
           >{showFullRef(i, verse.nbr)
             ? bibleTextService?.formatRefFromSid(verse.sid)
             : verse.nbr}</span
