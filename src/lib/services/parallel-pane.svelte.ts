@@ -81,7 +81,10 @@ export class ParallelPane {
     return this.tabs.find((tab) => tab.key === this.activeKey);
   }
 
-  /** Shows or hides the pane. Its tabs are kept while it's hidden. */
+  /**
+   * Shows or hides the pane (the Parallel button). Its tabs are kept while
+   * it's hidden; with none, it shows the list of texts to open.
+   */
   public toggle(): void {
     this.open = !this.open;
   }
@@ -221,11 +224,38 @@ export class ParallelPane {
 
   /**
    * Closes a tab. Closing the selected tab selects the last one left, and
-   * closing the last tab closes the pane.
+   * closing the last tab hides the pane.
    */
   public close(key: string): void {
-    this.tabs = this.tabs.filter((tab) => tab.key !== key);
-    if (this.activeKey === key) {
+    this.keep((tab) => tab.key !== key);
+  }
+
+  /** Closes every tab but `key`, and selects it (a tab's menu). */
+  public closeOthers(key: string): void {
+    this.keep((tab) => tab.key === key);
+    this.select(key);
+  }
+
+  /**
+   * Closes the tabs after `key`: to its right, or to its left in a
+   * right-to-left interface (a tab's menu).
+   */
+  public closeAfter(key: string): void {
+    const index = this.tabs.findIndex((tab) => tab.key === key);
+    if (index < 0) return;
+    const kept = this.tabs.slice(0, index + 1).map((tab) => tab.key);
+    this.keep((tab) => kept.includes(tab.key));
+  }
+
+  /** Closes every tab, which hides the pane (a tab's menu). */
+  public closeAll(): void {
+    this.keep(() => false);
+  }
+
+  /** Keeps only the tabs `wanted` accepts, fixing the selection. */
+  private keep(wanted: (tab: ParallelTab) => boolean): void {
+    this.tabs = this.tabs.filter(wanted);
+    if (!this.tabs.some((tab) => tab.key === this.activeKey)) {
       this.activeKey = this.tabs[this.tabs.length - 1]?.key;
     }
     if (this.tabs.length === 0) this.open = false;

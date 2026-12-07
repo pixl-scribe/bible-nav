@@ -15,7 +15,7 @@ type Translate = (
 
 /**
  * What can open in a search's parallel pane, for the pane's + and for the
- * Parallel button while the pane has no tabs: every Bible as a parallel
+ * list an empty pane shows (parallel-empty.svelte): every Bible as a parallel
  * text, then every module with notes. One already open says so, and
  * picking it selects its tab. Picking opens the pane at the verse in view.
  */

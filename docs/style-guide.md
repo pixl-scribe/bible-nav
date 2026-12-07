@@ -169,6 +169,13 @@ isn't module data was written directly in code.
   parallel text's own Bible selector just below.
 - **Parallel tabs** sit on a darker strip; the selected one takes the page
   colour and opens into its content with no border under it.
+- **The Parallel button only shows and hides the parallel pane** (Ctrl+\),
+  keeping its tabs; a check mark and the selection fill show it's on.
+  Texts are added with the pane's +, or, while it has none, from the list
+  the empty pane shows ("Choose a text to show next to John 1"). Each tab
+  has a menu (right-click, the Menu key or Shift+F10): Close, Close
+  others, Close tabs to the right, Close all; closing the last tab hides
+  the pane.
 
 ## Controls
 

@@ -55,3 +55,65 @@ describe('lexicon tabs', () => {
     expect(lexiconTab(pane).place.word).toBe('firstfruits');
   });
 });
+
+describe('closing tabs', () => {
+  function threeTabs(): ParallelPane {
+    const pane = new ParallelPane();
+    pane.openText('eng_lsv', 'JHN 1:1');
+    pane.openText('eng_webster', 'JHN 1:1');
+    pane.openNotes('eng_kjv', 'JHN 1:1');
+    return pane;
+  }
+  const keys = (pane: ParallelPane) => pane.tabs.map((tab) => tab.key);
+
+  test('the Parallel button shows and hides the pane, keeping its tabs', () => {
+    const pane = threeTabs();
+    pane.toggle();
+    expect(pane.open).toBe(false);
+    expect(keys(pane)).toHaveLength(3);
+    pane.toggle();
+    expect(pane.open).toBe(true);
+  });
+
+  test('an empty pane can be shown, to choose a text', () => {
+    const pane = new ParallelPane();
+    pane.toggle();
+    expect(pane.open).toBe(true);
+    expect(pane.tabs).toHaveLength(0);
+  });
+
+  test('close others keeps and selects one tab', () => {
+    const pane = threeTabs();
+    pane.closeOthers('text:eng_lsv');
+    expect(keys(pane)).toEqual(['text:eng_lsv']);
+    expect(pane.activeKey).toBe('text:eng_lsv');
+    expect(pane.open).toBe(true);
+  });
+
+  test('close after keeps the tabs up to this one', () => {
+    const pane = threeTabs();
+    pane.closeAfter('text:eng_webster');
+    expect(keys(pane)).toEqual(['text:eng_lsv', 'text:eng_webster']);
+    // The selected Notes tab went, so the last one left is selected.
+    expect(pane.activeKey).toBe('text:eng_webster');
+  });
+
+  test('close after keeps the selection when it stays', () => {
+    const pane = threeTabs();
+    pane.select('text:eng_lsv');
+    pane.closeAfter('text:eng_lsv');
+    expect(keys(pane)).toEqual(['text:eng_lsv']);
+    expect(pane.activeKey).toBe('text:eng_lsv');
+  });
+
+  test('close all, or closing the last tab, hides the pane', () => {
+    const pane = threeTabs();
+    pane.closeAll();
+    expect(pane.tabs).toHaveLength(0);
+    expect(pane.activeKey).toBeUndefined();
+    expect(pane.open).toBe(false);
+    pane.openText('eng_lsv', 'JHN 1:1');
+    pane.close('text:eng_lsv');
+    expect(pane.open).toBe(false);
+  });
+});

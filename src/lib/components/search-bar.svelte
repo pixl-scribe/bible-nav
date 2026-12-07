@@ -4,11 +4,10 @@
   picker) and Parallel. Everything below the search tabs belongs to it.
 -->
 <script lang="ts">
-  import { Columns2, Search } from '@lucide/svelte';
+  import { Check, Columns2, Search } from '@lucide/svelte';
   import { _ } from 'svelte-i18n';
   import BibleTextService from '$lib/services/bible-text-service.svelte.js';
   import type { AutoCompleteOption } from '$lib/model/auto-complete-option';
-  import ModuleMenu, { type MenuSection } from './module-menu.svelte';
   import PlaceControl from './place-control.svelte';
   import ReferencePicker from './reference-picker.svelte';
   import TipTooltip from './tip-tooltip.svelte';
@@ -17,34 +16,35 @@
     bibleTextService,
     parallelOpen = false,
     onToggleParallel,
-    parallelMenu,
   }: {
     bibleTextService: BibleTextService | undefined;
     parallelOpen?: boolean;
-    onToggleParallel?: () => void;
     /**
-     * While the parallel pane has no tabs, the Parallel button drops this
-     * menu down (Bibles, then notes) instead of opening an empty pane; the
-     * pick opens the pane. Otherwise the button shows or hides the pane.
+     * Shows or hides the parallel pane: the Parallel button's one job
+     * (decided 2026-12-07). Texts are added with the pane's +, or, while it
+     * has none, from the list the empty pane shows.
      */
-    parallelMenu?: MenuSection[];
+    onToggleParallel?: () => void;
   } = $props();
 
   let inputRef = $state<HTMLInputElement | undefined>(undefined);
   let picker = $state<ReferencePicker | undefined>();
   let searchBar = $state<HTMLElement | undefined>();
-  let parallelMenuOpen = $state(false);
-  const offersMenu = $derived(!parallelOpen && !!parallelMenu);
 
-  function onParallelClick(event: MouseEvent) {
-    if (offersMenu) {
-      // Kept from reaching the window, where it would close the menu.
-      event.stopPropagation();
-      parallelMenuOpen = !parallelMenuOpen;
-    } else {
-      parallelMenuOpen = false;
-      onToggleParallel?.();
+  /**
+   * Ctrl+\ (Cmd+\ on a Mac) shows or hides the parallel pane of the search
+   * being shown, even from the search box.
+   */
+  function onWindowKey(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
+      return;
     }
+    if (event.key !== '\\' || !onToggleParallel) return;
+    // Hidden searches keep their panes; a dialog has the keyboard.
+    if (!searchBar || searchBar.offsetParent === null) return;
+    if (document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    onToggleParallel();
   }
 
   let searchInput = $state({
@@ -108,7 +108,7 @@
   }
 </script>
 
-<svelte:window onpointerdown={onWindowPointerDown} />
+<svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKey} />
 
 <div
   class="@container relative flex w-full shrink-0 items-center gap-2.5 border-b border-[var(--bn-border)] p-2.5"
@@ -139,32 +139,23 @@
     <button
       type="button"
       class={[
-        // Always just outlined, open or not and under the pointer too: the
-        // open pane shows the state (maintainer 2026-12-06).
+        // Outlined, never solid green (maintainer 2026-12-06); while the
+        // pane shows, a check and the selection fill say it's on.
         'btn btn-outline btn-primary h-10 font-medium',
-        'hover:border-primary hover:bg-transparent hover:text-primary',
+        'hover:border-primary hover:text-primary',
+        parallelOpen ? 'bg-base-300 hover:bg-base-300' : 'hover:bg-transparent',
       ]}
-      data-tip={offersMenu
-        ? $_('parallel.tip-open')
-        : parallelOpen
-          ? $_('parallel.tip-hide')
-          : $_('parallel.tip-show')}
-      aria-pressed={offersMenu ? undefined : parallelOpen}
-      aria-haspopup={offersMenu ? 'menu' : undefined}
-      aria-expanded={offersMenu ? parallelMenuOpen : undefined}
-      onclick={onParallelClick}
+      data-tip={parallelOpen
+        ? $_('parallel.tip-hide')
+        : $_('parallel.tip-show')}
+      aria-pressed={parallelOpen}
+      aria-keyshortcuts="Control+\"
+      onclick={() => onToggleParallel()}
     >
+      {#if parallelOpen}<Check size={16} strokeWidth={2.5} />{/if}
       <Columns2 size={18} />
       {$_('bible-text.parallel')}
     </button>
-    {#if parallelMenuOpen && parallelMenu}
-      <ModuleMenu
-        sections={parallelMenu}
-        label={$_('parallel.add')}
-        class="top-14 right-2.5"
-        onclose={() => (parallelMenuOpen = false)}
-      />
-    {/if}
   {/if}
   {#if bibleTextService && bibleTextService.autoCompleteOptions.length > 0}
     <!-- Books first, then words; each says what it opens. -->

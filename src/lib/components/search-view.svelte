@@ -12,7 +12,6 @@
     FOOTNOTE_OPEN_EVENT,
     type FootnoteOpenRequest,
   } from '$lib/services/footnote-events';
-  import { parallelMenuSections } from '$lib/services/parallel-menu';
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
   import BibleText from './bible-text.svelte';
   import SearchBar from './search-bar.svelte';
@@ -129,19 +128,6 @@
     onNewSearch(menu.moduleId, { search });
   }
 
-  // While the parallel pane has no tabs, the Parallel button offers what
-  // can open in it, instead of opening an empty pane.
-  const parallelMenu = $derived(
-    tab.parallel.tabs.length === 0
-      ? parallelMenuSections(
-          tab.parallel,
-          service,
-          moduleFolderService.status?.modules ?? [],
-          $_
-        )
-      : undefined
-  );
-
   // The search tab shows what was typed.
   $effect(() => {
     onLabel(service?.searchInput.trim() ?? '');
@@ -253,7 +239,6 @@
     bibleTextService={service}
     parallelOpen={tab.parallel.open}
     onToggleParallel={() => tab.parallel.toggle()}
-    {parallelMenu}
   />
   <div class="flex min-h-0 flex-1">
     <BibleText
