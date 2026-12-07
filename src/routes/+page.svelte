@@ -1,7 +1,9 @@
 <script lang="ts">
   import TipTooltip from '$lib/components/tip-tooltip.svelte';
+  import TabScroller from '$lib/components/tab-scroller.svelte';
   import { ChevronDown, Plus, X } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import TabMenu, { type TabChoice } from '$lib/components/tab-menu.svelte';
   import { themeService } from '$lib/services/theme-service.svelte.js';
   import LeftNav from '$lib/components/left-nav.svelte';
   import { _ } from 'svelte-i18n';
@@ -53,55 +55,125 @@
   onMount(async () => {
     await themeService.loadTheme();
   });
+
+  let searchTabList = $state<HTMLElement>();
+
+  /** The search whose tab menu is open, and the tab it opens under. */
+  let tabMenu = $state<{ id: number; anchor: HTMLElement } | undefined>();
+
+  function onTabKey(event: KeyboardEvent, id: number) {
+    const menuKey =
+      event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10');
+    if (!menuKey) return;
+    event.preventDefault();
+    tabMenu = { id, anchor: event.currentTarget as HTMLElement };
+  }
+
+  async function chooseTab(id: number, choice: TabChoice) {
+    if (choice === 'close') searches.close(id);
+    else if (choice === 'close-others') searches.closeOthers(id);
+    else if (choice === 'close-after') searches.closeAfter(id);
+    // The menu gives focus back to its tab; if that tab went, to the
+    // selected one.
+    await tick();
+    searchTabList
+      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      ?.focus();
+  }
+
+  /** A search tab's whole label, only when its 200px limit cut it short. */
+  function fullLabelIfCut(tab: HTMLElement): string | undefined {
+    const shown = tab.querySelector('.search-tab-label');
+    if (!shown || shown.scrollWidth <= shown.clientWidth) return undefined;
+    return tab.dataset.fullLabel;
+  }
 </script>
 
-<main class="drawer flex min-h-0 flex-1 bg-base-200">
+<main class="drawer flex min-h-0 min-w-0 flex-1 bg-base-200">
   <LeftNav />
   <div class="flex min-w-0 flex-1 flex-col">
-    <!-- Search tabs: flat, divided by rules; the open one takes the page
-         colour and joins the search below it (docs/style-guide.md). -->
+    <!-- Search tabs: flat, divided by rules, on one line (tab-scroller
+         pages through them when they don't fit); the open one takes the
+         page colour and joins the search below it (docs/style-guide.md). -->
     <div
-      role="tablist"
-      aria-label={$_('search-tabs.label')}
-      class="flex flex-wrap items-stretch border-b border-[var(--bn-border)]"
+      class="flex h-10 shrink-0 items-stretch border-b border-[var(--bn-border)]"
     >
-      {#each searches.tabs as tab (tab.id)}
-        {@const selected = tab.id === searches.activeId}
-        <div
-          class={[
-            '-mb-px flex h-10 items-center border-e border-b border-[var(--bn-border)] text-sm',
-            selected
-              ? 'border-b-transparent bg-base-100 text-[var(--bn-strong)]'
-              : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',
-          ]}
-        >
-          <button
-            type="button"
-            role="tab"
-            id="search-tab-{tab.id}"
-            aria-selected={selected}
-            aria-controls="search-panel-{tab.id}"
-            class="h-full max-w-56 cursor-pointer truncate pr-1 pl-3.5"
-            onclick={() => searches.select(tab.id)}
-            >{label(tab.label)}{#if abbreviationOf(tab.moduleId)}<span
-                class="ms-2 border border-[var(--bn-border)] px-1.5 text-xs text-[var(--bn-muted)]"
-                >{abbreviationOf(tab.moduleId)}</span
-              >{/if}</button
+      <TabScroller
+        label={$_('search-tabs.label')}
+        active={searches.activeId}
+        bind:viewport={searchTabList}
+      >
+        {#each searches.tabs as tab (tab.id)}
+          {@const selected = tab.id === searches.activeId}
+          {@const lone = searches.tabs.length === 1}
+          <div
+            class={[
+              'flex shrink-0 items-center border-e border-b border-[var(--bn-border)] text-sm whitespace-nowrap',
+              selected
+                ? 'border-b-transparent bg-base-100 text-[var(--bn-strong)]'
+                : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',
+            ]}
+            role="presentation"
+            oncontextmenu={(event) => {
+              event.preventDefault();
+              tabMenu = { id: tab.id, anchor: event.currentTarget };
+            }}
+            onauxclick={(event) => {
+              if (event.button !== 1) return;
+              event.preventDefault();
+              if (searches.tabs.length > 1) searches.close(tab.id);
+            }}
           >
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs btn-square mr-1.5"
-            aria-label={$_('search-tabs.close', {
-              values: { label: label(tab.label) },
-            })}
-            onclick={() => searches.close(tab.id)}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      {/each}
+            <button
+              type="button"
+              role="tab"
+              id="search-tab-{tab.id}"
+              aria-selected={selected}
+              aria-controls="search-panel-{tab.id}"
+              aria-haspopup="menu"
+              aria-keyshortcuts="Shift+F10"
+              class="flex h-full cursor-pointer items-center ps-3.5 pe-1"
+              data-full-label={label(tab.label)}
+              onclick={() => searches.select(tab.id)}
+              onkeydown={(event) => onTabKey(event, tab.id)}
+              ><span class="search-tab-label max-w-[200px] truncate"
+                >{label(tab.label)}</span
+              >{#if abbreviationOf(tab.moduleId)}<span
+                  class="ms-2 border border-[var(--bn-border)] px-1.5 text-xs text-[var(--bn-muted)]"
+                  >{abbreviationOf(tab.moduleId)}</span
+                >{/if}</button
+            >
+            <!-- The only search can't be closed: it would just be replaced
+                 by a new one. Dimmed, not hidden, so the tab keeps its shape. -->
+            <button
+              type="button"
+              class={[
+                'btn btn-ghost btn-xs btn-square me-1.5',
+                lone && 'cursor-default opacity-40',
+              ]}
+              aria-label={$_('search-tabs.close', {
+                values: { label: label(tab.label) },
+              })}
+              aria-disabled={lone}
+              data-tip={lone ? $_('search-tabs.close-last') : undefined}
+              onclick={() => {
+                if (!lone) searches.close(tab.id);
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        {/each}
+      </TabScroller>
+      <!-- A label cut short (a long list of references) shows in full. -->
+      <TipTooltip
+        root={searchTabList}
+        placement="bottom"
+        selector="[data-full-label], [data-tip]"
+        textOf={(element) => element.dataset.tip ?? fullLabelIfCut(element)}
+      />
       <div
-        class="relative flex items-stretch border-e border-[var(--bn-border)]"
+        class="relative flex shrink-0 items-stretch border-e border-[var(--bn-border)]"
         bind:this={newSearchGroup}
       >
         <button
@@ -159,11 +231,30 @@
   </div>
   <ModulesFolderNotice />
 </main>
+{#if tabMenu}
+  {@const menuId = tabMenu.id}
+  {@const index = searches.tabs.findIndex((tab) => tab.id === menuId)}
+  {#if index >= 0}
+    <TabMenu
+      anchor={tabMenu.anchor}
+      title={label(searches.tabs[index].label)}
+      hasOthers={searches.tabs.length > 1}
+      hasAfter={index < searches.tabs.length - 1}
+      canClose={searches.tabs.length > 1}
+      offerCloseAll={false}
+      onchoose={(choice) => chooseTab(menuId, choice)}
+      onclose={() => (tabMenu = undefined)}
+    />
+  {/if}
+{/if}
 
 <style>
+  /* min-width 0: flex items otherwise grow to fit their content, and a long
+     row of tabs would widen the whole window instead of paging. */
   :global(html, body) {
     display: flex;
     flex: 1;
     height: 100%;
+    min-width: 0;
   }
 </style>

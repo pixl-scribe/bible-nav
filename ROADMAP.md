@@ -7,10 +7,16 @@ dates: text accuracy comes before speed of delivery. See
 ## Now
 
 - **A new look:** a flat, quiet interface around a page that reads like an
-  early printed Bible, with Night, Day and Paper themes, EB Garamond text
-  with versals at chapter starts, a search bar spanning the whole search,
-  and the app's own title bar (with the system's as an option). See the
-  [style guide](docs/style-guide.md).
+  early printed Bible. See the [style guide](docs/style-guide.md). Done
+  so far: Night, Day and Paper themes; EB Garamond text with versals,
+  small capitals and book titles at chapter starts (a large chapter
+  number for Greek); a search bar spanning the whole search; a Parallel
+  button that shows and hides the parallel pane, with a list of texts to
+  open when it's empty; tab rows that stay on one line and page through
+  their tabs; and a menu on every tab (Close, Close others, Close tabs to
+  the right). Still to come: the app's own title bar (with the system's
+  as an option), a choice of serif or sans-serif reading text, and a new
+  logo.
 - **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
   word clicked in the KJV or the Greek text always has a dictionary to
   open, with no download.

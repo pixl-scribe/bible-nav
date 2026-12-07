@@ -34,6 +34,34 @@ describe('SearchTabs', () => {
     expect(opened.search).toBe('lemma:logos');
   });
 
+  test("a tab's menu closes the others or those after it", () => {
+    const searches = new SearchTabs('eng_kjv');
+    const [first] = searches.tabs;
+    const second = searches.add();
+    const third = searches.add();
+    searches.closeAfter(first.id);
+    expect(searches.tabs.map((t) => t.id)).toEqual([first.id]);
+    expect(searches.activeId).toBe(first.id);
+
+    const fourth = searches.add();
+    searches.select(first.id);
+    searches.closeOthers(fourth.id);
+    expect(searches.tabs.map((t) => t.id)).toEqual([fourth.id]);
+    expect(searches.activeId).toBe(fourth.id);
+    expect([second.id, third.id]).not.toContain(searches.activeId);
+  });
+
+  test('closing those after a tab keeps the shown one if it stays', () => {
+    const searches = new SearchTabs('eng_kjv');
+    const [first] = searches.tabs;
+    const second = searches.add();
+    searches.add();
+    searches.select(first.id);
+    searches.closeAfter(second.id);
+    expect(searches.tabs.map((t) => t.id)).toEqual([first.id, second.id]);
+    expect(searches.activeId).toBe(first.id);
+  });
+
   test('closing the shown search shows its left neighbour', () => {
     const searches = new SearchTabs('eng_kjv');
     const [first] = searches.tabs;

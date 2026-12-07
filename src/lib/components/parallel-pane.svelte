@@ -30,6 +30,7 @@
   import ModuleMenu from './module-menu.svelte';
   import ParallelEmpty from './parallel-empty.svelte';
   import TabMenu, { type TabChoice } from './tab-menu.svelte';
+  import TabScroller from './tab-scroller.svelte';
 
   let {
     pane,
@@ -113,11 +114,10 @@
   <div
     class="pane-header relative flex shrink-0 items-stretch border-b border-[var(--bn-border)] bg-base-200"
   >
-    <div
-      bind:this={tablist}
-      role="tablist"
-      aria-label={$_('parallel.tabs')}
-      class="flex min-w-0 items-stretch"
+    <TabScroller
+      label={$_('parallel.tabs')}
+      active={pane.activeKey}
+      bind:viewport={tablist}
     >
       {#each pane.tabs as tab (tab.key)}
         {@const selected = tab.key === pane.activeKey}
@@ -164,7 +164,7 @@
           </button>
         </div>
       {/each}
-    </div>
+    </TabScroller>
     <button
       type="button"
       class="flex w-11 shrink-0 cursor-pointer items-center justify-center text-primary hover:bg-base-100/60"
@@ -238,15 +238,17 @@
 {/if}
 
 <style>
-  /* Flat tabs divided by rules. The selected one takes the page colour and
-     covers the strip's rule below it, so it opens into its content. */
+  /* Flat tabs divided by rules, each its whole name wide (tab-scroller
+     pages through them). Each draws the strip's rule below it, except the
+     selected one, which takes the page colour and opens into its content. */
   .ptab {
     display: flex;
-    min-width: 0;
+    flex-shrink: 0;
     align-items: center;
     gap: 2px;
-    padding: 0 0.375rem 0 0.875rem;
+    padding-inline: 0.875rem 0.375rem;
     border-inline-end: 1px solid var(--bn-border);
+    border-bottom: 1px solid var(--bn-border);
     color: var(--bn-muted);
     font-size: 0.875rem;
     white-space: nowrap;
@@ -255,15 +257,12 @@
     color: var(--bn-strong);
   }
   .ptab.on {
-    margin-bottom: -1px;
+    border-bottom-color: transparent;
     background: var(--color-base-100);
     color: var(--bn-strong);
     font-weight: 600;
   }
   .ptab-label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     height: 100%;
     padding: 0;
     border: 0;

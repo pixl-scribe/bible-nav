@@ -50,6 +50,17 @@
     sections.some((section) => section.items.some((item) => item.checked))
   );
 
+  // A menu opened from a control near the window's edge (the + at the end
+  // of a long tab row) is moved back inside the window, 8px from its edge.
+  $effect(() => {
+    if (!element) return;
+    const box = element.getBoundingClientRect();
+    const past = box.right - (window.innerWidth - 8);
+    const before = 8 - box.left;
+    if (past > 0) element.style.translate = `${-Math.min(past, -before)}px`;
+    else if (before > 0) element.style.translate = `${before}px`;
+  });
+
   function onWindowClick(event: MouseEvent) {
     if (element && !element.contains(event.target as Node)) onclose();
   }

@@ -97,4 +97,32 @@ export class SearchTabs {
       this.activeId = this.tabs[Math.max(0, index - 1)].id;
     }
   }
+
+  /** Closes every search but `id`, and shows it (a tab's menu). */
+  public closeOthers(id: number): void {
+    this.keep((tab) => tab.id === id, id);
+  }
+
+  /**
+   * Closes the searches after `id`: to its right, or to its left in a
+   * right-to-left interface (a tab's menu). If the one shown goes, `id` is
+   * shown.
+   */
+  public closeAfter(id: number): void {
+    const index = this.tabs.findIndex((tab) => tab.id === id);
+    if (index < 0) return;
+    const kept = this.tabs.slice(0, index + 1).map((tab) => tab.id);
+    this.keep((tab) => kept.includes(tab.id), id);
+  }
+
+  /**
+   * Keeps only the searches `wanted` accepts (always including
+   * `fallback`), and shows `fallback` if the one shown went.
+   */
+  private keep(wanted: (tab: SearchTab) => boolean, fallback: number): void {
+    this.tabs = this.tabs.filter(wanted);
+    if (!this.tabs.some((tab) => tab.id === this.activeId)) {
+      this.activeId = fallback;
+    }
+  }
 }

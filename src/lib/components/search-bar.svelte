@@ -168,8 +168,14 @@
             class="flex items-baseline gap-2"
             onclick={() => onClickAutoComplete(option)}
           >
-            <span class="w-10 shrink-0 text-xs opacity-70">
-              {$_(`autocomplete.${option.type}`)}
+            <span
+              class="min-w-10 shrink-0 text-xs whitespace-nowrap opacity-70"
+            >
+              {$_(
+                option.type === 'ref'
+                  ? 'autocomplete.book'
+                  : `autocomplete.${option.type}`
+              )}
             </span>
             <span class="flex-1 font-semibold">{option.value}</span>
             {#if option.count !== undefined}

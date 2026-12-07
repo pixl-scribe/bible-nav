@@ -158,6 +158,17 @@ isn't module data was written directly in code.
 - **The search tabs** run along the top. The open tab joins the search
   block below it (page colour, no border between), which spans the whole
   window: everything below the tabs belongs to that search.
+- **Tab rows stay on one line** (search tabs and parallel tabs,
+  `tab-scroller.svelte`): when the tabs don't fit, ‹ › arrows appear at
+  the ends to page through them, dimmed where they can go no further; the
+  wheel scrolls the row, and the selected or focused tab is scrolled into
+  view. A search tab's label stops at 200px with "…", and a label cut
+  short shows in full in its tooltip.
+- **Every tab has a menu** (`tab-menu.svelte`; right-click, the
+  Menu key or Shift+F10): Close, Close others, Close tabs to the right
+  (left in a right-to-left interface), and for parallel tabs Close all;
+  a middle click closes the tab. The only search can’t be closed (its ×
+  and Close are dimmed).
 - **The search block is one row:** the search box, then the place control
   (‹ Genesis 2:1 ▾ ›, which opens the reference picker), then Parallel. The
   reference picker is therefore always in the same place, top right, in
@@ -172,10 +183,8 @@ isn't module data was written directly in code.
 - **The Parallel button only shows and hides the parallel pane** (Ctrl+\),
   keeping its tabs; a check mark and the selection fill show it's on.
   Texts are added with the pane's +, or, while it has none, from the list
-  the empty pane shows ("Choose a text to show next to John 1"). Each tab
-  has a menu (right-click, the Menu key or Shift+F10): Close, Close
-  others, Close tabs to the right, Close all; closing the last tab hides
-  the pane.
+  the empty pane shows ("Choose a text to show next to John 1"). Closing
+  the last tab hides the pane.
 
 ## Controls
 

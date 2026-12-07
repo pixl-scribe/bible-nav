@@ -1,15 +1,16 @@
 <script lang="ts" module>
-  /** What the reader chose in a parallel tab's menu. */
+  /** What the reader chose in a tab's menu. */
   export type TabChoice =
     'close' | 'close-others' | 'close-after' | 'close-all';
 </script>
 
 <script lang="ts">
   /**
-   * A parallel tab's menu (decided 2026-12-07), opened by right-clicking the
+   * A tab's menu, for search tabs and parallel tabs alike (decided
+   * 2026-12-07), opened by right-clicking the
    * tab or, from the keyboard, with the Menu key or Shift+F10: Close, Close
    * others, Close tabs to the right (to the left in a right-to-left
-   * interface), Close all. One that would close nothing is dimmed and
+   * interface), and for parallel tabs Close all. One that would close nothing is dimmed and
    * skipped by the arrow keys. Arrow keys move, Enter picks, Escape or a
    * press elsewhere closes it and returns focus to the tab.
    */
@@ -27,6 +28,8 @@
     title,
     hasOthers,
     hasAfter,
+    canClose = true,
+    offerCloseAll = true,
     onchoose,
     onclose,
   }: {
@@ -38,6 +41,13 @@
     hasOthers: boolean;
     /** Tabs come after this one. */
     hasAfter: boolean;
+    /**
+     * The tab can be closed: false for the only search, which would just
+     * be replaced by a new one. Close is then dimmed.
+     */
+    canClose?: boolean;
+    /** Close all is offered: parallel tabs only, not searches. */
+    offerCloseAll?: boolean;
     onchoose: (choice: TabChoice) => void;
     onclose: () => void;
   } = $props();
@@ -50,24 +60,26 @@
   const items = $derived<
     { choice: TabChoice; label: string; enabled: boolean }[]
   >([
-    { choice: 'close', label: $_('parallel.menu.close'), enabled: true },
+    { choice: 'close', label: $_('tab-menu.close'), enabled: canClose },
     {
       choice: 'close-others',
-      label: $_('parallel.menu.close-others'),
+      label: $_('tab-menu.close-others'),
       enabled: hasOthers,
     },
     {
       choice: 'close-after',
-      label: rtl
-        ? $_('parallel.menu.close-left')
-        : $_('parallel.menu.close-right'),
+      label: rtl ? $_('tab-menu.close-left') : $_('tab-menu.close-right'),
       enabled: hasAfter,
     },
-    {
-      choice: 'close-all',
-      label: $_('parallel.menu.close-all'),
-      enabled: true,
-    },
+    ...(offerCloseAll
+      ? [
+          {
+            choice: 'close-all' as const,
+            label: $_('tab-menu.close-all'),
+            enabled: true,
+          },
+        ]
+      : []),
   ]);
 
   $effect(() => {
@@ -86,7 +98,9 @@
   });
 
   $effect(() => {
-    buttons[0]?.focus();
+    // The first choice that can act, or the menu itself if none can.
+    const first = items.findIndex((item) => item.enabled);
+    (first >= 0 ? buttons[first] : panel)?.focus();
     const onPress = (event: PointerEvent) => {
       if (panel && !panel.contains(event.target as Node)) onclose();
     };
@@ -125,7 +139,7 @@
   bind:this={panel}
   role="menu"
   tabindex="-1"
-  aria-label={$_('parallel.menu.label', { values: { title } })}
+  aria-label={$_('tab-menu.label', { values: { title } })}
   class="fixed top-0 left-0 z-50 flex w-60 flex-col border border-[var(--bn-border)] bg-base-100 p-1"
   onkeydown={onKey}
 >
