@@ -78,7 +78,7 @@ describe('verse rendering', () => {
     const john = samples.verses.find((v) => v.sid === 'JHN 3:16')!;
     expect(
       render(VerseText, { props: { verse: toVerse(john) } }).body
-    ).toContain('class="wj text-error"');
+    ).toContain('class="wj"');
   });
 
   test('shows a marker with the note for each footnote', () => {

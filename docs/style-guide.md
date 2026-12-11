@@ -36,7 +36,7 @@ defaults; new work follows this guide.
   changes; a saved theme the app no longer has counts as System.
 - **Primary is for controls and the book's ornaments, never plain text.**
   Buttons, +, the chapter arrows and the open-tab marker use it, and so do
-  the versals and the wordmark's letter. *Why: readers learn that the one
+  the versals and the logo's B. *Why: readers learn that the one
   colour means "act here"; the ornaments are large and plainly not
   buttons.*
 - **Links within text are quiet:** the text's own muted colour with a
@@ -61,14 +61,15 @@ defaults; new work follows this guide.
     and labels, always with lining, equal-width figures
     (`font-variant-numeric: lining-nums tabular-nums`). Readers may choose
     it for module text too (a Settings option);
-  - **Grenze Gotisch** for versals (and the wordmark's letter).
+  - **Grenze Gotisch** for versals.
 - **The reading text** is a centered column at the width chosen in Settings
   (`textMaxWidths`), ragged at the line end (never justified), 24px with a
   line height of 1.2, close to a printed Bible's (Garamond's small x-height
-  needs the size). Greek is also 24px, with a line height of 1.25 so the
-  accents have room; each reading pane carries its Bible's language in
-  `lang` for this. Verse
-  numbers and labels are 14px. The parallel pane uses the same sizes as the
+  needs the size; Settings offer 20 to 28px and close, normal or open
+  line spacing, set as CSS variables by `reading-style.ts`). Greek is
+  set at the same size, with 0.05 more line height so the accents have
+  room; each reading pane carries its Bible's language in `lang` for
+  this. Verse numbers and labels are 14px. The parallel pane uses the same sizes as the
   main pane (`reading-text` in `app.css`).
 - **A chapter opens like a printed Bible:** where a book begins, its title
   as the module prints it ("The First Book of Moses, called Genesis"),
@@ -155,6 +156,21 @@ isn't module data was written directly in code.
 
 ## Layout
 
+- **The logo** is a blackletter B with a compass needle through it (the
+  maintainer's design), a nod to the early printed Bibles the app exists
+  to preserve (`app-logo.svelte`). The B is always the primary colour.
+  The ornate version, with flourishes a shade off the page colour
+  (`--bn-logo-flourish`: lighter on Night, darker on Day and Paper), is
+  for larger places: the About dialog and the website. The plain B is
+  for small ones, such as the title bar.
+- **The title bar is the app's own** (Windows and Linux; on macOS the
+  system's buttons sit over it): the logo, the search tabs, then empty
+  space to drag the window by (double-click maximises), then Modules,
+  Settings and About, and square minimise, maximise and close buttons
+  (close turns red on hover). Window buttons are left out under a tiling
+  window manager. Invisible edges 5px deep (corners 12px) resize the
+  window (`window-edges.svelte`), since Linux desktops give a frameless
+  window none. Settings offers "Use the system title bar" instead.
 - **The search tabs** run along the top. The open tab joins the search
   block below it (page colour, no border between), which spans the whole
   window: everything below the tabs belongs to that search.
@@ -197,8 +213,17 @@ isn't module data was written directly in code.
 - **A tab opened from another (a word's menu, "Show in context", a lexicon
   chip) goes just to its right**, like a link opened in a new browser tab;
   the + button adds at the end.
-- **Large dialogs** (Modules, About, the reference picker) are modal and
-  fill most of the window.
+- **Large dialogs** (Modules, Settings, About, the reference picker) are
+  modal and fill most of the window.
+- **Settings** is a dialog with its sections down the side (Appearance,
+  Reading, Language). Every change applies at once, with no Save button,
+  over a light backdrop so the page can be seen changing behind it.
+- **A choice among a few options is a joined group** (DaisyUI `join`):
+  buttons sharing their borders, the chosen one filled with a primary
+  edge, built from real radio buttons so Tab enters the group and the
+  arrow keys change the choice. One click, where a drop-down takes two.
+  A long list that will grow (interface languages) stays a drop-down.
+  Checkboxes are DaisyUI's, square, in the primary colour.
 - **Controls whose place matters don't move.** A control that can't act
   right now (the chapter arrows at the first chapter) is dimmed, with
   `aria-disabled` and a tooltip saying why, rather than hidden. A control

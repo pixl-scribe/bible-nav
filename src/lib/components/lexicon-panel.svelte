@@ -371,7 +371,7 @@
                   {$_(SECTIONS[part.style])}
                 </h3>
               {/if}
-              <p class="m-0 font-serif text-xl leading-relaxed">
+              <p class="m-0 font-reading text-xl leading-relaxed">
                 {#if part.pre}{`${part.pre} `}{/if}{#if part.allCited}<span
                     class="lexicon-mark me-0.5"
                     title={$_('lexicon.all-cited')}>†</span

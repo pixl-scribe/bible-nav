@@ -673,7 +673,7 @@
   {/if}
   <div class="flex min-h-0 w-full flex-1 ps-4 py-2.5">
     <div
-      class="reading-scroll font-serif h-full flex-1 overflow-y-auto overflow-x-hidden pe-4 pb-8 reading-text"
+      class="reading-scroll h-full flex-1 overflow-y-auto overflow-x-hidden pe-4 pb-8 reading-text"
       lang={bibleTextService?.languageCode || undefined}
       bind:this={scrollableElement}
     >

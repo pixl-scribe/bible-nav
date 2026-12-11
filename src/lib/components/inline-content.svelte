@@ -64,7 +64,7 @@
       {sid}
     />{:else if item.style === 'add'}<em class="add"
       ><InlineContent items={item.children} {sid} {marks} {nd} /></em
-    >{:else if item.style === 'wj'}<span class="wj text-error"
+    >{:else if item.style === 'wj'}<span class="wj"
       ><InlineContent items={item.children} {sid} {marks} {nd} /></span
     >{:else}<span class={item.style}
       ><InlineContent

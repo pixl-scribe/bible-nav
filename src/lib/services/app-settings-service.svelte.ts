@@ -18,6 +18,23 @@ export const textMaxWidths: Record<TextWidth, string> = {
   full: 'none',
 };
 
+/** The font for Bible text and lexicon and note entries. */
+export type ReadingFont = 'serif' | 'sans';
+
+/** The sizes offered for Bible text, in CSS pixels. */
+export const TEXT_SIZES = [20, 22, 24, 26, 28] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** Space between lines of Bible text. */
+export type LineSpacing = 'close' | 'normal' | 'open';
+
+/** The line height for each spacing (Greek adds a little: app.css). */
+export const lineHeights: Record<LineSpacing, number> = {
+  close: 1.1,
+  normal: 1.2,
+  open: 1.4,
+};
+
 export interface AppSettings {
   theme: string;
   locale: string;
@@ -26,15 +43,28 @@ export interface AppSettings {
   groupingMode: GroupingMode;
   /** Missing from settings saved before it existed; medium is the default. */
   textWidth?: TextWidth;
+  /** The system's title bar instead of the app's own; off if missing. */
+  systemTitleBar?: boolean;
+  /** Missing from older settings: serif, 24px, normal, no red letters. */
+  readingFont?: ReadingFont;
+  textSize?: TextSize;
+  lineSpacing?: LineSpacing;
+  /** The words of Jesus in red (from a 1901 edition, not the 1769 text). */
+  redLetters?: boolean;
 }
 
 const defaultSettings: AppSettings = {
   theme: 'system',
-  locale: 'en-US',
+  // Follows the computer's language when the app has it (i18n-service).
+  locale: 'system',
   lastSearch: '',
   lastVerseSid: 'GEN 1:1', // sid = verse start identifier. See https://ubsicap.github.io/usx/elements.html#verse
   groupingMode: 'paragraph',
   textWidth: 'medium',
+  readingFont: 'serif',
+  textSize: 24,
+  lineSpacing: 'normal',
+  redLetters: false,
 };
 
 class AppSettingsService {

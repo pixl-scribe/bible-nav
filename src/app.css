@@ -43,6 +43,7 @@
     --noise: 0;
     /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
     --bn-border: #3b4261;
+    --bn-logo-flourish: #2f345e;
     --bn-strong: #c0caf5;
     --bn-muted: #8a92bd;
 }
@@ -82,6 +83,7 @@
     --noise: 0;
     /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
     --bn-border: #b9bdcc;
+    --bn-logo-flourish: #bec3d7;
     --bn-strong: #1f2335;
     --bn-muted: #5a6076;
 }
@@ -121,6 +123,7 @@
     --noise: 0;
     /* Bible Nav's own shades, beyond DaisyUI's tokens (docs/style-guide.md). */
     --bn-border: #b9a986;
+    --bn-logo-flourish: #cabb94;
     --bn-strong: #17130e;
     --bn-muted: #6b5f4a;
 }
@@ -249,6 +252,13 @@ span.word[data-strong]:hover {
     cursor: pointer;
 }
 
+/* The Settings preview is only a picture of the text: its words open
+   nothing, so they don't look clickable. */
+.reading-preview span.word[data-strong]:hover {
+    text-decoration: none;
+    cursor: inherit;
+}
+
 span.word.word-open {
     background-color: var(--color-base-300);
 }
@@ -292,20 +302,33 @@ body {
 }
 
 /* The Bible text in both panes: larger, with leading close to a printed
-   Bible's (maintainer 2026-12-06: print is about 1.1-1.2). Footnote letters
-   are raised without opening up their line. */
+   Bible's (maintainer 2026-12-06: print is about 1.1-1.2). Font, size and
+   line spacing are the reader's Settings, set on <html> by
+   reading-style.ts; the fallbacks are the defaults. Footnote letters are
+   raised without opening up their line. */
 @utility reading-text {
-    font-size: 1.5rem;
-    line-height: 1.2;
+    font-family: var(--bn-reading-font, var(--font-serif));
+    font-size: var(--bn-reading-size, 1.5rem);
+    line-height: var(--bn-reading-leading, 1.2);
     & sup {
         line-height: 0;
     }
 }
 
+/* Lexicon and note entries follow the reading font, at their own size. */
+@utility font-reading {
+    font-family: var(--bn-reading-font, var(--font-serif));
+}
+
 /* Greek (Gentium Book) is set at the English size, its accents and
    breathings given a little more room between lines. */
 .reading-text:lang(grc) {
-    line-height: 1.25;
+    line-height: calc(var(--bn-reading-leading, 1.2) + 0.05);
+}
+
+/* The words of Jesus in red, only when chosen in Settings. */
+:root[data-red-letters] .wj {
+    color: var(--color-error);
 }
 
 /* A chapter opens like a printed Bible (docs/style-guide.md): a small label

@@ -1,6 +1,7 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 
 mod modules;
+mod window_frame;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -41,6 +42,7 @@ pub fn run() {
             modules::downloads::cancel_module_download,
             modules::downloads::delete_module_version,
             modules::downloads::open_modules_folder,
+            window_frame::window_frame,
         ])
         .setup(|app| {
             // Choose the visible modules folder, install the bundled modules

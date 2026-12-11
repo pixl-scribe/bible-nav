@@ -117,7 +117,7 @@
             {service.formatRefFromSid(note.sid)}
             <span class="font-medium">{note.letter}</span>
           </button>
-          <p class="mt-1 font-serif text-xl leading-relaxed">
+          <p class="mt-1 font-reading text-xl leading-relaxed">
             {noteText(note.note)}
           </p>
         </div>

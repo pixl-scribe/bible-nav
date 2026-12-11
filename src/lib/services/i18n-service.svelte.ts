@@ -1,7 +1,57 @@
+/// <reference types="vite/client" />
 import { register, locale, init } from 'svelte-i18n';
 import { appSettingsService } from './app-settings-service.svelte';
 
 const fallbackLocale = 'en-US';
+
+/** The interface languages the app has, each with its name in itself
+ *  (never translated: a reader looks for their own language's name). */
+export const LANGUAGES: readonly { code: string; name: string }[] = [
+  { code: 'en-US', name: 'English' },
+];
+
+/** The pseudo-locale for checking that every string is translated; offered
+ *  only in development builds. */
+export const PSEUDO_LOCALE = 'en-XA';
+
+/** Whether this build offers the pseudo-locale. */
+export const offersPseudoLocale = import.meta.env.DEV;
+
+/**
+ * The app's language for the computer's preferred languages: the first that
+ * matches exactly ("pt-BR"), else by language alone ("pt"), else English.
+ */
+export function systemLocale(
+  preferred: readonly string[],
+  available: readonly string[] = LANGUAGES.map((language) => language.code)
+): string {
+  const lower = available.map((code) => code.toLowerCase());
+  for (const wanted of preferred) {
+    const exact = lower.indexOf(wanted.toLowerCase());
+    if (exact >= 0) return available[exact];
+    const base = wanted.split('-')[0].toLowerCase();
+    const byLanguage = lower.findIndex((code) => code.split('-')[0] === base);
+    if (byLanguage >= 0) return available[byLanguage];
+  }
+  return fallbackLocale;
+}
+
+/** The locale a saved setting means now: "system" (or a language this
+ *  build doesn't offer) follows the computer. */
+export function resolveLocale(
+  setting: string | undefined,
+  preferred: readonly string[]
+): string {
+  if (setting === PSEUDO_LOCALE && offersPseudoLocale) return PSEUDO_LOCALE;
+  if (LANGUAGES.some((language) => language.code === setting)) {
+    return setting as string;
+  }
+  return systemLocale(preferred);
+}
+
+function preferredLanguages(): readonly string[] {
+  return typeof navigator === 'undefined' ? [] : navigator.languages;
+}
 
 export default class I18nService {
   public static async initialize() {
@@ -17,10 +67,18 @@ export default class I18nService {
     await I18nService.setLocale(settings.locale);
   }
 
-  public static async setLocale(newLocale: string) {
+  /** The language "System" stands for on this computer. */
+  public static systemLocale(): string {
+    return systemLocale(preferredLanguages());
+  }
+
+  /** Saves the setting ("system" or a language code) and applies it. */
+  public static async setLocale(setting: string) {
     const settings = await appSettingsService.getSettings();
-    settings.locale = newLocale;
+    settings.locale = setting;
     await appSettingsService.saveSettings(settings);
-    locale?.set(newLocale);
+    const shown = resolveLocale(setting, preferredLanguages());
+    locale?.set(shown);
+    document.documentElement.lang = shown;
   }
 }

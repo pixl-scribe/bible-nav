@@ -14,9 +14,11 @@ dates: text accuracy comes before speed of delivery. See
   button that shows and hides the parallel pane, with a list of texts to
   open when it's empty; tab rows that stay on one line and page through
   their tabs; and a menu on every tab (Close, Close others, Close tabs to
-  the right). Still to come: the app's own title bar (with the system's
-  as an option), a choice of serif or sans-serif reading text, and a new
-  logo.
+  the right); the app's own title bar (with the system's as an option)
+  and the new logo; and Settings as a dialog, with a choice of reading
+  font, text size and line spacing, red letters on or off (off by
+  default), and the interface language following the computer's. Still
+  to come: the app icon from the new logo.
 - **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
   word clicked in the KJV or the Greek text always has a dictionary to
   open, with no download.
@@ -43,10 +45,12 @@ dates: text accuracy comes before speed of delivery. See
   transcription is found), and the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
   uses for a Greek or Hebrew word.
-- **Settings**: turning the red letters on or off, and the reading font,
-  text size and line spacing.
 - **More word searches**: words from the same root, and words with the same
   grammar.
+- **A guide for translators** (`docs/translating.md`): how to translate
+  Bible Nav into another language and send it in. Once it exists, the
+  Language page in Settings gets a short note ("Bible Nav is in English so
+  far...") linking to it.
 - **A privacy-oriented portable edition** for a thumb drive that runs
   without installing and leaves nothing on the computer.
 - **Evaluate Dioxus**, a Rust interface framework, on an experimental

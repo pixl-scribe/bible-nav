@@ -5,7 +5,12 @@
   import { onMount, tick } from 'svelte';
   import TabMenu, { type TabChoice } from '$lib/components/tab-menu.svelte';
   import { themeService } from '$lib/services/theme-service.svelte.js';
-  import LeftNav from '$lib/components/left-nav.svelte';
+  import AppActions from '$lib/components/app-actions.svelte';
+  import AppLogo from '$lib/components/app-logo.svelte';
+  import WindowEdges from '$lib/components/window-edges.svelte';
+  import { windowFrame } from '$lib/services/window-frame.svelte';
+  import { applyReadingStyle } from '$lib/services/reading-style';
+  import { appSettingsService } from '$lib/services/app-settings-service.svelte';
   import { _ } from 'svelte-i18n';
   import SearchView from '$lib/components/search-view.svelte';
   import ModulesFolderNotice from '$lib/components/modules-folder-notice.svelte';
@@ -54,6 +59,8 @@
 
   onMount(async () => {
     await themeService.loadTheme();
+    applyReadingStyle(await appSettingsService.getSettings());
+    await windowFrame.load();
   });
 
   let searchTabList = $state<HTMLElement>();
@@ -89,15 +96,28 @@
   }
 </script>
 
-<main class="drawer flex min-h-0 min-w-0 flex-1 bg-base-200">
-  <LeftNav />
+<main class="flex min-h-0 min-w-0 flex-1 bg-base-200">
   <div class="flex min-w-0 flex-1 flex-col">
-    <!-- Search tabs: flat, divided by rules, on one line (tab-scroller
+    <!-- The title bar (docs/style-guide.md, "Title bar"): the logo, the
+         search tabs, empty space to drag the window by (double-click to
+         maximise), then Modules, Settings, About and the window buttons.
+         Search tabs: flat, divided by rules, on one line (tab-scroller
          pages through them when they don't fit); the open one takes the
-         page colour and joins the search below it (docs/style-guide.md). -->
+         page colour and joins the search below it. -->
     <div
       class="flex h-10 shrink-0 items-stretch border-b border-[var(--bn-border)]"
+      data-tauri-drag-region
     >
+      <!-- On macOS its own window buttons sit here, over the bar. -->
+      <div
+        class={[
+          'flex shrink-0 items-center justify-center border-e border-[var(--bn-border)]',
+          windowFrame.macButtons ? 'ps-[4.5rem] pe-2.5' : 'w-10',
+        ]}
+        data-tauri-drag-region
+      >
+        <AppLogo class="pointer-events-none h-6" />
+      </div>
       <TabScroller
         label={$_('search-tabs.label')}
         active={searches.activeId}
@@ -213,6 +233,8 @@
         {/if}
       </div>
       <TipTooltip root={newSearchGroup} placement="bottom" />
+      <div class="min-w-12 flex-1" data-tauri-drag-region></div>
+      <AppActions />
     </div>
     <div class="flex min-h-0 flex-1 bg-base-100">
       {#each searches.tabs as tab (tab.id)}
@@ -230,6 +252,9 @@
     </div>
   </div>
   <ModulesFolderNotice />
+  {#if windowFrame.resizeEdges}
+    <WindowEdges />
+  {/if}
 </main>
 {#if tabMenu}
   {@const menuId = tabMenu.id}

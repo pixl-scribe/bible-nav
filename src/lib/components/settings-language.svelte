@@ -1,0 +1,60 @@
+<script lang="ts">
+  /** Settings, Language: the language of the app itself. "System", the
+   *  default, follows the computer's language (i18n-service). */
+  import { _ } from 'svelte-i18n';
+  import { settingHelp, settingLabel } from './settings-styles';
+  import I18nService, {
+    LANGUAGES,
+    PSEUDO_LOCALE,
+    offersPseudoLocale,
+  } from '$lib/services/i18n-service.svelte';
+  import type { AppSettings } from '$lib/services/app-settings-service.svelte';
+
+  let { settings }: { settings: AppSettings } = $props();
+
+  /** The language "System" stands for here, in its own name. */
+  const systemName =
+    LANGUAGES.find((language) => language.code === I18nService.systemLocale())
+      ?.name ?? 'English';
+</script>
+
+<div class="grid grid-cols-[150px_1fr] items-start gap-x-5 gap-y-5.5">
+  <label for="settings-language" class="{settingLabel} pt-2"
+    >{$_('settings.language')}</label
+  >
+  <div class="flex max-w-140 flex-col gap-2">
+    <select
+      id="settings-language"
+      class="select w-80"
+      onchange={(event) => I18nService.setLocale(event.currentTarget.value)}
+    >
+      <option value="system" selected={settings.locale === 'system'}
+        >{$_('settings.language.system', {
+          values: { language: systemName },
+        })}</option
+      >
+      {#each LANGUAGES as language (language.code)}
+        <option
+          value={language.code}
+          lang={language.code}
+          selected={settings.locale === language.code}>{language.name}</option
+        >
+      {/each}
+      {#if offersPseudoLocale}
+        <optgroup label={$_('settings.language.testing')}>
+          <option
+            value={PSEUDO_LOCALE}
+            selected={settings.locale === PSEUDO_LOCALE}
+            >{$_('settings.language.en-XA')}</option
+          >
+        </optgroup>
+      {/if}
+    </select>
+    <span class={settingHelp}>{$_('settings.language.help')}</span>
+  </div>
+
+  <span class="{settingLabel} pt-px">{$_('settings.language.modules')}</span>
+  <span class="{settingHelp} max-w-140"
+    >{$_('settings.language.modules.help')}</span
+  >
+</div>
