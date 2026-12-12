@@ -1,6 +1,17 @@
 <script lang="ts" module>
-  /** What the reader chose in a Greek or Hebrew word's menu. */
-  export type WordChoice = 'every-form' | 'exactly' | 'look-up';
+  /** What the reader chose in a Greek or Hebrew word's menu: a search, a
+   *  look-up in one lexicon (by its module id), or getting a lexicon when
+   *  none is installed. */
+  export type WordChoice =
+    'every-form' | 'exactly' | { lookUp: string } | 'get-lexicon';
+
+  /** A lexicon the word can be looked up in, as the menu shows it. */
+  export interface MenuLexicon {
+    id: string;
+    name: string;
+    /** What it will look up, such as "G3870" or "παρακαλέω". */
+    detail: string;
+  }
 </script>
 
 <script lang="ts">
@@ -8,7 +19,7 @@
    * The menu of a word in an original-language Bible (decided 2026-11-22),
    * shown beside the word when it's clicked: search for every form of it
    * (the default, first, so Enter picks it), search for exactly this word,
-   * or look it up in a lexicon. Each search item says, with this word, what
+   * or look it up in each installed lexicon that has it (Strong's first). Each search item says, with this word, what
    * it will find. Arrow keys move, Enter picks, Escape or a press elsewhere
    * closes it.
    */
@@ -25,8 +36,7 @@
     anchor,
     word,
     lemma,
-    strong,
-    lexiconName,
+    lexicons,
     onchoose,
     onclose,
   }: {
@@ -36,10 +46,8 @@
     word: string;
     /** Its dictionary form, or its parts' (ἵνα + τίς). */
     lemma: string;
-    /** Its Strong's number(s), in normal form, such as "G3056". */
-    strong: string;
-    /** The lexicon it opens in, such as "Strong's Greek"; none installed. */
-    lexiconName: string | undefined;
+    /** The lexicons with an entry for the word; empty if none installed. */
+    lexicons: MenuLexicon[];
     onchoose: (choice: WordChoice) => void;
     onclose: () => void;
   } = $props();
@@ -48,25 +56,35 @@
   let buttons = $state<HTMLButtonElement[]>([]);
 
   const items = $derived<
-    { choice: WordChoice; label: string; detail: string }[]
+    { key: string; choice: WordChoice; label: string; detail: string }[]
   >([
     {
+      key: 'every-form',
       choice: 'every-form',
       label: $_('word-menu.every-form'),
       detail: $_('word-menu.every-form-detail', { values: { lemma } }),
     },
     {
+      key: 'exactly',
       choice: 'exactly',
       label: $_('word-menu.exactly'),
       detail: $_('word-menu.exactly-detail', { values: { word } }),
     },
-    {
-      choice: 'look-up',
-      label: lexiconName
-        ? $_('word-menu.look-up', { values: { lexicon: lexiconName } })
-        : $_('word-menu.look-up-none'),
-      detail: strong,
-    },
+    ...(lexicons.length > 0
+      ? lexicons.map((lexicon) => ({
+          key: `look-up:${lexicon.id}`,
+          choice: { lookUp: lexicon.id },
+          label: $_('word-menu.look-up', { values: { lexicon: lexicon.name } }),
+          detail: lexicon.detail,
+        }))
+      : [
+          {
+            key: 'get-lexicon',
+            choice: 'get-lexicon' as const,
+            label: $_('word-menu.look-up-none'),
+            detail: '',
+          },
+        ]),
   ]);
 
   $effect(() => {
@@ -94,7 +112,10 @@
   });
 
   function onKey(event: KeyboardEvent) {
-    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    // Items can change while the menu is open (lexicons that answer late),
+    // so only the buttons still on the page count.
+    const live = buttons.filter((button) => button?.isConnected);
+    const index = live.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'Escape') {
       event.preventDefault();
       onclose();
@@ -102,7 +123,7 @@
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      buttons[(index + step + buttons.length) % buttons.length]?.focus();
+      live[(index + step + live.length) % live.length]?.focus();
     }
   }
 </script>
@@ -116,7 +137,7 @@
   onkeydown={onKey}
 >
   <div class="px-2.5 pt-1 pb-1.5 text-base font-bold">{word}</div>
-  {#each items as item, index (item.choice)}
+  {#each items as item, index (item.key)}
     {#if index === 2}<div
         class="mx-1.5 my-1 h-px bg-base-content/10"
       ></div>{/if}
@@ -131,7 +152,9 @@
       }}
     >
       <span>{item.label}</span>
-      <span class="text-xs text-base-content/60">{item.detail}</span>
+      {#if item.detail}<span class="text-xs text-base-content/60"
+          >{item.detail}</span
+        >{/if}
     </button>
   {/each}
 </div>

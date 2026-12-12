@@ -233,3 +233,55 @@ export function defaultLexicon(
     candidates[0]
   );
 }
+
+/** A lexicon a word can be looked up in, and how to find it there. */
+export interface WordLexicon {
+  id: string;
+  name: string;
+  place: LexiconPlace;
+}
+
+/**
+ * Every installed lexicon with an entry for a Bible word, for the word's
+ * menu: the default lexicon for its Strong's number first, then the
+ * others. A lexicon arranged by headword (Liddell and Scott, `lemma:grc`)
+ * is asked by the word's dictionary form first, which matches it more
+ * closely, and by number otherwise. Only lexicons that answer are listed,
+ * so the menu never offers an empty look-up. `has` asks one lexicon.
+ */
+export async function wordLexicons(
+  strong: string,
+  lemma: string,
+  word: string,
+  modules: ModuleSummary[],
+  has: (moduleId: string, place: LexiconPlace) => Promise<boolean>
+): Promise<WordLexicon[]> {
+  const first = defaultLexicon(strong, modules);
+  const lexicons = modules.filter(
+    (module) => module.moduleType === 'lexicon' && module.id !== first?.id
+  );
+  const ordered = first ? [first, ...lexicons] : lexicons;
+  const byNumber: LexiconPlace = { kind: 'strong', value: strong, word };
+  // A word counted as two (ἵνα + τίς) has no single headword to ask for.
+  const single = lemma.trim() !== '' && !/\s/.test(lemma.trim());
+  const found: WordLexicon[] = [];
+  for (const module of ordered) {
+    const tries: LexiconPlace[] = [];
+    const language = module.lookups.find((l) => l.startsWith('lemma:'));
+    if (single && language) {
+      tries.push({ kind: 'lemma', value: lemma.trim(), word });
+    }
+    if (module.lookups.includes(`strong:${strong[0]}`)) tries.push(byNumber);
+    for (const place of tries) {
+      try {
+        if (await has(module.id, place)) {
+          found.push({ id: module.id, name: module.name, place });
+          break;
+        }
+      } catch {
+        // A lexicon that can't answer is simply not offered.
+      }
+    }
+  }
+  return found;
+}

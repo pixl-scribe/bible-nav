@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import {
+  type LexiconPlace,
   defaultLexicon,
   normalizeStrong,
   strongNumbers,
+  wordLexicons,
 } from './lexicon-service';
 import type { ModuleSummary } from './module-folder-service.svelte';
 
@@ -71,5 +73,70 @@ describe('strongNumbers', () => {
   test('gives nothing if any number cannot be read', () => {
     expect(strongNumbers('G3756 x')).toEqual([]);
     expect(strongNumbers('')).toEqual([]);
+  });
+});
+
+describe("the lexicons a word's menu offers", () => {
+  // λόγος, built from code points (never retype accented Greek).
+  const logos = String.fromCodePoint(0x3bb, 0x3cc, 0x3b3, 0x3bf, 0x3c2);
+  const tr = module('grc_scrivener', []);
+  const sg = module('eng_strongs_grc', ['strong:G']);
+  const ls = module('eng_middle_liddell', ['lemma:grc', 'strong:G']);
+  const sh = module('eng_strongs_heb', ['strong:H']);
+
+  /** A lexicon that has only the places listed, and records what it was
+   *  asked. */
+  function lexiconsHaving(has: Record<string, string[]>) {
+    const asked: string[] = [];
+    const ask = async (id: string, place: LexiconPlace) => {
+      asked.push(`${id} ${place.kind}:${place.value}`);
+      return (has[id] ?? []).includes(`${place.kind}:${place.value}`);
+    };
+    return { asked, ask };
+  }
+
+  test("Strong's first, then Liddell and Scott by the dictionary form", async () => {
+    const { ask } = lexiconsHaving({
+      eng_strongs_grc: ['strong:G3056'],
+      eng_middle_liddell: [`lemma:${logos}`],
+    });
+    const found = await wordLexicons(
+      'G3056',
+      logos,
+      'x',
+      [ls, tr, sh, sg],
+      ask
+    );
+    expect(found.map((f) => [f.id, f.place.kind])).toEqual([
+      ['eng_strongs_grc', 'strong'],
+      ['eng_middle_liddell', 'lemma'],
+    ]);
+  });
+
+  test('a headword lexicon falls back to the number', async () => {
+    const { ask } = lexiconsHaving({
+      eng_strongs_grc: ['strong:G3056'],
+      eng_middle_liddell: ['strong:G3056'],
+    });
+    const found = await wordLexicons('G3056', logos, 'x', [sg, ls], ask);
+    expect(found[1].place).toMatchObject({ kind: 'strong', value: 'G3056' });
+  });
+
+  test('a lexicon without the word is not offered', async () => {
+    const { ask } = lexiconsHaving({ eng_strongs_grc: ['strong:G3056'] });
+    const found = await wordLexicons('G3056', logos, 'x', [sg, ls], ask);
+    expect(found.map((f) => f.id)).toEqual(['eng_strongs_grc']);
+  });
+
+  test('a word counted as two is asked by number only', async () => {
+    const { asked, ask } = lexiconsHaving({});
+    await wordLexicons('G2443', `${logos} ${logos}`, 'x', [ls], ask);
+    expect(asked).toEqual(['eng_middle_liddell strong:G2443']);
+  });
+
+  test('a Hebrew number never asks a Greek-only lexicon', async () => {
+    const { asked, ask } = lexiconsHaving({});
+    await wordLexicons('H7225', '', 'x', [sg, sh], ask);
+    expect(asked).toEqual(['eng_strongs_heb strong:H7225']);
   });
 });

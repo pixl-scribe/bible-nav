@@ -17,8 +17,19 @@
   import SearchBar from './search-bar.svelte';
   import ParallelPane from './parallel-pane.svelte';
   import LexiconMissing from './lexicon-missing.svelte';
-  import { defaultLexicon, strongNumbers } from '$lib/services/lexicon-service';
-  import WordMenu, { type WordChoice } from './word-menu.svelte';
+  import {
+    type LexiconPlace,
+    type WordLexicon,
+    defaultLexicon,
+    lookUp as lookUpEntries,
+    strongNumbers,
+    wordLexicons,
+  } from '$lib/services/lexicon-service';
+  import { modulesDialogService } from '$lib/services/modules-dialog-service.svelte';
+  import WordMenu, {
+    type MenuLexicon,
+    type WordChoice,
+  } from './word-menu.svelte';
   import { everyFormSearch, exactlySearch } from '$lib/services/word-search';
   import {
     OPEN_SEARCH_EVENT,
@@ -67,6 +78,8 @@
         lemma: string;
         strong: string;
         moduleId: string;
+        /** The lexicons with an entry for it, found as the menu opens. */
+        lexicons: WordLexicon[];
       }
     | undefined
   >();
@@ -98,14 +111,52 @@
       missing = { anchor: target, word, strong };
       return;
     }
+    openIn(target, lexicon.id, { kind: 'strong', value: strong, word });
+  }
+
+  /** Opens a place in a lexicon, marking the word it came from. */
+  function openIn(target: HTMLElement, lexiconId: string, place: LexiconPlace) {
     openWord?.classList.remove('word-open');
     target.classList.add('word-open');
     openWord = target;
-    tab.parallel.openLexicon(lexicon.id, {
-      kind: 'strong',
-      value: strong,
-      word,
+    tab.parallel.openLexicon(lexiconId, place);
+  }
+
+  /**
+   * The word menu's lexicons: the default one for the word's number at
+   * once, then every lexicon that has the word (Liddell and Scott by the
+   * dictionary form) when they've answered.
+   */
+  function findLexicons(menu: NonNullable<typeof wordMenu>, strong: string) {
+    const modules = moduleFolderService.status?.modules ?? [];
+    const first = defaultLexicon(strong, modules);
+    if (first) {
+      menu.lexicons = [
+        {
+          id: first.id,
+          name: first.name,
+          place: { kind: 'strong', value: strong, word: menu.word },
+        },
+      ];
+    }
+    wordLexicons(
+      strong,
+      menu.lemma,
+      menu.word,
+      modules,
+      async (id, place) => (await lookUpEntries(id, place)).length > 0
+    ).then((found) => {
+      if (wordMenu === menu) menu.lexicons = found;
     });
+  }
+
+  /** How the menu shows a lexicon: what it will look up there. */
+  function menuLexicon(lexicon: WordLexicon): MenuLexicon {
+    return {
+      id: lexicon.id,
+      name: lexicon.name,
+      detail: lexicon.place.value,
+    };
   }
 
   /**
@@ -116,9 +167,13 @@
   function chooseWord(choice: WordChoice) {
     const menu = wordMenu;
     if (!menu) return;
-    const strong = strongNumbers(menu.strong)[0];
-    if (choice === 'look-up') {
-      if (strong) lookUp(menu.anchor, menu.word, strong);
+    if (choice === 'get-lexicon') {
+      modulesDialogService.open('download');
+      return;
+    }
+    if (typeof choice === 'object') {
+      const lexicon = menu.lexicons.find((l) => l.id === choice.lookUp);
+      if (lexicon) openIn(menu.anchor, lexicon.id, lexicon.place);
       return;
     }
     const search =
@@ -218,7 +273,9 @@
           lemma,
           strong: target.dataset.strong ?? '',
           moduleId: pane.dataset.module,
+          lexicons: [],
         };
+        findLexicons(wordMenu, strong);
         return;
       }
       lookUp(target, word, strong);
@@ -261,11 +318,7 @@
     anchor={wordMenu.anchor}
     word={wordMenu.word}
     lemma={wordMenu.lemma.split(' ').join(' + ')}
-    strong={strongNumbers(wordMenu.strong).join(' + ')}
-    lexiconName={defaultLexicon(
-      strongNumbers(wordMenu.strong)[0] ?? '',
-      moduleFolderService.status?.modules ?? []
-    )?.name}
+    lexicons={wordMenu.lexicons.map(menuLexicon)}
     onchoose={chooseWord}
     onclose={() => (wordMenu = undefined)}
   />

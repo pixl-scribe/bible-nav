@@ -41,8 +41,7 @@ dates: text accuracy comes before speed of delivery. See
 - **A website** at biblenav.org, telling how to download Bible Nav and how
   to check a copy.
 - **Select verses and print them.**
-- **More modules**: possibly Thayer's Greek lexicon (once a reliable
-  transcription is found), and the Geneva Bible (1599).
+- **More modules**: the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
   uses for a Greek or Hebrew word.
 - **More word searches**: words from the same root, and words with the same
@@ -61,6 +60,14 @@ dates: text accuracy comes before speed of delivery. See
   scrolling on low-end hardware, download size, and how Hebrew and Greek
   are displayed. A move would be planned only if the results clearly
   favour it.
+- **Thayer's Greek-English Lexicon of the New Testament** (1889), keyed
+  to Strong's numbers: the standard New Testament lexicon of the KJV and
+  Textus Receptus tradition, fuller than the Middle Liddell on New
+  Testament words and meanings. No electronic edition found so far has a
+  known, checked source: the copies online are unproofread OCR, partial,
+  or may not be copied. First find (or make, by proofreading against the
+  printed edition) a transcription with a clear chain of custody and a
+  free licence; then convert, check and sign it like the other lexicons.
 
 ## Recently done
 
