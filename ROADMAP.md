@@ -32,9 +32,8 @@ dates: text accuracy comes before speed of delivery. See
 - **Liddell and Scott 2.0.0**, so a word of the Textus Receptus finds its
   entry even where Liddell and Scott spell it differently, define it
   inside another entry, or give the meaning of a name. Each such link was
-  reviewed by hand. Also in this release: misspelled headwords and
-  duplicate entries in the Perseus text, corrected against the 1889
-  printing.
+  reviewed by hand. Also in this release: headwords misspelled in the
+  Perseus text, corrected against the 1889 printing.
 - **A Strong's to Liddell and Scott mapping** for other developers,
   published with each Liddell and Scott release: Strong's Greek numbers to
   the Intermediate Liddell and Scott's Perseus entry ids (text
