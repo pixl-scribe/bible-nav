@@ -264,6 +264,7 @@
   "settings.language": "Interface language",
   "settings.language.system": "System · {language}",
   "settings.language.testing": "For testing (development builds only)",
+  "settings.language.drafts": "Machine-translated drafts, not yet checked (development builds only)",
   "settings.language.en-XA": "Pseudo-locale",
   "settings.language.help": "The words of the app itself: menus, buttons and messages. System, the default, follows your computer’s language when Bible Nav has it, and English otherwise. Each language is listed in its own name.",
   "settings.language.modules": "Bibles and lexicons",

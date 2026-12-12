@@ -4,11 +4,31 @@ import { appSettingsService } from './app-settings-service.svelte';
 
 const fallbackLocale = 'en-US';
 
-/** The interface languages the app has, each with its name in itself
- *  (never translated: a reader looks for their own language's name). */
-export const LANGUAGES: readonly { code: string; name: string }[] = [
+/** An interface language: its locale file's code and its name in itself
+ *  (never translated: a reader looks for their own language's name). A
+ *  `draft` is machine-translated and not yet checked by a native speaker
+ *  (docs/translating.md), so only development builds offer it. */
+export interface Language {
+  code: string;
+  name: string;
+  draft?: boolean;
+}
+
+export const LANGUAGES: readonly Language[] = [
   { code: 'en-US', name: 'English' },
+  { code: 'de', name: 'Deutsch', draft: true },
+  { code: 'es', name: 'Español', draft: true },
+  { code: 'fr', name: 'Français', draft: true },
+  { code: 'ru', name: 'Русский', draft: true },
+  { code: 'ja', name: '日本語', draft: true },
+  { code: 'ko', name: '한국어', draft: true },
+  { code: 'zh-Hans', name: '简体中文', draft: true },
 ];
+
+/** The languages this build offers: drafts only in development builds. */
+export const OFFERED_LANGUAGES: readonly Language[] = LANGUAGES.filter(
+  (language) => !language.draft || import.meta.env.DEV
+);
 
 /** The pseudo-locale for checking that every string is translated; offered
  *  only in development builds. */
@@ -23,7 +43,9 @@ export const offersPseudoLocale = import.meta.env.DEV;
  */
 export function systemLocale(
   preferred: readonly string[],
-  available: readonly string[] = LANGUAGES.map((language) => language.code)
+  available: readonly string[] = OFFERED_LANGUAGES.map(
+    (language) => language.code
+  )
 ): string {
   const lower = available.map((code) => code.toLowerCase());
   for (const wanted of preferred) {
@@ -43,7 +65,7 @@ export function resolveLocale(
   preferred: readonly string[]
 ): string {
   if (setting === PSEUDO_LOCALE && offersPseudoLocale) return PSEUDO_LOCALE;
-  if (LANGUAGES.some((language) => language.code === setting)) {
+  if (OFFERED_LANGUAGES.some((language) => language.code === setting)) {
     return setting as string;
   }
   return systemLocale(preferred);
@@ -57,6 +79,13 @@ export default class I18nService {
   public static async initialize() {
     register('en-US', () => import('../../locales/en-US.json'));
     register('en-XA', () => import('../../locales/en-XA.json'));
+    register('de', () => import('../../locales/de.json'));
+    register('es', () => import('../../locales/es.json'));
+    register('fr', () => import('../../locales/fr.json'));
+    register('ru', () => import('../../locales/ru.json'));
+    register('ja', () => import('../../locales/ja.json'));
+    register('ko', () => import('../../locales/ko.json'));
+    register('zh-Hans', () => import('../../locales/zh-Hans.json'));
 
     init({
       fallbackLocale,

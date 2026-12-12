@@ -4,7 +4,7 @@
   import { _ } from 'svelte-i18n';
   import { settingHelp, settingLabel } from './settings-styles';
   import I18nService, {
-    LANGUAGES,
+    OFFERED_LANGUAGES,
     PSEUDO_LOCALE,
     offersPseudoLocale,
   } from '$lib/services/i18n-service.svelte';
@@ -12,10 +12,15 @@
 
   let { settings }: { settings: AppSettings } = $props();
 
+  /** Machine-translated languages not yet checked by a native speaker,
+   *  offered only in development builds. */
+  const drafts = OFFERED_LANGUAGES.filter((language) => language.draft);
+
   /** The language "System" stands for here, in its own name. */
   const systemName =
-    LANGUAGES.find((language) => language.code === I18nService.systemLocale())
-      ?.name ?? 'English';
+    OFFERED_LANGUAGES.find(
+      (language) => language.code === I18nService.systemLocale()
+    )?.name ?? 'English';
 </script>
 
 <div class="grid grid-cols-[150px_1fr] items-start gap-x-5 gap-y-5.5">
@@ -33,13 +38,25 @@
           values: { language: systemName },
         })}</option
       >
-      {#each LANGUAGES as language (language.code)}
+      {#each OFFERED_LANGUAGES.filter((language) => !language.draft) as language (language.code)}
         <option
           value={language.code}
           lang={language.code}
           selected={settings.locale === language.code}>{language.name}</option
         >
       {/each}
+      {#if drafts.length > 0}
+        <optgroup label={$_('settings.language.drafts')}>
+          {#each drafts as language (language.code)}
+            <option
+              value={language.code}
+              lang={language.code}
+              selected={settings.locale === language.code}
+              >{language.name}</option
+            >
+          {/each}
+        </optgroup>
+      {/if}
       {#if offersPseudoLocale}
         <optgroup label={$_('settings.language.testing')}>
           <option

@@ -12,7 +12,7 @@
     "tauri": "tauri",
     "lint": "eslint .",
     "test": "vitest --watch=false",
-    "pseudolocale": "pseudolocale --readFile src/locales/en-US.json --writeFile src/locales/en-XA.json -S '{' -E '}'",
+    "pseudolocale": "pseudolocale --readFile src/locales/en-US.json --writeFile src/locales/en-XA.json -S '{' -E '}' && node scripts/fix-pseudolocale.mjs",
     "copy-db": "zsh ./scripts/copy-db.zsh",
     "start-fresh": "node ./scripts/start-fresh.mjs"
   },

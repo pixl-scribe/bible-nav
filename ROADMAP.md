@@ -47,10 +47,12 @@ dates: text accuracy comes before speed of delivery. See
   uses for a Greek or Hebrew word.
 - **More word searches**: words from the same root, and words with the same
   grammar.
-- **A guide for translators** (`docs/translating.md`): how to translate
-  Bible Nav into another language and send it in. Once it exists, the
-  Language page in Settings gets a short note ("Bible Nav is in English so
-  far...") linking to it.
+- **Translations checked by native speakers:** German, Spanish, French,
+  Russian, Japanese, Korean and Simplified Chinese have AI-drafted
+  translations, offered only in development builds until someone who
+  reads the Bible in that language has checked them. How to help:
+  [docs/translating.md](docs/translating.md). Once the guide is on the main
+  branch, the Language page in Settings gets a short note linking to it.
 - **A privacy-oriented portable edition** for a thumb drive that runs
   without installing and leaves nothing on the computer.
 - **Evaluate Dioxus**, a Rust interface framework, on an experimental

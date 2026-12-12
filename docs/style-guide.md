@@ -153,6 +153,11 @@ bug, the same as a wrong word.
 - Use ICU plurals (`{count, plural, one {# verse} other {# verses}}`),
   never an added "s".
 
+Adding a string means adding it to every translation too (the test
+`src/locales/locales.test.ts` fails until each has it; an English copy is
+fine until a translator replaces it). How translations are made and
+checked: [translating.md](translating.md).
+
 **Check:** run the app in the `en-XA` pseudo-locale. Every translated
 string looks accented and lengthened, so any plain English on screen that
 isn't module data was written directly in code.
