@@ -314,12 +314,13 @@ mod tests {
     /// The real Liddell and Scott module, if bible-nav-modules has generated
     /// it: the app's own roots must match its manifest (the first lexicon
     /// with lemma lookups, inflected forms and keys such as "n2355.1"), a
-    /// Strong's number must find its entry, and a form named in an entry
-    /// must find that entry. Skipped when the export isn't there.
+    /// Strong's number must find its entry, a form named in an entry must
+    /// find that entry, and so must a TR word LS heads otherwise (2.0.0's
+    /// lookups). Skipped when the export isn't there.
     #[test]
     fn opens_the_generated_middle_liddell() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../bible-nav-modules/exports/eng_middle_liddell-1.0.0.db");
+            .join("../../bible-nav-modules/exports/eng_middle_liddell-2.0.0.db");
         if !path.exists() {
             eprintln!("skipped: no eng_middle_liddell export");
             return;
@@ -327,7 +328,7 @@ mod tests {
         let db = ModuleDb::open_checked(
             &path,
             &sidecars(&path),
-            "eng_middle_liddell-1.0.0.db",
+            "eng_middle_liddell-2.0.0.db",
             &Trust::only(
                 &[
                     crate::modules::keys::built_in_module_keys(),
@@ -353,6 +354,29 @@ mod tests {
             assert_eq!(found[0].key, "n2355.1");
         }
         assert!(entry_by_key(db.conn(), "n8417.1").unwrap().is_some());
+        // The TR's ginomai (G1096) is LS's gignomai, n6923.
+        let ginomai = lookup(
+            db.conn(),
+            "lemma",
+            "\u{3b3}\u{3af}\u{3bd}\u{3bf}\u{3bc}\u{3b1}\u{3b9}",
+        )
+        .unwrap();
+        assert_eq!(
+            ginomai.iter().map(|e| e.key.as_str()).collect::<Vec<_>>(),
+            ["n6923"]
+        );
+        // The TR's eido (G1492) opens eidon and oida, by lemma and by number.
+        for (kind, value) in [
+            ("lemma", "\u{3b5}\u{1f34}\u{3b4}\u{3c9}"),
+            ("strong", "G1492"),
+        ] {
+            let found = lookup(db.conn(), kind, value).unwrap();
+            assert_eq!(
+                found.iter().map(|e| e.key.as_str()).collect::<Vec<_>>(),
+                ["n9638", "n22704"],
+                "{kind}"
+            );
+        }
     }
 
     #[test]

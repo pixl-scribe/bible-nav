@@ -29,6 +29,22 @@ dates: text accuracy comes before speed of delivery. See
   dictionary form and grammar for every word, checked against scans of the
   printed edition. It will be signed, pinned and bundled with the app,
   with the page scans published alongside as source documentation.
+- **Liddell and Scott 2.0.0**, so a word of the Textus Receptus finds its
+  entry even where Liddell and Scott spell it differently, define it
+  inside another entry, or give the meaning of a name. Each such link was
+  reviewed by hand. Also in this release: misspelled headwords and
+  duplicate entries in the Perseus text, corrected against the 1889
+  printing.
+- **A Strong's to Liddell and Scott mapping** for other developers,
+  published with each Liddell and Scott release: Strong's Greek numbers to
+  the Intermediate Liddell and Scott's Perseus entry ids (text
+  1999.04.0058, not the full LSJ). It is a plain table generated from the
+  signed module. Each row says how the word and entry relate (the same
+  word, another spelling, defined inside the entry, a word from the same
+  root, a crasis, or a name's meaning), and whether it was reviewed by
+  hand or matched automatically by headword. Numbers with no entry are
+  listed too, with the reason. Released under MIT-0, with credit to
+  Perseus and STEPBible, and offered to other Bible software projects.
 
 ## Later
 
