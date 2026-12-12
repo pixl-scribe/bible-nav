@@ -337,6 +337,20 @@ mark.search-match {
     }
 }
 
+/* Text fields and drop-downs show focus as their own border turning
+   primary, one box, never DaisyUI's second outline outside it nor the ring
+   above on the <input> within. Shown for the mouse too: a field holding
+   the cursor should always say so. Outside any layer, so it wins over
+   DaisyUI's components and a field's own border colour. */
+:is(.input, .select, .textarea):is(:focus, :focus-within) {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.input :focus-visible {
+    outline: none;
+}
+
 /* The interface's figures are lining and equal-width everywhere. */
 body {
     font-family: var(--font-sans);

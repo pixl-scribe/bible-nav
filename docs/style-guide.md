@@ -257,7 +257,9 @@ isn't module data was written directly in code.
   with Escape, the button keeps focus and shows it; closed with the mouse,
   it lets go, so no focus ring is left behind. Focus rings are 2px in the
   primary colour, drawn just inside the control, never the browser's
-  default blue: one rule in `app.css` for the whole app.
+  default blue: one rule in `app.css` for the whole app. Text fields and
+  drop-downs instead turn their own border primary while they have focus
+  (with the mouse too), one box, never a second outline around them.
 - Shortcuts are shown in tooltips and `aria-keyshortcuts`. Escape steps
   back one thing at a time: closing suggestions, then clearing a search.
 
