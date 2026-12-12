@@ -29,21 +29,6 @@ dates: text accuracy comes before speed of delivery. See
   dictionary form and grammar for every word, checked against scans of the
   printed edition. It will be signed, pinned and bundled with the app,
   with the page scans published alongside as source documentation.
-- **Liddell and Scott 2.0.0**, so a word of the Textus Receptus finds its
-  entry even where Liddell and Scott spell it differently, define it
-  inside another entry, or give the meaning of a name. Each such link was
-  reviewed by hand. Also in this release: headwords misspelled in the
-  Perseus text, corrected against the 1889 printing.
-- **A Strong's to Liddell and Scott mapping** for other developers,
-  published with each Liddell and Scott release: Strong's Greek numbers to
-  the Intermediate Liddell and Scott's Perseus entry ids (text
-  1999.04.0058, not the full LSJ). It is a plain table generated from the
-  signed module. Each row says how the word and entry relate (the same
-  word, another spelling, defined inside the entry, a word from the same
-  root, a crasis, or a name's meaning), and whether it was reviewed by
-  hand or matched automatically by headword. Numbers with no entry are
-  listed too, with the reason. Released under MIT-0, with credit to
-  Perseus and STEPBible, and offered to other Bible software projects.
 
 ## Later
 
@@ -83,9 +68,25 @@ dates: text accuracy comes before speed of delivery. See
   or may not be copied. First find (or make, by proofreading against the
   printed edition) a transcription with a clear chain of custody and a
   free licence; then convert, check and sign it like the other lexicons.
+- **The next Liddell and Scott release:** remove ten entries that the
+  Perseus text has twice (ψεύδω, ὑγιαίνω, τρύχω, δυώδεκα, δρῦς,
+  κειμήλιον, πλάθω, θυώδης, ψιλόω and Σκυθίζω). Each is printed once
+  in the 1889 edition, and each pair has been checked against the
+  print to choose the copy to keep. This changes the entries, so it
+  will be a new major version, with the Strong's mapping published
+  again.
 
 ## Recently done
 
+- Liddell and Scott 2.0.0: words of the Textus Receptus find their
+  entries even where Liddell and Scott spell them differently, define them
+  inside another entry, or give the meaning of a name, each link reviewed
+  by hand; and nine headwords misspelled in the Perseus text, corrected
+  against the 1889 printing.
+- A Strong's to Liddell and Scott table for other developers, published
+  with the release: every Strong's Greek number with its Middle Liddell
+  entries (Perseus ids, not the full LSJ's), how each word and entry
+  relate, and why a number has none. MIT-0.
 - Search the Greek text by typing a word, in Greek or Latin letters
   ("logos"), to find every form of it; or by exact spelling (`exact:`) or
   Strong's number. The results say in plain words what was searched for.
