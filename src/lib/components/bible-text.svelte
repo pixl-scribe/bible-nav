@@ -16,7 +16,7 @@
   import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
   import {
     appSettingsService,
-    textMaxWidths,
+    readingColumnWidth,
   } from '$lib/services/app-settings-service.svelte';
   import {
     chapterOfSid,
@@ -106,7 +106,9 @@
       })
       .join($_('search.term.and'));
   });
-  const textMaxWidth = $derived(textMaxWidths[appSettingsService.textWidth]);
+  const textMaxWidth = $derived(
+    readingColumnWidth(appSettingsService.textWidth)
+  );
   let scrollableElement = $state<HTMLElement | undefined>();
 
   /**

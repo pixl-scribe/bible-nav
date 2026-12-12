@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The app's own minimise, maximise (or restore) and close buttons, at the
-   * end of the title bar on Windows and Linux: square, quiet, close red on
-   * hover. Not drawn on macOS (its own buttons sit over the bar), under a
+   * end of the title bar on Windows and Linux: square and quiet, close
+   * included (the same hover as the other buttons, not red). Not drawn on
+   * macOS (its own buttons sit over the bar), under a
    * tiling window manager, or when the system title bar is chosen.
    */
   import { Copy, Minus, Square, X } from '@lucide/svelte';
@@ -43,7 +44,7 @@
   </button>
   <button
     type="button"
-    class="{button} hover:bg-error hover:text-error-content"
+    class="{button} hover:bg-base-300 hover:text-[var(--bn-strong)]"
     aria-label={$_('window.close')}
     data-tip={$_('window.close')}
     onclick={() => getCurrentWindow().close()}

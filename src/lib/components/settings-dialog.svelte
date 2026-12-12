@@ -13,6 +13,7 @@
   import SettingsAppearance from './settings-appearance.svelte';
   import SettingsReading from './settings-reading.svelte';
   import SettingsLanguage from './settings-language.svelte';
+  import TipTooltip from './tip-tooltip.svelte';
   import {
     type AppSettings,
     appSettingsService,
@@ -28,6 +29,7 @@
   let sectionList = $state<HTMLElement | undefined>();
 
   let settings = $state<AppSettings | undefined>();
+  let box = $state<HTMLElement | undefined>();
 
   /** Opens the dialog on Appearance, with focus on its section tab. */
   export async function open(): Promise<void> {
@@ -78,6 +80,7 @@
   aria-labelledby="settings-title"
 >
   <div
+    bind:this={box}
     class="modal-box flex h-[85vh] max-h-[640px] w-11/12 max-w-[960px] flex-col border border-[var(--bn-border)] p-0 shadow-none"
   >
     <div
@@ -118,7 +121,7 @@
             aria-selected={on}
             aria-controls="settings-panel"
             tabindex={on ? 0 : -1}
-            class="flex h-11 cursor-pointer items-center border-s-3 px-4.5 text-start text-sm outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary {on
+            class="flex h-11 cursor-pointer items-center border-s-3 px-4.5 text-start text-sm {on
               ? 'border-primary bg-base-100 font-semibold text-[var(--bn-strong)]'
               : 'border-transparent text-[var(--bn-muted)] hover:text-[var(--bn-strong)]'}"
             onclick={() => (section = item)}
@@ -153,4 +156,6 @@
   <form method="dialog" class="modal-backdrop">
     <button tabindex="-1">{$_('common.close')}</button>
   </form>
+  <!-- Inside the dialog, so it shows above it. -->
+  <TipTooltip root={box} boundary={box} />
 </dialog>

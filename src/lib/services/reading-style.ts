@@ -38,7 +38,7 @@ export function applyReadingStyle(settings: AppSettings): void {
   const root = document.documentElement;
   root.style.setProperty(
     '--bn-reading-font',
-    font === 'sans' ? 'var(--font-sans)' : 'var(--font-serif)'
+    font === 'sans' ? 'var(--font-reading-sans)' : 'var(--font-serif)'
   );
   root.style.setProperty('--bn-reading-size', `${size / 16}rem`);
   root.style.setProperty('--bn-reading-leading', `${lineHeights[spacing]}`);

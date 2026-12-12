@@ -16,6 +16,45 @@
 
   const button =
     'flex w-10 cursor-pointer items-center justify-center text-[var(--bn-muted)] hover:bg-base-300 hover:text-[var(--bn-strong)]';
+
+  /** Whether the reader last used the mouse (or touch) or the keyboard. */
+  let lastInput: 'pointer' | 'keyboard' = 'pointer';
+
+  $effect(() => {
+    const pointer = () => (lastInput = 'pointer');
+    const keyboard = () => (lastInput = 'keyboard');
+    window.addEventListener('pointerdown', pointer, true);
+    window.addEventListener('keydown', keyboard, true);
+    return () => {
+      window.removeEventListener('pointerdown', pointer, true);
+      window.removeEventListener('keydown', keyboard, true);
+    };
+  });
+
+  /**
+   * A closing dialog gives focus back to the button that opened it, which
+   * keyboard readers need. After a mouse close, the focus ring there is only
+   * noise, so the button lets go of focus; after Escape it keeps it.
+   */
+  function releaseFocusAfterMouseClose(dialog: HTMLDialogElement | undefined) {
+    if (!dialog) return;
+    const onClose = () => {
+      const focused = document.activeElement;
+      if (
+        lastInput === 'pointer' &&
+        focused instanceof HTMLElement &&
+        nav?.contains(focused)
+      ) {
+        focused.blur();
+      }
+    };
+    dialog.addEventListener('close', onClose);
+    return () => dialog.removeEventListener('close', onClose);
+  }
+
+  $effect(() => releaseFocusAfterMouseClose(settingsDialogRef));
+  $effect(() => releaseFocusAfterMouseClose(aboutDialogRef));
+  $effect(() => releaseFocusAfterMouseClose(modulesDialogService.dialog));
 </script>
 
 <!-- Modules, Settings and About, in the title bar (docs/style-guide.md,

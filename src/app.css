@@ -175,6 +175,30 @@
     font-display: swap;
 }
 
+/* IBM Plex Sans as a reading font (Settings), scaled so its small letters
+   are as tall as EB Garamond's: their x-heights are 0.516 and 0.400 of the
+   font size, so 0.400 / 0.516 = 77.5%. Then "24 px" looks the same size in
+   either font. Scaling the font face, rather than the text with
+   font-size-adjust, leaves Greek (Gentium Book) and Hebrew (Ezra SIL),
+   which share the text's font list, at their own sizes. */
+@font-face {
+    font-family: "IBM Plex Sans Reading";
+    src: url("/fonts/ibm-plex-sans/IBMPlexSans-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    size-adjust: 77.5%;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Reading";
+    src: url("/fonts/ibm-plex-sans/IBMPlexSans-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    size-adjust: 77.5%;
+}
+
 @font-face {
     font-family: "IBM Plex Sans";
     src: url("/fonts/ibm-plex-sans/IBMPlexSans-Medium.woff2") format("woff2");
@@ -207,6 +231,13 @@
         "Noto Color Emoji";
     --font-serif: "Ezra SIL", "Gentium Book", "EB Garamond", Georgia, serif;
     --font-versal: "Grenze Gotisch", "EB Garamond", serif;
+}
+
+/* The reading text in IBM Plex Sans (Settings; reading-style.ts), with the
+   scaled face above. Not in @theme: no utility class is wanted. */
+:root {
+    --font-reading-sans: "Ezra SIL", "Gentium Book", "IBM Plex Sans Reading",
+        ui-sans-serif, system-ui, sans-serif;
 }
 
 /* The selected verse and its note, in the main pane and the Notes tab. They
@@ -293,6 +324,17 @@ span.word.word-open {
 mark.search-match {
     background-color: var(--color-base-300);
     color: var(--bn-strong);
+}
+
+/* Keyboard focus, everywhere: a 2px ring in the primary colour, drawn just
+   inside the control so neighbours in a joined row don't hide it, never the
+   browser's own blue (docs/style-guide.md, "Keyboard and screen readers").
+   In the base layer, so a component's own focus style still wins. */
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
 }
 
 /* The interface's figures are lining and equal-width everywhere. */

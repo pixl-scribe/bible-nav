@@ -10,7 +10,9 @@
     normalizeTheme,
     themeService,
   } from '$lib/services/theme-service.svelte';
+  import { RotateCcw } from '@lucide/svelte';
   import {
+    DEFAULT_APPEARANCE,
     type AppSettings,
     type LineSpacing,
     type ReadingFont,
@@ -29,6 +31,26 @@
   } = $props();
 
   const style = $derived(readingStyle(settings));
+  /** Every appearance choice is already the default. */
+  const isDefault = $derived(
+    normalizeTheme(settings.theme) === DEFAULT_APPEARANCE.theme &&
+      style.font === DEFAULT_APPEARANCE.readingFont &&
+      style.size === DEFAULT_APPEARANCE.textSize &&
+      style.spacing === DEFAULT_APPEARANCE.lineSpacing &&
+      (settings.textWidth ?? 'medium') === DEFAULT_APPEARANCE.textWidth
+  );
+
+  /** Puts back the designed look; the title bar choice stays as it is. */
+  async function reset() {
+    if (isDefault) return;
+    await themeService.setTheme(DEFAULT_APPEARANCE.theme);
+    await save((s) => {
+      s.readingFont = DEFAULT_APPEARANCE.readingFont;
+      s.textSize = DEFAULT_APPEARANCE.textSize;
+      s.lineSpacing = DEFAULT_APPEARANCE.lineSpacing;
+      s.textWidth = DEFAULT_APPEARANCE.textWidth;
+    });
+  }
   const fonts: ReadingFont[] = ['serif', 'sans'];
   const spacings: LineSpacing[] = ['close', 'normal', 'open'];
   const widths: TextWidth[] = ['narrow', 'medium', 'wide', 'full'];
@@ -142,4 +164,22 @@
       <span class={settingHelp}>{$_('settings.title-bar.help')}</span>
     </div>
   {/if}
+</div>
+
+<!-- Quiet, at the foot: not a main action. Dimmed, never hidden, when
+     there's nothing to reset (docs/style-guide.md, "Controls whose place
+     matters don't move"). -->
+<div class="flex justify-start border-t border-base-300 pt-4">
+  <button
+    type="button"
+    class="flex h-9 items-center gap-2 px-1 text-sm {isDefault
+      ? 'cursor-default text-[var(--bn-muted)] opacity-60'
+      : 'cursor-pointer text-primary hover:underline'}"
+    aria-disabled={isDefault}
+    data-tip={isDefault ? $_('settings.reset.already') : undefined}
+    onclick={reset}
+  >
+    <RotateCcw size={15} />
+    {$_('settings.reset')}
+  </button>
 </div>

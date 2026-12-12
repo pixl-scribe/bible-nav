@@ -18,6 +18,24 @@ export const textMaxWidths: Record<TextWidth, string> = {
   full: 'none',
 };
 
+/**
+ * EB Garamond's "0" is 0.48 of the font size (measured from the bundled
+ * font), so this is the width of one `ch` in EB Garamond.
+ */
+const GARAMOND_CH = 0.48;
+
+/**
+ * The reading column's width: the same number of `ch` as `textMaxWidths`,
+ * always measured in EB Garamond, so choosing IBM Plex Sans (whose "0" is
+ * 0.6 of the font size) changes the letters, not the column. It still
+ * scales with the text size (`em`).
+ */
+export function readingColumnWidth(width: TextWidth): string {
+  const ch = textMaxWidths[width];
+  if (ch === 'none') return ch;
+  return `calc(${parseFloat(ch)} * ${GARAMOND_CH}em)`;
+}
+
 /** The font for Bible text and lexicon and note entries. */
 export type ReadingFont = 'serif' | 'sans';
 
@@ -53,17 +71,23 @@ export interface AppSettings {
   redLetters?: boolean;
 }
 
-const defaultSettings: AppSettings = {
+/** The designed look: what Settings' "Reset to default appearance" puts
+ *  back (the title bar choice is left alone). */
+export const DEFAULT_APPEARANCE = {
   theme: 'system',
+  readingFont: 'serif',
+  textSize: 24,
+  lineSpacing: 'normal',
+  textWidth: 'medium',
+} as const satisfies Partial<AppSettings>;
+
+const defaultSettings: AppSettings = {
+  ...DEFAULT_APPEARANCE,
   // Follows the computer's language when the app has it (i18n-service).
   locale: 'system',
   lastSearch: '',
   lastVerseSid: 'GEN 1:1', // sid = verse start identifier. See https://ubsicap.github.io/usx/elements.html#verse
   groupingMode: 'paragraph',
-  textWidth: 'medium',
-  readingFont: 'serif',
-  textSize: 24,
-  lineSpacing: 'normal',
   redLetters: false,
 };
 

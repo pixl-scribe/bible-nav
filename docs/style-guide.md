@@ -60,10 +60,13 @@ defaults; new work follows this guide.
   - **IBM Plex Sans** for everything else: the interface, verse numbers
     and labels, always with lining, equal-width figures
     (`font-variant-numeric: lining-nums tabular-nums`). Readers may choose
-    it for module text too (a Settings option);
+    it for module text too (a Settings option), where it is scaled to
+    77.5% so its small letters match EB Garamond's and a text size looks
+    the same in either font (`IBM Plex Sans Reading` in `app.css`);
   - **Grenze Gotisch** for versals.
 - **The reading text** is a centered column at the width chosen in Settings
-  (`textMaxWidths`), ragged at the line end (never justified), 24px with a
+  (`textMaxWidths`, always counted in EB Garamond's `ch` so the column
+  doesn't move when the font changes: `readingColumnWidth`), ragged at the line end (never justified), 24px with a
   line height of 1.2, close to a printed Bible's (Garamond's small x-height
   needs the size; Settings offer 20 to 28px and close, normal or open
   line spacing, set as CSS variables by `reading-style.ts`). Greek is
@@ -167,7 +170,7 @@ isn't module data was written directly in code.
   system's buttons sit over it): the logo, the search tabs, then empty
   space to drag the window by (double-click maximises), then Modules,
   Settings and About, and square minimise, maximise and close buttons
-  (close turns red on hover). Window buttons are left out under a tiling
+  (close has the same quiet hover as the other buttons, not red). Window buttons are left out under a tiling
   window manager. Invisible edges 5px deep (corners 12px) resize the
   window (`window-edges.svelte`), since Linux desktops give a frameless
   window none. Settings offers "Use the system title bar" instead.
@@ -248,6 +251,11 @@ isn't module data was written directly in code.
   context", a book button's full name), not just its visible label.
 - When something focused disappears, move focus somewhere sensible (a
   lexicon tab's heading when Back goes away).
+- A closed dialog gives focus back to the button that opened it. Closed
+  with Escape, the button keeps focus and shows it; closed with the mouse,
+  it lets go, so no focus ring is left behind. Focus rings are 2px in the
+  primary colour, drawn just inside the control, never the browser's
+  default blue: one rule in `app.css` for the whole app.
 - Shortcuts are shown in tooltips and `aria-keyshortcuts`. Escape steps
   back one thing at a time: closing suggestions, then clearing a search.
 
