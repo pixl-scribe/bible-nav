@@ -17,8 +17,8 @@ dates: text accuracy comes before speed of delivery. See
   the right); the app's own title bar (with the system's as an option)
   and the new logo; and Settings as a dialog, with a choice of reading
   font, text size and line spacing, red letters on or off (off by
-  default), and the interface language following the computer's. Still
-  to come: the app icon from the new logo.
+  default), and the interface language following the computer's; and an
+  app icon from the new logo.
 - **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
   word clicked in the KJV or the Greek text always has a dictionary to
   open, with no download.

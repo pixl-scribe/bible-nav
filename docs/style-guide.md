@@ -166,6 +166,8 @@ isn't module data was written directly in code.
   (`--bn-logo-flourish`: lighter on Night, darker on Day and Paper), is
   for larger places: the About dialog and the website. The plain B is
   for small ones, such as the title bar.
+  The app icon is the logo in the Night theme on a square of its page
+  colour: ornate from 64px, the plain B below (`src-tauri/icons/source/`).
 - **The title bar is the app's own** (Windows and Linux; on macOS the
   system's buttons sit over it): the logo, the search tabs, then empty
   space to drag the window by (double-click maximises), then Modules,
