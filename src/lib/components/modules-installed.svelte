@@ -83,7 +83,7 @@
     </p>
   {/if}
 
-  <ul class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
+  <ul class="relative flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
     {#each status?.modules ?? [] as module (module.id)}
       {@const update = updateFor(module.id, offers)}
       {@const newerText = newerTextFor(module.id, offers)}

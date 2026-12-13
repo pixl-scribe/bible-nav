@@ -87,7 +87,7 @@
       </p>
     {/if}
 
-    <ul class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
+    <ul class="relative flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
       {#each offers as offer (offerKey(offer))}
         {@const progress = moduleCatalogService.downloads[offerKey(offer)]}
         {@const failure = moduleCatalogService.failures[offerKey(offer)]}
