@@ -8,12 +8,10 @@ Bible students, most without training in Greek or Hebrew
 For a new screen or a large change, agree a mockup with the maintainer
 before building it.
 
-**The look (decided 2026-12-05; being built).** A flat, sharp-edged, quiet
-interface around a page that looks like an early printed Bible: square
-corners, thin rules instead of boxes and shadows, one colour used
-sparingly, and a serif text with versals at chapter starts. Until the
-build is finished, parts of the app still show the earlier DaisyUI
-defaults; new work follows this guide.
+**The look (decided 2026-12-05).** A flat, sharp-edged, quiet interface
+around a page that looks like an early printed Bible: square corners, thin
+rules instead of boxes and shadows, one colour used sparingly, and a serif
+text with versals at chapter starts.
 
 ## Colour and theme
 

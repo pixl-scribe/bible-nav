@@ -6,32 +6,22 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Now
 
-- **A new look:** a flat, quiet interface around a page that reads like an
-  early printed Bible. See the [style guide](docs/style-guide.md). Done
-  so far: Night, Day and Paper themes; EB Garamond text with versals,
-  small capitals and book titles at chapter starts (a large chapter
-  number for Greek); a search bar spanning the whole search; a Parallel
-  button that shows and hides the parallel pane, with a list of texts to
-  open when it's empty; tab rows that stay on one line and page through
-  their tabs; and a menu on every tab (Close, Close others, Close tabs to
-  the right); the app's own title bar (with the system's as an option)
-  and the new logo; and Settings as a dialog, with a choice of reading
-  font, text size and line spacing, red letters on or off (off by
-  default), and the interface language following the computer's; and an
-  app icon from the new logo.
 - **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
   word clicked in the KJV or the Greek text always has a dictionary to
   open, with no download.
 
 ## Next
 
-- **Release the Greek Textus Receptus** (Scrivener's 1894 edition), with a
-  dictionary form and grammar for every word, checked against scans of the
-  printed edition. It will be signed, pinned and bundled with the app,
-  with the page scans published alongside as source documentation.
+- **Publish the page scans of the 1894 printing** behind the Textus
+  Receptus, as source documentation, so anyone can check its corrections
+  against the printed edition.
 
 ## Later
 
+- **Test on Windows and macOS** before the first public release of the
+  app, especially the app's own title bar (Windows and macOS each handle
+  a window without the system's frame in their own way); Settings already
+  offers the system title bar as a fallback.
 - **The Masoretic Hebrew Old Testament** (the Westminster Leningrad
   Codex), with dictionary forms and grammar for every word, in its own
   Hebrew verse numbering, mapped to the KJV's for reading side by side.
@@ -78,6 +68,17 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Recently done
 
+- A new look: a flat, quiet interface around a page that reads like an
+  early printed Bible (see the [style guide](docs/style-guide.md)). Night,
+  Day and Paper themes; EB Garamond text with versals, small capitals and
+  book titles at chapter starts (a large chapter number for Greek); a
+  search bar spanning the whole search; a Parallel button that shows and
+  hides the parallel pane; tab rows that stay on one line, with a menu on
+  every tab; the app's own title bar and the new logo and app icon; and
+  Settings as a dialog, with reading font, text size, line spacing, red
+  letters and the interface language.
+- Scrivener's Textus Receptus (1894) bundled with the app and pinned, with
+  every word's dictionary form, Strong's number and grammar.
 - Liddell and Scott 2.0.0: words of the Textus Receptus find their
   entries even where Liddell and Scott spell them differently, define them
   inside another entry, or give the meaning of a name, each link reviewed
