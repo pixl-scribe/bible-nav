@@ -33,7 +33,8 @@ pub struct Pin {
 }
 
 /// The pinned editions: only the locked texts bundled with the app (the
-/// KJV, and the Textus Receptus and Masoretic text once they're added).
+/// KJV and Scrivener's Textus Receptus, and the Masoretic text once it's
+/// added).
 /// Add a pin for each new major version when it's locked and signed; never
 /// change or remove one, or that version would be refused.
 pub const PINNED_EDITIONS: &[Pin] = &[Pin {
@@ -46,6 +47,15 @@ pub const PINNED_EDITIONS: &[Pin] = &[Pin {
         "a97a27f54eb62d1eac3edf7ec8facf447351ff9dd2e2e647f1060fbb1ebfa0a9",
         // eng_kjv-1.2.0.db, which added the abbreviation
         "1aecfa81874ba91f4a9f76fae1ee84470e9b6f8455cf3e2587eff90bdabfe7e5",
+    ],
+}, Pin {
+    module_id: "grc_scrivener",
+    major: 1,
+    edition: "Scrivener's 1894 Textus Receptus, from eBible.org grctr (2026-10-30 release) with its Scrivener readings and corrections checked in the 1894 printing, tagged from Robinson's parsed TR",
+    text_root: "7f3074c86941399b444e07aee0dfe7c02180df4d923b3bb7e522831b3ce3641f",
+    known_files: &[
+        // grc_scrivener-1.0.0.db
+        "3a5c8001911fe2b4e374a2f695ac0e962c503382639b66a7283950895dfd051f",
     ],
 }];
 
@@ -210,6 +220,28 @@ mod tests {
             &name,
             &Trust::only(&[test_key().verifying_key()]),
         )
+    }
+
+    /// The bundled Textus Receptus opens through the app's own checks (in a
+    /// release build, only the maintainer's key) and is its pinned edition,
+    /// known by its file hash.
+    #[test]
+    fn the_bundled_tr_is_the_pinned_edition() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = crate::modules::test_support::unpack_bundled("grc_scrivener", dir.path());
+        let db = super::super::db::ModuleDb::open(&path).expect("the bundled TR should open");
+        let manifest: Manifest =
+            serde_json::from_slice(&std::fs::read(sidecars(&path).manifest).unwrap()).unwrap();
+        let pin = check_text(db.conn(), &manifest, PINNED_EDITIONS)
+            .unwrap()
+            .unwrap();
+        assert_eq!(pin.module_id, "grc_scrivener");
+        assert_eq!(pin.major, 1);
+        assert!(pin.known_files.contains(&manifest.file.sha256.as_str()));
+        let raw: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(sidecars(&path).manifest).unwrap()).unwrap();
+        assert_eq!(raw["text"]["edition"], pin.edition);
+        assert_eq!(raw["text"]["textRoot"], pin.text_root);
     }
 
     #[test]

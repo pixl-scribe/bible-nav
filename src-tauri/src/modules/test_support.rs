@@ -18,6 +18,34 @@ use super::integrity::{key_id, sidecars, MANIFEST_TYPE};
 
 static FIXTURE: OnceLock<(TempDir, PathBuf)> = OnceLock::new();
 
+/// A bundled module, `resources/<id>-<version>.db.gz`.
+pub fn bundled_gz(id: &str) -> PathBuf {
+    let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources");
+    let prefix = format!("{id}-");
+    fs::read_dir(&resources)
+        .expect("resources folder")
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with(&prefix) && name.ends_with(".db.gz"))
+        })
+        .unwrap_or_else(|| panic!("a bundled {id}-<version>.db.gz"))
+}
+
+/// Unpacks a bundled module into `folder` as it is installed
+/// (`<id>-<version>.db`, with its manifest and signatures). Returns its path.
+pub fn unpack_bundled(id: &str, folder: &Path) -> PathBuf {
+    let source = bundled_gz(id);
+    let path = folder.join(source.file_stem().expect("a file name"));
+    let mut decoder = GzDecoder::new(File::open(&source).expect("bundled module"));
+    copy(&mut decoder, &mut File::create(&path).expect("module file")).expect("decompress");
+    let (from, to) = (sidecars(&source.with_extension("")), sidecars(&path));
+    fs::copy(from.manifest, to.manifest).expect("bundled manifest");
+    fs::copy(from.signatures, to.signatures).expect("bundled signatures");
+    path
+}
+
 /// The bundled KJV module, `resources/eng_kjv-<version>.db.gz`.
 pub fn bundled_kjv_gz() -> PathBuf {
     let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources");
