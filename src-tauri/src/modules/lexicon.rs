@@ -142,7 +142,7 @@ mod tests {
         let db = open(&path).unwrap();
         assert_eq!(db.kind(), ModuleKind::Lexicon);
         assert_eq!(db.lookups(), ["strong:H"]);
-        assert!(db.pin().is_none());
+        assert!(!db.is_pinned());
 
         let found = lookup(db.conn(), "strong", "H1").unwrap();
         assert_eq!(found.len(), 1);

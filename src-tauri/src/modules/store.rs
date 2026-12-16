@@ -114,8 +114,8 @@ pub struct FoundModule {
     /// ISO 639-3, such as "grc": which Bibles get Greek word search.
     pub language_code: String,
     pub license: String,
-    /// Its text matched a pinned edition, so it's exactly the text this app
-    /// knows (`pins.rs`).
+    /// Its text, or a lexicon's content, matched a pin, so it's exactly the
+    /// one this app knows (`pins.rs`).
     pub text_verified: bool,
 }
 
@@ -347,7 +347,7 @@ pub fn scan_all(folder: &Path) -> Result<Scanned> {
                 language: info.language,
                 language_code: info.language_code,
                 license: info.license,
-                text_verified: db.pin().is_some(),
+                text_verified: db.is_pinned(),
             })
         });
         match found {

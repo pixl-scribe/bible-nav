@@ -169,8 +169,8 @@ pub fn roots(conn: &Connection) -> Result<LexiconRoots> {
 /// Checks a lexicon's computed roots against its manifest. Roots are
 /// remembered for the rest of the run by the file's SHA-256 (already
 /// checked against the manifest), never on disk, where they could be
-/// tampered with.
-pub fn check_roots(conn: &Connection, manifest: &Manifest) -> Result<()> {
+/// tampered with. Returns the roots, for the pin check (`pins.rs`).
+pub fn check_roots(conn: &Connection, manifest: &Manifest) -> Result<LexiconRoots> {
     let entries = manifest
         .entries
         .as_ref()
@@ -203,5 +203,5 @@ pub fn check_roots(conn: &Connection, manifest: &Manifest) -> Result<()> {
             "its entries don't match the roots in its manifest, so it may have been altered".into(),
         ));
     }
-    Ok(())
+    Ok(roots)
 }

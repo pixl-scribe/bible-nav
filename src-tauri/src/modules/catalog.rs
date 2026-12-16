@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use super::db::SUPPORTED_FORMAT_VERSIONS;
 use super::error::{ModuleError, Result};
 use super::integrity::{check_manifest, Manifest, ModuleKind};
-use super::pins::{self, Pin};
+use super::pins;
 use super::problem::Problem;
 use super::statements::Found;
 use super::trust::Trust;
@@ -123,8 +123,8 @@ pub fn parse(bytes: &[u8], origin: &str) -> Result<Parsed> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Availability {
     Available,
-    /// A new major version of a pinned module: only a newer Bible Nav,
-    /// which pins it, can use it.
+    /// A version of a pinned module whose text (or, for a lexicon, whose
+    /// content) is new: only a newer Bible Nav, which pins it, can use it.
     NeedsNewerApp,
 }
 
@@ -134,7 +134,8 @@ pub struct Offer {
     pub manifest: Manifest,
     pub entry: Entry,
     pub availability: Availability,
-    pub pin: Option<&'static Pin>,
+    /// Its signed manifest gives a pinned root.
+    pub pinned: bool,
 }
 
 /// Checks each entry's signed manifest with `trust`, as the app would check
@@ -160,11 +161,11 @@ pub fn check_entries(
             }
         };
         match check_entry(&entry, trust) {
-            Ok((manifest, availability, pin)) => offers.push(Offer {
+            Ok((manifest, availability, pinned)) => offers.push(Offer {
                 manifest,
                 entry,
                 availability,
-                pin,
+                pinned,
             }),
             Err(error) => skipped.push(skip(error.to_string())),
         }
@@ -172,7 +173,7 @@ pub fn check_entries(
     (offers, skipped)
 }
 
-type Checked = (Manifest, Availability, Option<&'static Pin>);
+type Checked = (Manifest, Availability, bool);
 
 fn check_entry(entry: &Entry, trust: &Trust) -> Result<Checked> {
     let manifest = check_manifest(
@@ -203,22 +204,30 @@ fn check_entry(entry: &Entry, trust: &Trust) -> Result<Checked> {
             "its download has no valid SHA-256".into(),
         ));
     }
-    // The manifest's own text root is what it claims; the file's real root
-    // is computed after downloading. Here the claim alone decides whether
+    // The manifest's own roots are what it claims; the file's real roots
+    // are computed after downloading. Here the claim alone decides whether
     // the entry can be offered.
-    // Only Bibles are pinned; a lexicon needs only its signature and file.
-    let text_root = match (manifest.module_kind(), &manifest.text) {
-        (ModuleKind::Lexicon, _) => return Ok((manifest, Availability::Available, None)),
-        (ModuleKind::Bible, Some(text)) => text.text_root.clone(),
-        (ModuleKind::Bible, None) => {
-            return Err(ModuleError::Untrusted(
-                "its manifest has no text section".into(),
-            ))
+    pins::check_kind(&manifest)?;
+    let no_section =
+        |name: &str| ModuleError::Untrusted(format!("its manifest has no {name} section"));
+    let pinned = match manifest.module_kind() {
+        ModuleKind::Bible => {
+            let text = manifest.text.as_ref().ok_or_else(|| no_section("text"))?;
+            pins::check_pinned(&manifest, &text.text_root, pins::PINNED_EDITIONS)
+                .map(|pin| pin.is_some())
+        }
+        ModuleKind::Lexicon => {
+            let entries = manifest
+                .entries
+                .as_ref()
+                .ok_or_else(|| no_section("entries"))?;
+            pins::check_pinned_lexicon(&manifest, &entries.content_root, pins::PINNED_LEXICONS)
+                .map(|pin| pin.is_some())
         }
     };
-    match pins::check_pinned(&manifest, &text_root, pins::PINNED_EDITIONS) {
-        Ok(pin) => Ok((manifest, Availability::Available, pin)),
-        Err(ModuleError::Unsupported(_)) => Ok((manifest, Availability::NeedsNewerApp, None)),
+    match pinned {
+        Ok(pinned) => Ok((manifest, Availability::Available, pinned)),
+        Err(ModuleError::Unsupported(_)) => Ok((manifest, Availability::NeedsNewerApp, false)),
         Err(error) => Err(error),
     }
 }
@@ -276,7 +285,7 @@ mod tests {
         assert_eq!(offers.len(), 1);
         assert_eq!(offers[0].manifest.module.id, "eng_kjv");
         assert_eq!(offers[0].availability, Availability::Available);
-        assert_eq!(offers[0].pin.map(|pin| pin.major), Some(1));
+        assert!(offers[0].pinned);
     }
 
     #[test]
@@ -330,6 +339,58 @@ mod tests {
         let (offers, skipped) = check_entries(parsed.entries, &Trust::only(&[key.verifying_key()]));
         assert!(skipped.is_empty(), "{skipped:?}");
         assert_eq!(offers[0].availability, Availability::NeedsNewerApp);
+    }
+
+    /// The bundled Strong's Hebrew is offered as pinned; a corrected 1.1.0,
+    /// signed by a trusted key, waits for an app that pins it; and changed
+    /// content under a pinned version is skipped.
+    #[test]
+    fn a_corrected_pinned_dictionary_needs_a_newer_app() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = crate::modules::test_support::unpack_bundled("eng_strongs_heb", dir.path());
+        let published = std::fs::read_to_string(sidecars(&path).manifest).unwrap();
+        let root = serde_json::from_str::<serde_json::Value>(&published).unwrap()["entries"]
+            ["contentRoot"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let key = test_key();
+        let offer = |version: &str, content_root: &str| {
+            let name = format!("eng_strongs_heb-{version}.db");
+            let manifest = published
+                .replace(
+                    "\"version\": \"1.0.0\"",
+                    &format!("\"version\": \"{version}\""),
+                )
+                .replace("eng_strongs_heb-1.0.0.db", &name)
+                .replace(&root, content_root);
+            let mut entry = kjv_entry();
+            entry["signatures"] = format!(
+                "ed25519 {} {}\n",
+                crate::modules::integrity::key_id(&key.verifying_key()),
+                base64::engine::general_purpose::STANDARD
+                    .encode(key.sign(manifest.as_bytes()).to_bytes())
+            )
+            .into();
+            entry["manifest"] = manifest.into();
+            entry["download"]["name"] = format!("{name}.gz").into();
+            let parsed = parse(&catalog(vec![entry]), "test").unwrap();
+            check_entries(parsed.entries, &Trust::only(&[key.verifying_key()]))
+        };
+        let other = "0".repeat(64);
+
+        let (offers, skipped) = offer("1.0.0", &root);
+        assert!(skipped.is_empty(), "{skipped:?}");
+        assert_eq!(offers[0].availability, Availability::Available);
+        assert!(offers[0].pinned);
+
+        let (offers, skipped) = offer("1.1.0", &other);
+        assert!(skipped.is_empty(), "{skipped:?}");
+        assert_eq!(offers[0].availability, Availability::NeedsNewerApp);
+
+        let (offers, skipped) = offer("1.0.1", &other);
+        assert!(offers.is_empty());
+        assert_eq!(skipped.len(), 1);
     }
 
     #[test]

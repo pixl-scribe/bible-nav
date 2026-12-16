@@ -28,7 +28,8 @@ does the rest. There is no server; the app works fully offline.
   known format, and its text roots computed by the app itself
   (`integrity.rs`, `text_tree.rs`, `pins.rs`; the public spec is
   `bible-nav-modules/docs/integrity-spec.md`). The bundled texts are pinned
-  to the exact text they must hold. *Why: preservation; a damaged or
+  to the exact text they must hold, and the bundled Strong's dictionaries
+  to their exact entries. *Why: preservation; a damaged or
   altered copy must be refused, not shown.*
 - **Read-only, always.** Modules are opened read-only and immutable
   (`?immutable=1&mode=ro`), so they work from read-only media.

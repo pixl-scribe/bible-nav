@@ -61,7 +61,7 @@ pub struct OfferSummary {
     pub relation: &'static str,
     /// An update to a new major version: the text itself changed.
     pub text_changes: bool,
-    /// A pinned text whose signed manifest gives the pinned root; the file
+    /// A pinned module whose signed manifest gives the pinned root; the file
     /// is checked again after downloading.
     pub text_verified: bool,
 }
@@ -208,7 +208,7 @@ fn summarize(offers: &[Offer], installed: &[ModuleSummary]) -> Vec<OfferSummary>
                 needs_newer_app: offer.availability == Availability::NeedsNewerApp,
                 installed_version: current.map(|summary| summary.version.clone()),
                 relation,
-                text_verified: offer.pin.is_some(),
+                text_verified: offer.pinned,
                 text_changes: relation == "update"
                     && current
                         .is_some_and(|summary| major(&summary.version) != major(&module.version)),

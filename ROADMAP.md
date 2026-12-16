@@ -6,12 +6,6 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Now
 
-- **Bundle Strong's Hebrew and Greek dictionaries with the app**, so a
-  word clicked in the KJV or the Greek text always has a dictionary to
-  open, with no download.
-
-## Next
-
 - **Publish the page scans of the 1894 printing** behind the Textus
   Receptus, as source documentation, so anyone can check its corrections
   against the printed edition.
@@ -81,6 +75,9 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Recently done
 
+- Strong's Hebrew and Greek dictionaries bundled with the app and pinned,
+  so a word clicked in the KJV or the Greek text always has a dictionary
+  to open, with no download.
 - A new look: a flat, quiet interface around a page that reads like an
   early printed Bible (see the [style guide](docs/style-guide.md)). Night,
   Day and Paper themes; EB Garamond text with versals, small capitals and

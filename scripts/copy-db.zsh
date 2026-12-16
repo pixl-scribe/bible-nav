@@ -9,7 +9,7 @@ set -e
 setopt null_glob  # Globs with no matches expand to nothing, for rm.
 exports=../bible-nav-modules/exports
 resources=./src-tauri/resources
-bundled=(eng_kjv grc_scrivener)
+bundled=(eng_kjv grc_scrivener eng_strongs_heb eng_strongs_grc)
 for id in $bundled; do
   version=$(sed -n 's/^version: *//p' ../bible-nav-modules/assets/$id/config.yaml)
   rm -f $resources/$id.db.gz $resources/$id-*.db.gz $resources/$id-*.manifest.json $resources/$id-*.manifest.sig

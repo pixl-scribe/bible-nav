@@ -51,8 +51,8 @@ const REQUIRED_TABLES: [&str; 7] = [
 /// callers run queries but not close or replace the connection.
 pub struct ModuleDb {
     conn: Connection,
-    /// The pinned edition its text matched, if any (`pins.rs`).
-    pin: Option<&'static pins::Pin>,
+    /// Whether it matched a pinned text or lexicon (`pins.rs`).
+    pinned: bool,
     kind: ModuleKind,
     /// For a lexicon, what it can be found by, such as "strong:H", from its
     /// signed manifest.
@@ -104,17 +104,19 @@ impl ModuleDb {
             | OpenFlags::SQLITE_OPEN_NO_MUTEX;
         let conn = Connection::open_with_flags(uri, flags)?;
         let kind = manifest.module_kind();
-        let pin = match kind {
+        pins::check_kind(&manifest)?;
+        let pinned = match kind {
             ModuleKind::Bible => {
                 check_format(&conn, manifest.module.format_version)?;
                 check_identity(&conn, &manifest)?;
-                pins::check_text(&conn, &manifest, pins::PINNED_EDITIONS)?
+                pins::check_text(&conn, &manifest, pins::PINNED_EDITIONS)?.is_some()
             }
             ModuleKind::Lexicon => {
                 check_lexicon_format(&conn)?;
                 check_identity(&conn, &manifest)?;
-                lexicon_tree::check_roots(&conn, &manifest)?;
-                None
+                let roots = lexicon_tree::check_roots(&conn, &manifest)?;
+                pins::check_pinned_lexicon(&manifest, &roots.content, pins::PINNED_LEXICONS)?
+                    .is_some()
             }
         };
         let id = manifest.module.id.clone();
@@ -126,7 +128,7 @@ impl ModuleDb {
             .unwrap_or_default();
         Ok(Self {
             conn,
-            pin,
+            pinned,
             kind,
             lookups,
             id,
@@ -165,10 +167,10 @@ impl ModuleDb {
         &self.file_sha256
     }
 
-    /// The pinned edition this module's text was checked against, if any:
-    /// its text is exactly the one this app knows.
-    pub fn pin(&self) -> Option<&'static pins::Pin> {
-        self.pin
+    /// Whether this app pins this module: its text, or a lexicon's whole
+    /// content, is exactly the one this app knows.
+    pub fn is_pinned(&self) -> bool {
+        self.pinned
     }
 }
 
