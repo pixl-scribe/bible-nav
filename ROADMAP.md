@@ -4,12 +4,6 @@ What's planned for Bible Nav and its modules. There are no promised
 dates: text accuracy comes before speed of delivery. See
 [GOALS.md](GOALS.md) for the project's goals.
 
-## Now
-
-- **Publish the page scans of the 1894 printing** behind the Textus
-  Receptus, as source documentation, so anyone can check its corrections
-  against the printed edition.
-
 ## Later
 
 - **Test on Windows and macOS** before the first public release of the
@@ -75,6 +69,10 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Recently done
 
+- [Page scans of the 1894 printing](https://github.com/pixl-scribe/bible-nav-modules/releases/tag/sources-grc_scrivener)
+  behind the Textus Receptus published, with those of Scrivener's 1882
+  parallel edition, so anyone can check the text and its corrections
+  against the printed page.
 - Strong's Hebrew and Greek dictionaries bundled with the app and pinned,
   so a word clicked in the KJV or the Greek text always has a dictionary
   to open, with no download.
