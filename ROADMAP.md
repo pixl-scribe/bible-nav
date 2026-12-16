@@ -65,6 +65,19 @@ dates: text accuracy comes before speed of delivery. See
   print to choose the copy to keep. This changes the entries, so it
   will be a new major version, with the Strong's mapping published
   again.
+- **Cross-references from John Brown of Haddington's Self-Interpreting
+  Bible**, as a module to open beside the KJV: the references printed in
+  its margin, verse by verse. The starting point is a
+  [transcription with page scans](https://github.com/3stacks/self-interpreting-bible)
+  of the four-volume "New Self-Interpreting Bible Library", a later
+  American edition whose title page says its references were "edited and
+  revised" by James W. Lee. First find its date, and compare it with an
+  earlier printing to learn which references are Brown's own. The
+  transcription was made with AI and OCR and states no licence, so also
+  settle its terms of use, check that every reference names a real verse,
+  and compare the references with the page scans before signing. Only the
+  cross-references are planned, not the commentary, much of which is by
+  later editors.
 
 ## Recently done
 
