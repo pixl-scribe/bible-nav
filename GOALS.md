@@ -101,3 +101,50 @@ meaning and grammar of each word, and searches for every place a word is
 used. So it avoids highly academic terms as much as possible, or explains
 them, in plain words (such as "every form of this word"), making Bible Nav
 easy to use for the everyday student of the Bible.
+
+## 10. Beautiful, and a joy to use
+
+Bible Nav should be beautiful: an elegant meeting of the historic and the
+modern. The page carries the dignity of the early printed Bibles, while
+the interface around it is clean, quiet and modern. Reading and study
+should be a pleasure, even fun, so that people want to come back to the
+Scriptures and explore them.
+
+- The text is set with the care of a printed Bible: fine type, good
+  spacing, versals and small capitals at chapter openings.
+- The interface stays out of the way: flat, quiet, and with one colour,
+  used sparingly.
+- Using it should feel good: it answers quickly, scrolls smoothly, and
+  rewards curiosity, with every word inviting a closer look.
+- Beauty never comes at the cost of the other goals. Ornaments are drawn
+  by the app and never added to the text (goal 3), and every font and
+  flourish is weighed against size and speed (goal 8).
+
+## 11. Open to AI assistants
+
+We welcome AI assistants as a way into the Scriptures (agentic access).
+Many people will soon ask an assistant to find, compare or explain a
+passage, by text or by voice, and more and more operating systems are
+built around them. When they do, the assistant should quote the real text
+from a verified copy, not from memory, which often misquotes Scripture. So
+Bible Nav lets assistants use what it does, through MCP, an open standard
+for connecting applications to AI.
+
+- **Anything a reader can do, an assistant can do too**, both without the
+  window open (quick questions, gathering verses for a lesson) and by
+  controlling the app itself, so readers who can't use a mouse or keyboard
+  can read by voice.
+- **Scripture is quoted, never invented.** Every passage an assistant
+  receives is the exact text of a signed, verified module, with its
+  reference, its module and version, and its licence, so its own words
+  can't be mistaken for Scripture's.
+- **It works offline.** With an assistant that runs on the computer
+  itself, nothing leaves it. With an online assistant, what it reads goes
+  to that company, and Bible Nav says so plainly.
+- **Safe by design.** Assistants read; they can't change modules, download
+  or delete anything. Controlling the app is off until the reader turns it
+  on.
+- **Free, like everything else** (goal 2).
+- **The reading itself stays human.** Assistants handle the chores of
+  study; reading and meditating on the Scriptures keeps its page
+  (goal 10).

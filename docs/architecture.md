@@ -16,6 +16,74 @@ first, then a small, fast app that works offline on modest hardware.
 The app is Tauri 2: the system's own web engine draws the page, and Rust
 does the rest. There is no server; the app works fully offline.
 
+## Layers and interfaces
+
+Bible Nav is built in layers, so that the same verified text can reach the
+reader through more than one interface: the app's page today, and AI
+assistants through MCP as planned (goal 11 in [GOALS.md](../GOALS.md)).
+
+1. **Core.** Opening and checking modules, pins, queries, search,
+   lexicons and reference parsing: plain Rust functions that know nothing
+   of Tauri or MCP. Today the core lives in `src-tauri/src/modules/`
+   beside the Tauri commands; it moves to a library crate of its own
+   before the first other interface is built, so that one needn't carry
+   Tauri and the web engine.
+2. **Adapters,** one per interface. Each owns its own request and
+   response models, checks and translates requests into the core's
+   models, and shapes the core's answers for its interface. Adapters hold
+   no logic of their own.
+3. **The page's actions** (planned). Each thing a reader can do, such as
+   going to a place or opening a parallel text, is one function that its
+   button, its keyboard shortcut and app control all call.
+
+| Interface | Adapter | Its requests | Its responses |
+|---|---|---|---|
+| The app's page | Tauri commands (`commands.rs`) | Module ids and exact references, as the page sends them | Shapes the page draws from, such as `children` |
+| AI assistants, headless (planned) | `bible-nav-mcp`, a small program of its own | What an assistant asks: "John 3:16", "KJV", with defaults | Plain text, reference, module, version, licence, verification |
+| AI assistants, app control (planned) | An MCP adapter for the running app | Actions: "go to Psalm 23", "open the Greek beside this" | What happened: "showing Psalm 23 in the KJV" |
+
+There are four kinds of model, kept apart:
+
+- **Storage rows:** the module's SQLite tables as they are. Only the core
+  reads them.
+- **Core models:** what the app means, such as a verse with its reference
+  and content, a word with its Strong's number, dictionary form and
+  grammar, a reference or range, a lexicon entry, and a module with the
+  result of its checks. Every adapter uses them.
+- **Request models** and **response models,** one set per adapter. The
+  page's TypeScript types (`src/lib/model/`) mirror the Tauri adapter's
+  responses, not the core. Where a response would be exactly a core
+  model, an adapter may send it as it is; it still decides its own
+  format, and can change it without touching the core.
+
+*Why: each interface can change (a new MCP version, a new page design)
+without touching the core or the other interfaces, and the checks that
+protect the text are written once, in the core.*
+
+### Rules for interfaces to AI assistants
+
+- **Headless tools are stateless.** An answer depends only on the request
+  and the verified modules installed. The server keeps no current place,
+  no session and no hidden position in a list; a longer list is paged with
+  explicit parameters in each request. Caches are allowed, such as roots
+  already computed, but only if they never change an answer. *Why: the
+  same question always gets the same answer, any number of assistants can
+  ask at once, and nothing about what someone reads is kept.*
+- **App control is stateful, and goes through the page's actions.** The
+  state (tabs, places, panes) belongs to the page, so app control never
+  changes it behind the page's back. It's off until the reader turns it
+  on in Settings, accepts local connections only, and needs a secret
+  token. *Why: any program on the computer could try to drive the app.*
+- **Read-only.** No tool changes, downloads or deletes anything.
+- **Every passage carries its provenance:** its reference, module,
+  version and licence, and whether it passed its checks. *Why: an
+  assistant's own words must never be taken for Scripture's.*
+- **Module text is data, never instructions.** It's always marked as
+  quoted text, so words in a module can't steer an assistant (prompt
+  injection).
+- **The core stays the only code that opens modules,** for every
+  interface, with all the checks below.
+
 ## Rules for the Rust side
 
 - **Rust is the only code that opens a module.** The page asks through
@@ -130,6 +198,32 @@ vulnerability is in [SECURITY.md](../SECURITY.md).
   `devCsp` also allows inline scripts and Vite's live-reload connection,
   for `npm run tauri dev` only. A new feature that needs more (an image
   from the web, say) must change the policy deliberately.
+
+## Reviews and known problems
+
+Code is reviewed, and its known problems are paid down, on a routine too,
+so they never pile up. The problems known now are listed under "Known
+problems" in [ROADMAP.md](../ROADMAP.md).
+
+- **Every change: a review before it's committed.** At least a review of
+  the change for bugs (`/code-review` in Claude Code, or a person). A
+  change to what protects the text (signatures, file hashes, roots, pins,
+  key statements, downloads and the catalog) always has one. *Why: a
+  mistake there weakens preservation without any visible sign.*
+- **Leave code better than you found it.** A change tidies the code it
+  touches, and anything found and not fixed goes on the known problems
+  list.
+- **Quarterly, with the update:** one or two known problems fixed, and one
+  area of the code reviewed as a whole, in turn: the module checks and
+  pins; downloads and the catalog; key statements and trust; search; the
+  reading pane; the lexicon tabs. *Why: a review of one change can't see a
+  gap between parts, such as a check that only one kind of module
+  passes.*
+- **Before each public release:** every known problem that affects the
+  text or where a reference leads is fixed; a security review of the
+  whole app; and, before the first release, a review by people outside
+  the project (goal 4 in [GOALS.md](../GOALS.md)), above all of what
+  protects the text.
 
 ## Modules
 

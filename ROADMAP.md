@@ -10,6 +10,18 @@ dates: text accuracy comes before speed of delivery. See
   app, especially the app's own title bar (Windows and macOS each handle
   a window without the system's frame in their own way); Settings already
   offers the system title bar as a fallback.
+- **Bible Nav for AI assistants, without the window** (goal 11): a small
+  program of its own, `bible-nav-mcp`, that AI assistants can use through
+  MCP to read passages, compare translations, search, and look up Greek and
+  Hebrew words, always quoting the exact text of a verified module with
+  its reference, module, version and licence. Read-only and stateless,
+  offline, and tested with an assistant that runs on the computer itself.
+  First, the part of the app that opens, checks and reads modules becomes
+  a library of its own, and reading references such as "John 3:16" moves
+  into it from the page, so both the app and the new program can use
+  them. With it, a short guide for assistants on quoting Scripture
+  faithfully. See "Layers and interfaces" in
+  [docs/architecture.md](docs/architecture.md).
 - **The Masoretic Hebrew Old Testament** (the Westminster Leningrad
   Codex), with dictionary forms and grammar for every word, in its own
   Hebrew verse numbering, mapped to the KJV's for reading side by side.
@@ -18,6 +30,12 @@ dates: text accuracy comes before speed of delivery. See
   Bible study lessons.
 - **A website** at biblenav.org, telling how to download Bible Nav and how
   to check a copy.
+- **Let AI assistants control the app** (goal 11), so a reader can say
+  "go to Psalm 23" or "show the Greek beside this" and see it happen: a
+  help for readers who can't use a mouse or keyboard. Each thing a reader
+  can do becomes one action that its button, its shortcut and an
+  assistant all use. Off until the reader turns it on in Settings, and
+  open only to programs on the same computer.
 - **Select verses and print them.**
 - **More modules**: the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
@@ -66,6 +84,36 @@ dates: text accuracy comes before speed of delivery. See
   and compare the references with the page scans before signing. Only the
   cross-references are planned, not the commentary, much of which is by
   later editors.
+
+## Known problems
+
+Problems found and not yet fixed. Some are fixed with the work above; the
+rest a few at a time (see "Reviews and known problems" in
+[docs/architecture.md](docs/architecture.md)).
+
+- **A Brown-Driver-Briggs reference can open the wrong verse.** BDB numbers
+  verses as Hebrew Bibles do, so in 27 books, where the numbering differs
+  from the KJV's, a reference opens the verse with BDB's number in the
+  KJV: "Psalm 63:6" opens KJV 63:6, where BDB means 63:5. Fixed by the
+  map between the two numberings planned with the Masoretic text; to be
+  fixed before the first public release.
+- **Greek words can't be opened from the keyboard,** only with a click,
+  so their menu (search, look up) isn't reachable without a mouse. It
+  also matters for controlling the app by voice.
+- **A few hover hints use the browser's own tooltip** (some lexicon marks,
+  the NT/OT badge in Bible menus, the parallel tabs), which is slow and
+  not shown on keyboard focus, instead of the app's tooltip.
+- **There are no automated tests of the running app's page,** only of its
+  parts, and the planned checklist for testing scrolling by hand isn't
+  written yet.
+- **Dependencies:** an update of Tauri is due, which also brings newer
+  GTK libraries for Linux (one open security alert); SvelteKit 3, a major
+  version, is to be done as work of its own.
+- **Module data:** Brown-Driver-Briggs has 149 pieces of Hebrew lost in its
+  source, to be restored from the 1906 printing (a BDB 1.1.0); the ten
+  duplicate Liddell and Scott entries are planned above.
+- **Code:** the module queries have grown into one large file, to be
+  split; two test helpers do the same job.
 
 ## Recently done
 
