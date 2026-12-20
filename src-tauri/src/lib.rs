@@ -5,7 +5,27 @@ mod window_frame;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Only one copy of the app may run: a second start (say, a double-click
+    // on the taskbar icon) only brings the open window forward, then exits.
+    // Two copies would share the modules folder, the settings and the web
+    // view's data, and on Windows the second hung without a window. This
+    // plugin must be registered first, before anything else starts.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        // `Manager` gives the app handle `get_webview_window`.
+        use tauri::Manager;
+        if let Some(window) = app.get_webview_window("main") {
+            // Errors are ignored: the window is only being shown, and a
+            // window that can't be raised is no reason to stop.
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+    }));
+
+    builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
