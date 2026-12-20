@@ -1,0 +1,6 @@
+# Never convert line endings: every file is checked out exactly as it was
+# committed, on every system. The bundled modules' manifests are signed
+# byte for byte, and some files (font licences) keep their sources' own
+# Windows line endings; converting either would break their checks.
+# Git for Windows converts by default (core.autocrlf), and this overrides it.
+* -text
