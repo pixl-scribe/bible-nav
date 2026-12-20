@@ -50,6 +50,11 @@ dates: text accuracy comes before speed of delivery. See
   branch, the Language page in Settings gets a short note linking to it.
 - **A privacy-oriented portable edition** for a thumb drive that runs
   without installing and leaves nothing on the computer.
+- **Bible Nav on Omarchy and Hyprland:** install Omarchy, try the app
+  under Hyprland's tiling window manager, and learn Quickshell, the
+  toolkit for Hyprland desktop widgets, to build a Bible Nav widget (for
+  example, quick look-up of a verse) on the same verified core as the
+  app and the program for AI assistants.
 - **Evaluate Dioxus**, a Rust interface framework, on an experimental
   branch: the reading pane rebuilt with real English, Greek and Hebrew
   text, and compared with today's app on memory, start-up time,
