@@ -111,9 +111,8 @@ rest a few at a time (see "Reviews and known problems" in
 - **There are no automated tests of the running app's page,** only of its
   parts, and the planned checklist for testing scrolling by hand isn't
   written yet.
-- **Dependencies:** an update of Tauri is due, which also brings newer
-  GTK libraries for Linux (one open security alert); SvelteKit 3, a major
-  version, is to be done as work of its own.
+- **Dependencies:** SvelteKit 3, a major version, is to be done as work of
+  its own.
 - **Module data:** Brown-Driver-Briggs has 149 pieces of Hebrew lost in its
   source, to be restored from the 1906 printing (a BDB 1.1.0); the ten
   duplicate Liddell and Scott entries are planned above.
@@ -122,6 +121,9 @@ rest a few at a time (see "Reviews and known problems" in
 
 ## Recently done
 
+- Tauri updated to 2.13, with newer GTK libraries for Linux, which closes
+  an open security alert and eight advisories; the app is a little
+  smaller too.
 - [Page scans of the 1894 printing](https://github.com/pixl-scribe/bible-nav-modules/releases/tag/sources-grc_scrivener)
   behind the Textus Receptus published, with those of Scrivener's 1882
   parallel edition, so anyone can check the text and its corrections

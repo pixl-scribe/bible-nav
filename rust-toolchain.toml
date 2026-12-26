@@ -1,0 +1,7 @@
+# The Rust version Bible Nav is built and tested with. rustup reads this file
+# and uses (or installs) that version for everything in this folder, so every
+# machine builds with the same compiler. Change it deliberately, then run all
+# the checks.
+[toolchain]
+channel = "1.97"
+components = ["clippy", "rustfmt"]
