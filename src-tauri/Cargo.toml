@@ -57,3 +57,11 @@ opt-level = 3
 
 [profile.dev.package.curve25519-dalek]
 opt-level = 3
+
+# Release builds leave out the symbol table (function names), about a third
+# of the Linux binary; it matters little for a Rust panic, whose message keeps
+# its file and line. Keep the unstripped build of each release, so addresses
+# in a crash report can still be turned into names (addr2line). Windows keeps
+# its names in a separate .pdb, so this changes only Linux and macOS.
+[profile.release]
+strip = true
