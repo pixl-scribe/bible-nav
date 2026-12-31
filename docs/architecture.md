@@ -145,7 +145,8 @@ src-tauri/src/
 - **A new feature:** its core code in a new folder (or file) in `core/`,
   its commands in `commands/<feature>.rs`, each command listed in
   `lib.rs`'s `generate_handler!`, and its page side in
-  `module-db-service.svelte.ts` or a service of its own.
+  `services/modules/module-db-service.svelte.ts` or a service of its own
+  (see "Where page code goes").
 
 ## Rules for the Rust side
 
@@ -181,6 +182,51 @@ src-tauri/src/
 - Run `cargo clippy --all-targets` (clean) and `cargo test`; also
   `cargo test --release`, which proves a release build opens the bundled
   modules and ignores development keys.
+
+## Where page code goes
+
+`src/lib/` groups the page's code by feature too, with the same folder
+names in `components/` (what draws) and `services/` (state and logic), so
+a feature is found in the same place in both, and beside its Rust side.
+
+```
+src/lib/
+  components/  services/   the same feature folders in each:
+    reading/     the reading pane: chapters, paragraphs, verses, inline
+                 content, footnotes, the word menu; verse content, chapter
+                 steps, highlighting, small capitals, grammar, word glosses
+    search/      a search tab, the search bar, the place control and the
+                 reference picker; parsing searches and references, search
+                 tabs, hits, recent places, Greek word searches
+    parallel/    the parallel pane and its tabs (texts, notes)
+    lexicon/     lexicon entries; looking words up, lexicon chips
+    modules/     the Modules dialog, module menus and selectors, downloads;
+                 reading modules through Rust, the folder, the catalog,
+                 problems from Rust
+    settings/    the Settings dialog; settings, themes, languages, reading
+                 style
+    app/         the title bar, window edges, logo, About
+    shared/      parts used everywhere: tabs, tab menus, tooltips, pane
+                 headers; formatting, debouncing, string helpers
+  services/fixtures/   real module data for tests
+  model/       TypeScript types matching Rust's answers
+  assets/      data files (verse counts, book codes)
+```
+
+- **Group by feature, the same way in both folders.** A new component and
+  its service go into the same feature's folder in `components/` and
+  `services/`. A new feature gets a folder of its own in each, once it has
+  more than a file or two; until then it joins the nearest one.
+- **`shared/` is only for parts with no feature of their own,** used by
+  several features. Anything used by one feature lives in that feature's
+  folder.
+- **File names keep their feature prefix** (`lexicon-panel.svelte`,
+  `settings-dialog.svelte`), so a file is recognisable on its own in an
+  editor tab or a search.
+- **Tests sit beside what they test** (`chapter-text.test.ts` beside
+  `chapter-text.ts`); test data shared by several features is in
+  `services/fixtures/`.
+- **Imports use `$lib/...`** across features, and `./` within one.
 
 ## Rules for the page
 

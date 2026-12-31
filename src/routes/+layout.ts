@@ -5,5 +5,5 @@
 export const ssr = false;
 export const prerender = true;
 
-import I18nService from '$lib/services/i18n-service.svelte';
+import I18nService from '$lib/services/settings/i18n-service.svelte';
 I18nService.initialize().then();

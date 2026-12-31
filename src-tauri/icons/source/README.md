@@ -1,6 +1,6 @@
 # App icon sources
 
-The app icon is the Bible Nav logo (`src/lib/components/app-logo.svelte`)
+The app icon is the Bible Nav logo (`src/lib/components/app/app-logo.svelte`)
 in the Night theme, on a square of the Night page colour (`#1a1b26`), with
 the B in the Night primary green (`#9ece6a`):
 

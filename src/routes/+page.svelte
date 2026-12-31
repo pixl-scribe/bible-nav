@@ -1,25 +1,27 @@
 <script lang="ts">
-  import TipTooltip from '$lib/components/tip-tooltip.svelte';
-  import TabScroller from '$lib/components/tab-scroller.svelte';
+  import TipTooltip from '$lib/components/shared/tip-tooltip.svelte';
+  import TabScroller from '$lib/components/shared/tab-scroller.svelte';
   import { ChevronDown, Plus, X } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
-  import TabMenu, { type TabChoice } from '$lib/components/tab-menu.svelte';
-  import { themeService } from '$lib/services/theme-service.svelte.js';
-  import AppActions from '$lib/components/app-actions.svelte';
-  import AppLogo from '$lib/components/app-logo.svelte';
-  import WindowEdges from '$lib/components/window-edges.svelte';
-  import { windowFrame } from '$lib/services/window-frame.svelte';
-  import { applyReadingStyle } from '$lib/services/reading-style';
-  import { appSettingsService } from '$lib/services/app-settings-service.svelte';
+  import TabMenu, {
+    type TabChoice,
+  } from '$lib/components/shared/tab-menu.svelte';
+  import { themeService } from '$lib/services/settings/theme-service.svelte.js';
+  import AppActions from '$lib/components/app/app-actions.svelte';
+  import AppLogo from '$lib/components/app/app-logo.svelte';
+  import WindowEdges from '$lib/components/app/window-edges.svelte';
+  import { windowFrame } from '$lib/services/app/window-frame.svelte';
+  import { applyReadingStyle } from '$lib/services/settings/reading-style';
+  import { appSettingsService } from '$lib/services/settings/app-settings-service.svelte';
   import { _ } from 'svelte-i18n';
-  import SearchView from '$lib/components/search-view.svelte';
-  import ModulesFolderNotice from '$lib/components/modules-folder-notice.svelte';
-  import { SearchTabs } from '$lib/services/search-tabs.svelte';
-  import { moduleFolderService } from '$lib/services/module-folder-service.svelte';
-  import { testamentScope } from '$lib/services/testament-scope';
+  import SearchView from '$lib/components/search/search-view.svelte';
+  import ModulesFolderNotice from '$lib/components/modules/modules-folder-notice.svelte';
+  import { SearchTabs } from '$lib/services/search/search-tabs.svelte';
+  import { moduleFolderService } from '$lib/services/modules/module-folder-service.svelte';
+  import { testamentScope } from '$lib/services/modules/testament-scope';
   import ModuleMenu, {
     type MenuSection,
-  } from '$lib/components/module-menu.svelte';
+  } from '$lib/components/modules/module-menu.svelte';
 
   /** The text a new search reads. */
   const defaultModuleId = 'eng_kjv';

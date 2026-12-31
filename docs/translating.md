@@ -88,7 +88,7 @@ Things to look at first, in every language:
 
 1. Copy `src/locales/en-US.json` to `src/locales/<code>.json` (a BCP 47
    code such as `pt-BR` or `zh-Hant`) and translate it.
-2. Register it in `src/lib/services/i18n-service.svelte.ts`: a `register`
+2. Register it in `src/lib/services/settings/i18n-service.svelte.ts`: a `register`
    line, and an entry in `LANGUAGES` with its name in itself and
    `draft: true` until a native speaker has checked it.
 3. Run `npm test`.
