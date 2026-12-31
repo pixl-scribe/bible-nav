@@ -30,34 +30,39 @@
 </script>
 
 {#if offers === undefined}
-  <div
-    class="flex-1 flex flex-col items-center justify-center gap-4 text-center"
-  >
-    <Download size={48} class="text-primary" aria-hidden="true" />
-    <h3 class="text-lg font-bold">{$_('modules.download.heading')}</h3>
-    <p class="max-w-md text-sm">{$_('modules.download.online')}</p>
-    <p class="max-w-md text-sm text-base-content/70">
-      {$_('modules.download.caution')}
-    </p>
-    <button
-      class="btn btn-primary"
-      disabled={moduleCatalogService.checking}
-      aria-busy={moduleCatalogService.checking}
-      onclick={() => moduleCatalogService.check()}
-    >
-      {#if moduleCatalogService.checking}
-        <span class="loading loading-spinner loading-sm" aria-hidden="true"
-        ></span>
-        {$_('modules.checking')}
-      {:else}
-        {$_('modules.download.check')}
-      {/if}
-    </button>
-    {#if moduleCatalogService.error}
-      <p role="alert" class="text-error text-sm max-w-md">
-        <ModuleMessage error={moduleCatalogService.error} />
+  <!-- Only this area scrolls, as the Installed tab's list does, so the
+       dialog's heading, tabs and close button stay in view. The content is
+       centred with auto margins, which give way in a short window, so it
+       starts at the top instead of spilling past the edges; pb-6 keeps
+       space below the button when scrolled to the end. -->
+  <div class="flex-1 min-h-0 overflow-y-auto flex flex-col">
+    <div class="my-auto flex flex-col items-center gap-4 pb-6 text-center">
+      <Download size={48} class="text-primary" aria-hidden="true" />
+      <h3 class="text-lg font-bold">{$_('modules.download.heading')}</h3>
+      <p class="max-w-md text-sm">{$_('modules.download.online')}</p>
+      <p class="max-w-md text-sm text-base-content/70">
+        {$_('modules.download.caution')}
       </p>
-    {/if}
+      <button
+        class="btn btn-primary"
+        disabled={moduleCatalogService.checking}
+        aria-busy={moduleCatalogService.checking}
+        onclick={() => moduleCatalogService.check()}
+      >
+        {#if moduleCatalogService.checking}
+          <span class="loading loading-spinner loading-sm" aria-hidden="true"
+          ></span>
+          {$_('modules.checking')}
+        {:else}
+          {$_('modules.download.check')}
+        {/if}
+      </button>
+      {#if moduleCatalogService.error}
+        <p role="alert" class="text-error text-sm max-w-md">
+          <ModuleMessage error={moduleCatalogService.error} />
+        </p>
+      {/if}
+    </div>
   </div>
 {:else}
   <div class="flex flex-col gap-3 min-h-0 flex-1">
