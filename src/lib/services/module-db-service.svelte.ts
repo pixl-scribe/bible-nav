@@ -69,7 +69,7 @@ function toParagraph(row: ParagraphRow): Paragraph {
 }
 
 /**
- * Reads one module through the Rust commands in src-tauri/src/modules. The
+ * Reads one module through the Rust commands in src-tauri/src/commands. The
  * page never opens database files or builds SQL itself.
  */
 export default class ModuleDbService {

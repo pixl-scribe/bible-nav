@@ -7,8 +7,8 @@ own word data, the first time that Bible is searched. This keeps module
 downloads and the app small (the Scrivener TR is about 3.5 MB compressed
 either way), and leaves each signed module exactly as published.
 
-The code is `src-tauri/src/modules/search_index.rs` (building and storing)
-and `src-tauri/src/modules/word_search.rs` (searching).
+The code is `src-tauri/src/core/search/index.rs` (building and storing)
+and `src-tauri/src/core/search/word_search.rs` (searching).
 
 ## What an index is built from
 

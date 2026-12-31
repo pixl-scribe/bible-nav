@@ -13,9 +13,9 @@ use std::sync::{Mutex, OnceLock};
 
 use rusqlite::Connection;
 
-use super::error::{ModuleError, Result};
-use super::integrity::{Manifest, ModuleKind};
-use super::text_tree::{self, Roots};
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::{Manifest, ModuleKind};
+use crate::core::integrity::text_tree::{self, Roots};
 
 /// A text this app knows by its text root: one major version of a module.
 #[derive(Debug)]
@@ -280,12 +280,12 @@ fn computed_roots(conn: &Connection, sha256: &str) -> Result<Roots> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::db::ModuleDb;
-    use crate::modules::integrity::sidecars;
-    use crate::modules::test_support::{
+    use crate::core::modules::db::ModuleDb;
+    use crate::core::integrity::manifest::sidecars;
+    use crate::core::test_support::{
         fixture_path, sign_copy_as, sign_lexicon, sign_with_roots, test_key, unpack_bundled,
     };
-    use crate::modules::trust::Trust;
+    use crate::core::integrity::trust::Trust;
     use std::path::{Path, PathBuf};
 
     const KJV_EDITION: &str = "eBible.org eng-kjv2006, 2026-11-10 release (CrossWire KJV: an electronic edition of Benjamin Blayney's 1769 Oxford text, with Strong's numbers)";
@@ -314,7 +314,7 @@ mod tests {
         path
     }
 
-    fn open(path: &Path) -> crate::modules::error::Result<ModuleDb> {
+    fn open(path: &Path) -> crate::core::error::Result<ModuleDb> {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         ModuleDb::open_checked(
             path,
@@ -330,8 +330,8 @@ mod tests {
     #[test]
     fn the_bundled_tr_is_the_pinned_edition() {
         let dir = tempfile::tempdir().unwrap();
-        let path = crate::modules::test_support::unpack_bundled("grc_scrivener", dir.path());
-        let db = super::super::db::ModuleDb::open(&path).expect("the bundled TR should open");
+        let path = crate::core::test_support::unpack_bundled("grc_scrivener", dir.path());
+        let db = crate::core::modules::db::ModuleDb::open(&path).expect("the bundled TR should open");
         let manifest: Manifest =
             serde_json::from_slice(&std::fs::read(sidecars(&path).manifest).unwrap()).unwrap();
         let pin = check_text(db.conn(), &manifest, PINNED_EDITIONS)
@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn the_bundled_kjv_is_the_pinned_edition() {
-        let db = crate::modules::test_support::kjv();
+        let db = crate::core::test_support::kjv();
         let manifest: Manifest =
             serde_json::from_slice(&std::fs::read(sidecars(&fixture_path()).manifest).unwrap())
                 .unwrap();
@@ -441,10 +441,10 @@ mod tests {
     fn the_known_kjv_file_needs_its_pinned_root_in_the_manifest() {
         // The bundled file itself, untouched, so its hash is a known one.
         let dir = tempfile::tempdir().unwrap();
-        let version = crate::modules::test_support::kjv_version();
+        let version = crate::core::test_support::kjv_version();
         let path = dir
             .path()
-            .join(crate::modules::test_support::kjv_file_name());
+            .join(crate::core::test_support::kjv_file_name());
         std::fs::copy(fixture_path(), &path).unwrap();
         let wrong = Roots {
             text: "0".repeat(64),
@@ -536,7 +536,7 @@ mod tests {
     fn a_pinned_id_keeps_its_kind() {
         let dir = tempfile::tempdir().unwrap();
         // A lexicon named as the KJV, which would hide it.
-        let path = crate::modules::test_support::write_lexicon(
+        let path = crate::core::test_support::write_lexicon(
             dir.path(),
             "eng_kjv",
             "9.0.0",

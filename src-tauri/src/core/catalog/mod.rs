@@ -5,16 +5,20 @@
 //! exactly as a module would be (signature, kind, format, pins) before it's
 //! offered, and the catalog itself needs no signature. It's read only when
 //! the reader asks: nothing here runs in the background.
+//!
+//! `download` fetches the catalog and installs downloaded modules.
+
+pub mod download;
 
 use serde::{Deserialize, Serialize};
 
-use super::db::SUPPORTED_FORMAT_VERSIONS;
-use super::error::{ModuleError, Result};
-use super::integrity::{check_manifest, Manifest, ModuleKind};
-use super::pins;
-use super::problem::Problem;
-use super::statements::Found;
-use super::trust::Trust;
+use crate::core::modules::db::SUPPORTED_FORMAT_VERSIONS;
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::{check_manifest, Manifest, ModuleKind};
+use crate::core::integrity::pins;
+use crate::core::problem::Problem;
+use crate::core::integrity::statements::Found;
+use crate::core::integrity::trust::Trust;
 
 /// Where the catalog is published, tried in order. Kept here, in one
 /// obvious place, so a fork can point at its own. Some networks can't look
@@ -242,8 +246,8 @@ fn is_sha256(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrity::sidecars;
-    use crate::modules::test_support::{fixture_path, kjv_file_name, kjv_version, test_key};
+    use crate::core::integrity::manifest::sidecars;
+    use crate::core::test_support::{fixture_path, kjv_file_name, kjv_version, test_key};
     use base64::Engine;
     use ed25519_dalek::Signer;
 
@@ -275,7 +279,7 @@ mod tests {
 
     fn check(bytes: &[u8]) -> (Vec<Offer>, Vec<Problem>) {
         let parsed = parse(bytes, "test").unwrap();
-        check_entries(parsed.entries, &crate::modules::trust::current())
+        check_entries(parsed.entries, &crate::core::integrity::trust::current())
     }
 
     #[test]
@@ -327,7 +331,7 @@ mod tests {
         let key = test_key();
         let signatures = format!(
             "ed25519 {} {}\n",
-            crate::modules::integrity::key_id(&key.verifying_key()),
+            crate::core::integrity::manifest::key_id(&key.verifying_key()),
             base64::engine::general_purpose::STANDARD
                 .encode(key.sign(manifest.as_bytes()).to_bytes())
         );
@@ -347,7 +351,7 @@ mod tests {
     #[test]
     fn a_corrected_pinned_dictionary_needs_a_newer_app() {
         let dir = tempfile::tempdir().unwrap();
-        let path = crate::modules::test_support::unpack_bundled("eng_strongs_heb", dir.path());
+        let path = crate::core::test_support::unpack_bundled("eng_strongs_heb", dir.path());
         let published = std::fs::read_to_string(sidecars(&path).manifest).unwrap();
         let root = serde_json::from_str::<serde_json::Value>(&published).unwrap()["entries"]
             ["contentRoot"]
@@ -367,7 +371,7 @@ mod tests {
             let mut entry = kjv_entry();
             entry["signatures"] = format!(
                 "ed25519 {} {}\n",
-                crate::modules::integrity::key_id(&key.verifying_key()),
+                crate::core::integrity::manifest::key_id(&key.verifying_key()),
                 base64::engine::general_purpose::STANDARD
                     .encode(key.sign(manifest.as_bytes()).to_bytes())
             )

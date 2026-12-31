@@ -15,7 +15,7 @@ use serde::de::{self, Deserializer, MapAccess, Visitor};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use super::error::{ModuleError, Result};
+use crate::core::error::{ModuleError, Result};
 
 /// The two roots of a module, as lowercase hex.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -363,7 +363,7 @@ mod tests {
     #[test]
     fn the_bundled_kjv_has_the_roots_in_its_manifest() {
         // The same roots as the generator and tools/text-roots.py.
-        let db = crate::modules::test_support::kjv();
+        let db = crate::core::test_support::kjv();
         let roots = roots(db.conn()).unwrap();
         assert_eq!(
             roots.text,
@@ -473,14 +473,14 @@ mod tests {
             return;
         }
         // Opening it computes both roots and compares them with the manifest's.
-        let db = crate::modules::db::ModuleDb::open_checked(
+        let db = crate::core::modules::db::ModuleDb::open_checked(
             &path,
-            &crate::modules::integrity::sidecars(&path),
+            &crate::core::integrity::manifest::sidecars(&path),
             "grc_scrivener-1.0.0.db",
-            &crate::modules::trust::Trust::only(
+            &crate::core::integrity::trust::Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),
@@ -499,7 +499,7 @@ mod timing {
     #[test]
     #[ignore]
     fn time_kjv_roots() {
-        let db = crate::modules::test_support::kjv();
+        let db = crate::core::test_support::kjv();
         for _ in 0..3 {
             let start = std::time::Instant::now();
             super::roots(db.conn()).unwrap();

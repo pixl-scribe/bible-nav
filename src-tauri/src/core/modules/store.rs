@@ -14,11 +14,11 @@ use std::path::{Path, PathBuf};
 
 use flate2::read::GzDecoder;
 
-use super::db::ModuleDb;
-use super::error::{ModuleError, Result};
-use super::integrity::{self, ModuleKind, Sidecars};
-use super::queries;
-use super::trust;
+use crate::core::modules::db::ModuleDb;
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::{self, ModuleKind, Sidecars};
+use crate::core::bible;
+use crate::core::integrity::trust;
 
 /// The folder name used inside Documents (or the home folder).
 pub const DEFAULT_FOLDER_NAME: &str = "BibleNav";
@@ -152,7 +152,7 @@ pub fn install_bundled(bundled_gz: &Path, folder: &Path) -> Result<InstallOutcom
     // Unpack to a hidden temporary file, then rename it into place, so a
     // half-written module never appears under a real name.
     let temp = folder.join(".installing-module.tmp");
-    let bundled = integrity::sidecars(&bundled_gz.with_extension(""));
+    let bundled = manifest::sidecars(&bundled_gz.with_extension(""));
     let result = unpack_and_place(bundled_gz, &bundled, &temp, &target, &file_name);
     if temp.exists() {
         let _ = fs::remove_file(&temp);
@@ -174,7 +174,7 @@ fn unpack_and_place(
     // block ends here, so the module is closed before it's renamed.
     {
         let db = ModuleDb::open_checked(temp, bundled, file_name, &trust::current())?;
-        let actual = module_file_name(&queries::module_info(db.conn())?)?;
+        let actual = module_file_name(&bible::module_info(db.conn())?)?;
         if actual != file_name {
             return Err(ModuleError::Unsupported(format!(
                 "the bundled file {file_name}.gz holds {actual}"
@@ -190,7 +190,7 @@ fn unpack_and_place(
     } else {
         None
     };
-    let placed = integrity::sidecars(target);
+    let placed = manifest::sidecars(target);
     fs::copy(&bundled.manifest, &placed.manifest)?;
     fs::copy(&bundled.signatures, &placed.signatures)?;
     fs::rename(temp, target)?;
@@ -253,7 +253,7 @@ pub fn install_all_bundled(
 /// The id and version come from inside the module, so they're checked to
 /// contain only safe characters. Otherwise a crafted module could name
 /// itself `../../something` and be written outside the folder.
-fn module_file_name(info: &queries::ModuleInfo) -> Result<String> {
+fn module_file_name(info: &bible::ModuleInfo) -> Result<String> {
     let id = info
         .fetch_id
         .as_deref()
@@ -324,7 +324,7 @@ pub fn scan_all(folder: &Path) -> Result<Scanned> {
 
     for path in module_files(folder)? {
         let found = ModuleDb::open(&path).and_then(|db| {
-            let info = queries::module_info(db.conn())?;
+            let info = bible::module_info(db.conn())?;
             let id = info
                 .fetch_id
                 .ok_or_else(|| ModuleError::Unsupported("the module has no id (fetchId)".into()))?;
@@ -337,7 +337,7 @@ pub fn scan_all(folder: &Path) -> Result<Scanned> {
                 // A lexicon has no verses, so no footnotes.
                 has_notes: db.kind() == ModuleKind::Bible && has_notes_cached(&path, db.conn())?,
                 testaments: if db.kind() == ModuleKind::Bible {
-                    queries::testaments(db.conn())?
+                    bible::testaments(db.conn())?
                 } else {
                     Vec::new()
                 },
@@ -384,7 +384,7 @@ fn has_notes_cached(path: &Path, conn: &rusqlite::Connection) -> Result<bool> {
             return Ok(has);
         }
     }
-    let has = queries::has_notes(conn)?;
+    let has = bible::has_notes(conn)?;
     if let Ok(mut map) = cache.lock() {
         map.insert(path.to_path_buf(), (stamp.0, stamp.1, has));
     }
@@ -464,7 +464,7 @@ pub fn move_modules(from: &Path, to: &Path) -> Result<MoveReport> {
             report.left_behind.push(name);
             continue;
         }
-        let (from, to) = (integrity::sidecars(&source), integrity::sidecars(&target));
+        let (from, to) = (manifest::sidecars(&source), manifest::sidecars(&target));
         let pairs = [
             (source.as_path(), target.as_path()),
             (from.manifest.as_path(), to.manifest.as_path()),
@@ -504,7 +504,7 @@ fn same_folder(a: &Path, b: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::test_support::{bundled_kjv_gz, copy_module, fixture_path};
+    use crate::core::test_support::{bundled_kjv_gz, copy_module, fixture_path};
     use std::io::Write;
 
     fn bundled_gz() -> PathBuf {
@@ -516,8 +516,8 @@ mod tests {
     fn bundle_as(folder: &Path, name: &str) -> PathBuf {
         let gz = folder.join(format!("{name}.db.gz"));
         fs::copy(bundled_gz(), &gz).unwrap();
-        let from = integrity::sidecars(&bundled_gz().with_extension(""));
-        let to = integrity::sidecars(&gz.with_extension(""));
+        let from = manifest::sidecars(&bundled_gz().with_extension(""));
+        let to = manifest::sidecars(&gz.with_extension(""));
         fs::copy(from.manifest, to.manifest).unwrap();
         fs::copy(from.signatures, to.signatures).unwrap();
         gz
@@ -525,7 +525,7 @@ mod tests {
 
     fn kjv_file_name() -> String {
         let db = ModuleDb::open(&fixture_path()).unwrap();
-        let info = queries::module_info(db.conn()).unwrap();
+        let info = bible::module_info(db.conn()).unwrap();
         format!("eng_kjv-{}.db", info.version)
     }
 
@@ -578,7 +578,7 @@ mod tests {
         let expected = folder.path().join(kjv_file_name());
         assert_eq!(outcome, InstallOutcome::Installed(expected.clone()));
         assert!(ModuleDb::open(&expected).is_ok());
-        let placed = integrity::sidecars(&expected);
+        let placed = manifest::sidecars(&expected);
         assert!(placed.manifest.exists() && placed.signatures.exists());
         assert!(!folder.path().join(".installing-module.tmp").exists());
     }
@@ -671,7 +671,7 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_ids_and_versions_in_file_names() {
-        let info = |id: Option<&str>, version: &str| queries::ModuleInfo {
+        let info = |id: Option<&str>, version: &str| bible::ModuleInfo {
             name: "Test".into(),
             abbreviation: "TST".into(),
             description: String::new(),
@@ -754,7 +754,7 @@ mod tests {
         assert!(report.left_behind.is_empty());
         assert!(ModuleDb::open(&target.join(kjv_file_name())).is_ok());
         assert!(!old.path().join(kjv_file_name()).exists());
-        let left = integrity::sidecars(&old.path().join(kjv_file_name()));
+        let left = manifest::sidecars(&old.path().join(kjv_file_name()));
         assert!(!left.manifest.exists() && !left.signatures.exists());
         assert!(old.path().join("notes.db").exists());
         assert!(old.path().join("README.txt").exists());

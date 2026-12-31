@@ -17,12 +17,12 @@ use std::time::Duration;
 use flate2::read::GzDecoder;
 use sha2::{Digest, Sha256};
 
-use super::catalog::{Offer, MAX_CATALOG_BYTES};
-use super::db::ModuleDb;
-use super::error::{ModuleError, Result};
-use super::integrity::sidecars;
-use super::store::safe_file_name;
-use super::trust::Trust;
+use crate::core::catalog::{Offer, MAX_CATALOG_BYTES};
+use crate::core::modules::db::ModuleDb;
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::sidecars;
+use crate::core::modules::store::safe_file_name;
+use crate::core::integrity::trust::Trust;
 
 /// Where downloads come from: the web, or (in tests) anything else.
 pub trait Source {
@@ -276,8 +276,8 @@ fn place(offer: &Offer, checked: &Path, target: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::catalog::{check_entries, parse};
-    use crate::modules::test_support::{fixture_path, kjv_file_name};
+    use crate::core::catalog::{check_entries, parse};
+    use crate::core::test_support::{fixture_path, kjv_file_name};
     use flate2::write::GzEncoder;
     use flate2::Compression;
     use std::collections::HashMap;
@@ -331,7 +331,7 @@ mod tests {
         });
         let parsed = parse(&serde_json::to_vec(&catalog).unwrap(), "test").unwrap();
         let (mut offers, skipped) =
-            check_entries(parsed.entries, &crate::modules::trust::current());
+            check_entries(parsed.entries, &crate::core::integrity::trust::current());
         assert!(skipped.is_empty(), "{skipped:?}");
         (offers.remove(0), compressed)
     }
@@ -341,7 +341,7 @@ mod tests {
             offer,
             folder,
             source,
-            &crate::modules::trust::current(),
+            &crate::core::integrity::trust::current(),
             &mut |_, _| {},
             &AtomicBool::new(false),
         )
@@ -365,7 +365,7 @@ mod tests {
             &offer,
             folder.path(),
             &source,
-            &crate::modules::trust::current(),
+            &crate::core::integrity::trust::current(),
             &mut |done, total| seen.push((done, total)),
             &AtomicBool::new(false),
         )
@@ -442,7 +442,7 @@ mod tests {
             &offer,
             folder.path(),
             &source,
-            &crate::modules::trust::current(),
+            &crate::core::integrity::trust::current(),
             &mut |done, _| {
                 if done > 100_000 {
                     cancel.store(true, Ordering::Relaxed);

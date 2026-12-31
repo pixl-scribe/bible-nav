@@ -14,8 +14,8 @@ use std::collections::HashMap;
 use rusqlite::{params, params_from_iter, Connection};
 use serde::Serialize;
 
-use super::error::Result;
-use super::queries::{
+use crate::core::error::Result;
+use crate::core::bible::{
     assign_note_starts, attach_headings, verse_from_row, IndexedVerse, VerseRow, VERSE_COLUMNS,
 };
 
@@ -177,7 +177,7 @@ pub fn word_suggestions(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::test_support::kjv;
+    use crate::core::test_support::kjv;
 
     #[test]
     fn typed_words_become_quoted_strings() {

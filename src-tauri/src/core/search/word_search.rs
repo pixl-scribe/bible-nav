@@ -1,4 +1,4 @@
-//! Searching a Greek Bible through its search index (`search_index.rs`;
+//! Searching a Greek Bible through its search index (`index.rs`;
 //! docs/search-index.md). What the reader types is read into terms, and a
 //! verse must match every term:
 //!
@@ -25,10 +25,10 @@ use serde_json::Value;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::UnicodeNormalization;
 
-use super::error::Result;
-use super::lexicon::normalize_strong;
-use super::queries::{assign_note_starts, attach_headings, verse_from_row, IndexedVerse, VERSE_COLUMNS};
-use super::search_index::{exact_key, is_latin, latin_key, plain_form, typed_latin_key};
+use crate::core::error::Result;
+use crate::core::lexicon::normalize_strong;
+use crate::core::bible::{assign_note_starts, attach_headings, verse_from_row, IndexedVerse, VERSE_COLUMNS};
+use crate::core::search::index::{exact_key, is_latin, latin_key, plain_form, typed_latin_key};
 
 /// One part of a search.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -532,9 +532,9 @@ mod tests {
     /// Searches the real TR each way. Skipped when the export isn't there.
     #[test]
     fn searches_the_tr() {
-        use crate::modules::db::ModuleDb;
-        use crate::modules::integrity::sidecars;
-        use crate::modules::trust::Trust;
+        use crate::core::modules::db::ModuleDb;
+        use crate::core::integrity::manifest::sidecars;
+        use crate::core::integrity::trust::Trust;
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../bible-nav-modules/exports/grc_scrivener-1.0.0.db");
         if !path.exists() {
@@ -547,15 +547,15 @@ mod tests {
             "grc_scrivener-1.0.0.db",
             &Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),
         )
         .unwrap();
         let index = Connection::open_in_memory().unwrap();
-        crate::modules::search_index::build(&module, &index).unwrap();
+        crate::core::search::index::build(&module, &index).unwrap();
         let conn = module.conn();
         let count = |search: &str| sids(conn, &index, search).unwrap().len();
         let lemmas = |search: &str| -> Vec<String> {

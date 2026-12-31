@@ -5,7 +5,7 @@
  * app can see it's already installed without unpacking it, plus its signed
  * manifest (<id>-<version>.manifest.json and .manifest.sig), which the app
  * checks before opening the module. Each bundled module is pinned in
- * src-tauri/src/modules/pins.rs.
+ * src-tauri/src/core/integrity/pins.rs.
  *
  * Every module is checked before anything is changed: its export must be the
  * file its manifest names, with the same size and SHA-256. A bundled .db.gz

@@ -7,7 +7,7 @@ export interface OlderVersion {
   file: string;
 }
 
-/** A module in the modules folder. Matches `ModuleSummary` in src-tauri/src/modules/folder.rs. */
+/** A module in the modules folder. Matches `ModuleSummary` in src-tauri/src/commands/folder.rs. */
 export interface ModuleSummary {
   id: string;
   name: string;
@@ -40,7 +40,7 @@ export interface ModuleSummary {
   older: OlderVersion[];
 }
 
-/** Where modules are kept. Matches `FolderStatus` in src-tauri/src/modules/folder.rs. */
+/** Where modules are kept. Matches `FolderStatus` in src-tauri/src/commands/folder.rs. */
 export interface FolderStatus {
   folder: string | null;
   /** Modules are next to the app, as on a thumb drive, so the folder can't change. */

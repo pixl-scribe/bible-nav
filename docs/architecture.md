@@ -24,10 +24,11 @@ assistants through MCP as planned (goal 11 in [GOALS.md](../GOALS.md)).
 
 1. **Core.** Opening and checking modules, pins, queries, search,
    lexicons and reference parsing: plain Rust functions that know nothing
-   of Tauri or MCP. Today the core lives in `src-tauri/src/modules/`
-   beside the Tauri commands; it moves to a library crate of its own
-   before the first other interface is built, so that one needn't carry
-   Tauri and the web engine.
+   of Tauri or MCP. Today the core lives in `src-tauri/src/core/`,
+   beside the Tauri commands in `src-tauri/src/commands/` (see "Where Rust
+   code goes" below); it moves to a library crate of its own before the
+   first other interface is built, so that one needn't carry Tauri and the
+   web engine.
 2. **Adapters,** one per interface. Each owns its own request and
    response models, checks and translates requests into the core's
    models, and shapes the core's answers for its interface. Adapters hold
@@ -38,7 +39,7 @@ assistants through MCP as planned (goal 11 in [GOALS.md](../GOALS.md)).
 
 | Interface | Adapter | Its requests | Its responses |
 |---|---|---|---|
-| The app's page | Tauri commands (`commands.rs`) | Module ids and exact references, as the page sends them | Shapes the page draws from, such as `children` |
+| The app's page | Tauri commands (`src-tauri/src/commands/`) | Module ids and exact references, as the page sends them | Shapes the page draws from, such as `children` |
 | AI assistants, headless (planned) | `bible-nav-mcp`, a small program of its own | What an assistant asks: "John 3:16", "KJV", with defaults | Plain text, reference, module, version, licence, verification |
 | AI assistants, app control (planned) | An MCP adapter for the running app | Actions: "go to Psalm 23", "open the Greek beside this" | What happened: "showing Psalm 23 in the KJV" |
 
@@ -84,18 +85,80 @@ protect the text are written once, in the core.*
 - **The core stays the only code that opens modules,** for every
   interface, with all the checks below.
 
+## Where Rust code goes
+
+`src-tauri/src/` follows the layers above: the core in `core/`, the Tauri
+adapter in `commands/`.
+
+```
+src-tauri/src/
+  lib.rs, main.rs    registers the commands and the state they share
+  window_frame.rs    the app's own title bar (Tauri only)
+  commands/          the Tauri adapter
+    mod.rs             runs queries on a background thread (run, run_kind, run_indexed)
+    bible.rs           books, chapters, references, notes
+    lexicon.rs         lexicon entries
+    search.rs          word searches and suggestions
+    folder.rs          the modules folder, and loading it at startup
+    downloads.rs       the catalog, downloads and deletions
+  core/              knows nothing of Tauri
+    integrity/         everything that protects the text: manifest.rs (signed
+                       manifests), keys.rs, statements.rs, trust.rs, pins.rs,
+                       text_tree.rs, lexicon_tree.rs
+    modules/           db.rs (the only code that opens a module), store.rs
+                       (the visible folder), registry.rs (the modules open now)
+    bible/             Bible queries: rows, info, chapters, references, notes
+    lexicon.rs         lexicon queries
+    search/            full_text.rs, index.rs (Greek search indexes), word_search.rs
+    catalog/           the catalog of modules to download, and download.rs
+    error.rs, problem.rs
+    test_support.rs    helpers for tests
+```
+
+- **Group by feature, not by kind.** A feature's types, queries and tests
+  live together in its own folder (or one file while it's small), never
+  spread across `models/`, `services/` and `controllers/` folders. *Why:
+  a change to one feature stays in one place, and its folder shows all of
+  it.*
+- **`core/` never uses Tauri.** It doesn't import `tauri`, its plugins or
+  the page's types, and it works with plain paths and values, so every part
+  can be tested without the app. *Why: the core is shared by every
+  interface (the MCP server next), and moves into a library crate of its
+  own.*
+- **`commands/` holds only the adapter:** thin `#[tauri::command]`
+  functions and Tauri's own work (app paths, the settings store, the folder
+  picker, progress events, background threads). No SQL and no checks: a
+  command asks the core and returns its answer. It's the only folder,
+  besides `lib.rs` and `window_frame.rs`, that uses Tauri.
+- **Everything that protects the text is in `core/integrity/`.** A change
+  there is always reviewed as one (see "Reviews and known problems").
+- **Answers:** a command sends the core's own type when it is what the
+  page needs (`VerseRow`, `ChapterText`); when an interface needs another
+  shape, that adapter defines its own type beside its commands. The page's
+  TypeScript types (`src/lib/model/`) name the Rust type they match.
+- **Each folder's `mod.rs` lists its files**, one line each on what the
+  file does, and may re-export them so callers write `bible::chapter_at`.
+  A file that grows past a few hundred lines, or does several jobs, is
+  split by job, as `bible/` was.
+- **Tests sit beside the code** in a `#[cfg(test)] mod tests`, or in a
+  folder's `tests.rs`; shared helpers are in `core/test_support.rs`.
+- **A new feature:** its core code in a new folder (or file) in `core/`,
+  its commands in `commands/<feature>.rs`, each command listed in
+  `lib.rs`'s `generate_handler!`, and its page side in
+  `module-db-service.svelte.ts` or a service of its own.
+
 ## Rules for the Rust side
 
 - **Rust is the only code that opens a module.** The page asks through
-  Tauri commands (`src-tauri/src/modules/commands.rs`), and every command
-  takes a module *id*, never a path, a file name or SQL. *Why: one place to
+  Tauri commands (`src-tauri/src/commands/`), and every command takes a
+  module *id*, never a path, a file name or SQL. *Why: one place to
   check and open files, and nothing the page sends can reach the disk or
   the database directly.*
 - **Check before opening.** A module is opened only after its signed
   manifest checks out: a trusted signature, the file's size and SHA-256, a
   known format, and its text roots computed by the app itself
-  (`integrity.rs`, `text_tree.rs`, `pins.rs`; the public spec is
-  `bible-nav-modules/docs/integrity-spec.md`). The bundled texts are pinned
+  (`core/integrity/`: `manifest.rs`, `text_tree.rs`, `pins.rs`; the public
+  spec is `bible-nav-modules/docs/integrity-spec.md`). The bundled texts are pinned
   to the exact text they must hold, and the bundled Strong's dictionaries
   to their exact entries. *Why: preservation; a damaged or
   altered copy must be refused, not shown.*
@@ -104,7 +167,7 @@ protect the text are written once, in the core.*
 - **Bind every SQL parameter**, and quote search words before they reach
   FTS5, so nothing typed is ever read as query syntax.
 - **No English in Rust.** Problems and errors go to the page as message
-  keys with values (`problem.rs`: `{key, values, detail}`); the page
+  keys with values (`core/problem.rs`: `{key, values, detail}`); the page
   translates them. `detail` is technical English shown small, never the
   message itself.
 - **Derived data is never trusted for text.** Search indexes (spec:
@@ -235,8 +298,8 @@ problems" in [ROADMAP.md](../ROADMAP.md).
   deleted by the app.
 - The format is shared with `bible-nav-modules`: change it on both sides
   together, never one.
-- Release builds trust only the maintainer's keys (`keys.rs`, kept in one
-  place so a fork can use its own).
+- Release builds trust only the maintainer's keys
+  (`core/integrity/keys.rs`, kept in one place so a fork can use its own).
 
 ## Original-language words
 

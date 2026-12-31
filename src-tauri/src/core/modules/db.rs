@@ -9,11 +9,11 @@ use std::path::Path;
 
 use rusqlite::{Connection, OpenFlags};
 
-use super::error::{ModuleError, Result};
-use super::integrity::{self, Manifest, ModuleKind, Sidecars};
-use super::lexicon_tree;
-use super::pins;
-use super::trust::{self, Trust};
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::{self, Manifest, ModuleKind, Sidecars};
+use crate::core::integrity::lexicon_tree;
+use crate::core::integrity::pins;
+use crate::core::integrity::trust::{self, Trust};
 
 /// The basic Bible module format version (`module.formatVersion`).
 pub const SUPPORTED_FORMAT_VERSION: i64 = 2;
@@ -74,7 +74,7 @@ impl ModuleDb {
             .unwrap_or_default();
         Self::open_checked(
             path,
-            &integrity::sidecars(path),
+            &manifest::sidecars(path),
             &file_name,
             &trust::current(),
         )
@@ -97,7 +97,7 @@ impl ModuleDb {
         trust: &Trust,
     ) -> Result<Self> {
         let manifest =
-            integrity::verify(path, sidecars, file_name, trust, SUPPORTED_FORMAT_VERSIONS)?;
+            manifest::verify(path, sidecars, file_name, trust, SUPPORTED_FORMAT_VERSIONS)?;
         let uri = format!("{}?immutable=1", file_uri(path));
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY
             | OpenFlags::SQLITE_OPEN_URI
@@ -295,7 +295,7 @@ fn file_uri(path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::test_support::{copy_module, fixture_path, kjv, sign_copy, test_key};
+    use crate::core::test_support::{copy_module, fixture_path, kjv, sign_copy, test_key};
 
     /// Signs `path` with the test key as `id` `version`, then opens it.
     fn open_signed(path: &Path, id: &str, version: &str) -> Result<ModuleDb> {
@@ -303,7 +303,7 @@ mod tests {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         ModuleDb::open_checked(
             path,
-            &integrity::sidecars(path),
+            &manifest::sidecars(path),
             &name,
             &Trust::only(&[test_key().verifying_key()]),
         )

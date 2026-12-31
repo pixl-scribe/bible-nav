@@ -21,9 +21,9 @@ use serde_json::Value;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::UnicodeNormalization;
 
-use super::db::ModuleDb;
-use super::error::{ModuleError, Result};
-use super::lexicon::normalize_strong;
+use crate::core::modules::db::ModuleDb;
+use crate::core::error::{ModuleError, Result};
+use crate::core::lexicon::normalize_strong;
 
 /// The layout of the index files this app builds. Increase it whenever the
 /// tables or the word rules change, so older files are rebuilt.
@@ -223,7 +223,7 @@ pub fn supported(module: &ModuleDb) -> Result<bool> {
         .conn()
         .query_row("SELECT languageCode FROM module", [], |row| row.get(0))
         .optional()?;
-    Ok(module.kind() == super::integrity::ModuleKind::Bible && language.as_deref() == Some("grc"))
+    Ok(module.kind() == crate::core::integrity::manifest::ModuleKind::Bible && language.as_deref() == Some("grc"))
 }
 
 /// Writes the index of `module` into the empty database `target`.
@@ -518,8 +518,8 @@ fn remove_unused(folder: &Path, keep: &HashSet<&str>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrity::sidecars;
-    use crate::modules::trust::Trust;
+    use crate::core::integrity::manifest::sidecars;
+    use crate::core::integrity::trust::Trust;
 
     #[derive(serde::Deserialize)]
     struct Vectors {
@@ -542,7 +542,7 @@ mod tests {
     /// real TR words (test-vectors/search-forms/make-vectors.py).
     #[test]
     fn word_rules_match_the_test_vectors() {
-        let text = include_str!("../../test-vectors/search-forms/search-forms.json");
+        let text = include_str!("../../../test-vectors/search-forms/search-forms.json");
         let vectors: Vectors = serde_json::from_str(text).unwrap();
         assert!(vectors.words.len() >= 15);
         for case in &vectors.words {
@@ -576,8 +576,8 @@ mod tests {
                 "grc_scrivener-1.0.0.db",
                 &Trust::only(
                     &[
-                        crate::modules::keys::built_in_module_keys(),
-                        vec![crate::modules::keys::development_key()],
+                        crate::core::integrity::keys::built_in_module_keys(),
+                        vec![crate::core::integrity::keys::development_key()],
                     ]
                     .concat(),
                 ),

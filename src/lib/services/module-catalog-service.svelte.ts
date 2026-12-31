@@ -6,7 +6,7 @@ import {
 } from './module-folder-service.svelte';
 import { isCancelled, type Problem } from './module-messages';
 
-/** A module the catalog offers. Matches `OfferSummary` in src-tauri/src/modules/downloads.rs. */
+/** A module the catalog offers. Matches `OfferSummary` in src-tauri/src/commands/downloads.rs. */
 export interface Offer {
   id: string;
   version: string;

@@ -37,7 +37,7 @@ cargo test --release --lib   # a release build opens the bundled modules and ign
 - Change the module format only together with `bible-nav-modules`.
 - Commit or push only when the maintainer asks.
 - Never commit secrets or private keys. Release builds trust only the
-  maintainer's public keys (`src-tauri/src/modules/keys.rs`).
+  maintainer's public keys (`src-tauri/src/core/integrity/keys.rs`).
 - Prefer permissively licensed dependencies (MIT, Apache-2.0, BSD, Zlib,
   MIT-0), and fonts under the SIL Open Font License; check each licence
   before adding one.

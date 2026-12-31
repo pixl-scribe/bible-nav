@@ -14,8 +14,8 @@ use rusqlite::Connection;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use super::error::{ModuleError, Result};
-use super::integrity::Manifest;
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::manifest::Manifest;
 
 /// The spec's tree version, hashed into both roots.
 const TREE_VERSION: u32 = 1;

@@ -116,11 +116,13 @@ rest a few at a time (see "Reviews and known problems" in
 - **Module data:** Brown-Driver-Briggs has 149 pieces of Hebrew lost in its
   source, to be restored from the 1906 printing (a BDB 1.1.0); the ten
   duplicate Liddell and Scott entries are planned above.
-- **Code:** the module queries have grown into one large file, to be
-  split; two test helpers do the same job.
+- **Code:** two test helpers do the same job.
 
 ## Recently done
 
+- The Rust code reorganised by feature: the core, which knows nothing of
+  Tauri, apart from the app's commands, ready to become a library for the
+  planned MCP server; the module queries split by job.
 - Tauri updated to 2.13, with newer GTK libraries for Linux, which closes
   an open security alert and eight advisories; the app is a little
   smaller too.

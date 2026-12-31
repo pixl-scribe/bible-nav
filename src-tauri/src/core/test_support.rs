@@ -13,8 +13,8 @@ use flate2::read::GzDecoder;
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 
-use super::db::ModuleDb;
-use super::integrity::{key_id, sidecars, MANIFEST_TYPE};
+use crate::core::modules::db::ModuleDb;
+use crate::core::integrity::manifest::{key_id, sidecars, MANIFEST_TYPE};
 
 static FIXTURE: OnceLock<(TempDir, PathBuf)> = OnceLock::new();
 
@@ -144,8 +144,8 @@ pub fn sign_copy_as(
     let roots =
         rusqlite::Connection::open_with_flags(module, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
             .ok()
-            .and_then(|conn| super::text_tree::roots(&conn).ok())
-            .unwrap_or(super::text_tree::Roots {
+            .and_then(|conn| crate::core::integrity::text_tree::roots(&conn).ok())
+            .unwrap_or(crate::core::integrity::text_tree::Roots {
                 text: "0".repeat(64),
                 content: "0".repeat(64),
             });
@@ -160,7 +160,7 @@ pub fn sign_with_roots(
     format_version: i64,
     key: &SigningKey,
     edition: &str,
-    roots: &super::text_tree::Roots,
+    roots: &crate::core::integrity::text_tree::Roots,
 ) {
     let bytes = fs::read(module).expect("module");
     let sha256: String = Sha256::digest(&bytes)
@@ -237,7 +237,7 @@ pub fn write_lexicon(
             rusqlite::params![id, key, headword, body],
         )
         .expect("entry");
-        if super::lexicon::normalize_strong(key).as_deref() == Some(*key) {
+        if crate::core::lexicon::normalize_strong(key).as_deref() == Some(*key) {
             conn.execute(
                 "INSERT INTO lookups VALUES ('strong', ?1, ?2)",
                 rusqlite::params![key, id],
@@ -256,7 +256,7 @@ pub fn sign_lexicon(module: &Path, key: &SigningKey, change: impl FnOnce(&mut se
     let conn =
         rusqlite::Connection::open_with_flags(module, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
             .expect("lexicon");
-    let roots = super::lexicon_tree::roots(&conn).expect("roots");
+    let roots = crate::core::integrity::lexicon_tree::roots(&conn).expect("roots");
     let (id, version): (String, String) = conn
         .query_row("SELECT fetchId, version FROM module", [], |row| {
             Ok((row.get(0)?, row.get(1)?))

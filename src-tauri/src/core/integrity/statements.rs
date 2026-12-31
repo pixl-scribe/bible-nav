@@ -18,8 +18,8 @@ use ed25519_dalek::VerifyingKey;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use super::integrity::{key_id, signer};
-use super::problem::Problem;
+use crate::core::integrity::manifest::{key_id, signer};
+use crate::core::problem::Problem;
 
 /// The first field of every statement, so its signed bytes say what they are.
 pub const STATEMENT_TYPE: &str = "bible-nav key statement";
@@ -277,7 +277,7 @@ fn is_date(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::keys::{backup_keys, development_backup_key};
+    use crate::core::integrity::keys::{backup_keys, development_backup_key};
 
     /// The vectors are signed with the development backup key, which only
     /// development builds trust, so tests name it explicitly.

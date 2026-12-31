@@ -16,17 +16,17 @@ use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 use tauri_plugin_opener::OpenerExt;
 
-use super::catalog::{self, Availability, Offer};
-use super::download::{self, Web};
-use super::error::{ModuleError, Result};
-use super::folder::{
+use crate::core::catalog::{self, Availability, Offer};
+use crate::core::catalog::download::{self, Web};
+use crate::core::error::{ModuleError, Result};
+use crate::commands::folder::{
     load_folder, write_setting, FolderState, FolderStatus, Install, ModuleSummary,
     CATALOG_CHECKED_KEY,
 };
-use super::integrity::sidecars;
-use super::problem::Problem;
-use super::store::{compare_versions, FolderChoice};
-use super::{keys, statements, trust};
+use crate::core::integrity::manifest::sidecars;
+use crate::core::problem::Problem;
+use crate::core::modules::store::{compare_versions, FolderChoice};
+use crate::core::integrity::{keys, statements, trust};
 
 /// The event that reports a download's progress to the page.
 const PROGRESS_EVENT: &str = "module-download-progress";
@@ -199,7 +199,7 @@ fn summarize(offers: &[Offer], installed: &[ModuleSummary]) -> Vec<OfferSummary>
                 version: module.version.clone(),
                 name: module.name.clone().unwrap_or_else(|| module.id.clone()),
                 abbreviation: module.abbreviation.clone().unwrap_or_else(|| {
-                    super::queries::guess_abbreviation(module.name.as_deref().unwrap_or(&module.id))
+                    crate::core::bible::guess_abbreviation(module.name.as_deref().unwrap_or(&module.id))
                 }),
                 description: offer.entry.about.description.clone(),
                 language: offer.entry.about.language.clone(),
@@ -382,8 +382,8 @@ async fn reload<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrity::sidecars;
-    use crate::modules::test_support::{fixture_path, kjv_file_name, kjv_version};
+    use crate::core::integrity::manifest::sidecars;
+    use crate::core::test_support::{fixture_path, kjv_file_name, kjv_version};
 
     fn kjv_offer() -> Offer {
         let files = sidecars(&fixture_path());
@@ -451,7 +451,7 @@ mod tests {
     #[test]
     fn deleting_removes_the_module_and_its_manifest_files_only() {
         let dir = tempfile::tempdir().unwrap();
-        let module = crate::modules::test_support::copy_module(&fixture_path(), dir.path());
+        let module = crate::core::test_support::copy_module(&fixture_path(), dir.path());
         std::fs::write(dir.path().join("notes.txt"), "keep").unwrap();
         remove_module_files(&module).unwrap();
         let left: Vec<String> = std::fs::read_dir(dir.path())

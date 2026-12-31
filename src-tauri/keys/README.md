@@ -5,7 +5,7 @@ Key statements published by the maintainer, copied here from
 `bible-nav-keys-<sequence>.json` with its `.sig` file.
 
 Every statement here must also be listed in `BUILT_IN_STATEMENTS` in
-`src/modules/keys.rs`, with `include_bytes!`, so each release carries every
+`src/core/integrity/keys.rs`, with `include_bytes!`, so each release carries every
 statement known when it was built (a test fails until it is):
 
 ```rust

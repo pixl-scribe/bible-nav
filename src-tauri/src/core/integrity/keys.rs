@@ -99,7 +99,7 @@ pub fn development_key() -> VerifyingKey {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrity::key_id;
+    use crate::core::integrity::manifest::key_id;
 
     #[test]
     fn the_development_key_matches_the_generator() {

@@ -14,10 +14,10 @@ use std::sync::RwLock;
 
 use ed25519_dalek::VerifyingKey;
 
-use super::integrity::key_id;
-use super::keys;
-use super::problem::Problem;
-use super::statements::{self, Statement};
+use crate::core::integrity::manifest::key_id;
+use crate::core::integrity::keys;
+use crate::core::problem::Problem;
+use crate::core::integrity::statements::{self, Statement};
 
 #[derive(Debug, Clone, Default)]
 pub struct Trust {
@@ -169,7 +169,7 @@ pub fn set_current(trust: Trust) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrity::key_id;
+    use crate::core::integrity::manifest::key_id;
     use ed25519_dalek::SigningKey;
 
     fn key(seed: u8) -> SigningKey {
@@ -219,15 +219,15 @@ mod tests {
 
     #[test]
     fn a_manifest_signed_by_a_revoked_key_says_so() {
-        use crate::modules::test_support::{sign_copy, test_key};
+        use crate::core::test_support::{sign_copy, test_key};
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("tst-1.0.0.db");
         std::fs::write(&path, b"module bytes").unwrap();
         sign_copy(&path, "tst", "1.0.0", 2, &test_key());
         let check = |trust: &Trust| {
-            crate::modules::integrity::verify(
+            crate::core::integrity::manifest::verify(
                 &path,
-                &crate::modules::integrity::sidecars(&path),
+                &crate::core::integrity::manifest::sidecars(&path),
                 "tst-1.0.0.db",
                 trust,
                 &[2],
@@ -240,7 +240,7 @@ mod tests {
         let error = check(&revoked).unwrap_err();
         assert!(error.to_string().contains("revoked"), "{error}");
 
-        let manifest = std::fs::read(crate::modules::integrity::sidecars(&path).manifest).unwrap();
+        let manifest = std::fs::read(crate::core::integrity::manifest::sidecars(&path).manifest).unwrap();
         let kept = Trust::build(
             &[test_key().verifying_key()],
             &[statement(&[&test_key()], &[], &[&manifest])],
@@ -302,9 +302,9 @@ mod tests {
 
     #[test]
     fn a_statement_in_the_modules_folder_stops_the_bundled_kjv_opening() {
-        use crate::modules::db::ModuleDb;
-        use crate::modules::integrity::sidecars;
-        use crate::modules::test_support::{copy_module, fixture_path};
+        use crate::core::modules::db::ModuleDb;
+        use crate::core::integrity::manifest::sidecars;
+        use crate::core::test_support::{copy_module, fixture_path};
         use base64::Engine;
 
         let modules = tempfile::tempdir().unwrap();

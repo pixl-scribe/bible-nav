@@ -5,7 +5,7 @@
 use rusqlite::{Connection, OptionalExtension, Row};
 use serde::Serialize;
 
-use super::error::Result;
+use crate::core::error::Result;
 
 /// One lexicon entry, as the page shows it.
 #[derive(Debug, Clone, Serialize)]
@@ -96,11 +96,11 @@ pub fn normalize_strong(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::db::ModuleDb;
-    use crate::modules::error::ModuleError;
-    use crate::modules::integrity::{sidecars, ModuleKind};
-    use crate::modules::test_support::{sign_lexicon, test_key, write_lexicon};
-    use crate::modules::trust::Trust;
+    use crate::core::modules::db::ModuleDb;
+    use crate::core::error::ModuleError;
+    use crate::core::integrity::manifest::{sidecars, ModuleKind};
+    use crate::core::test_support::{sign_lexicon, test_key, write_lexicon};
+    use crate::core::integrity::trust::Trust;
     use std::path::{Path, PathBuf};
 
     /// Two entries; H1 links to H2. The headwords are alef-bet and bet,
@@ -125,7 +125,7 @@ mod tests {
         )
     }
 
-    fn open(path: &Path) -> crate::modules::error::Result<ModuleDb> {
+    fn open(path: &Path) -> crate::core::error::Result<ModuleDb> {
         ModuleDb::open_checked(
             path,
             &sidecars(path),
@@ -230,7 +230,7 @@ mod tests {
             .unwrap();
         let found: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
         let conn = rusqlite::Connection::open(&path).unwrap();
-        let roots = crate::modules::lexicon_tree::roots(&conn).unwrap();
+        let roots = crate::core::integrity::lexicon_tree::roots(&conn).unwrap();
         assert_eq!(found["keys"], roots.keys.as_str());
         assert_eq!(found["content"], roots.content.as_str());
     }
@@ -253,8 +253,8 @@ mod tests {
             "eng_strongs_grc-1.0.0.db",
             &Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),
@@ -297,8 +297,8 @@ mod tests {
             // development signature.
             &Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),
@@ -331,8 +331,8 @@ mod tests {
             "eng_middle_liddell-2.0.0.db",
             &Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),
@@ -395,8 +395,8 @@ mod tests {
             "eng_bdb-1.0.0.db",
             &Trust::only(
                 &[
-                    crate::modules::keys::built_in_module_keys(),
-                    vec![crate::modules::keys::development_key()],
+                    crate::core::integrity::keys::built_in_module_keys(),
+                    vec![crate::core::integrity::keys::development_key()],
                 ]
                 .concat(),
             ),

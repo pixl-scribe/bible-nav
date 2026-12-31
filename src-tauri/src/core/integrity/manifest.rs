@@ -20,9 +20,9 @@ use ed25519_dalek::{Signature, VerifyingKey};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use super::db::LEXICON_FORMAT_VERSION;
-use super::error::{ModuleError, Result};
-use super::trust::Trust;
+use crate::core::modules::db::LEXICON_FORMAT_VERSION;
+use crate::core::error::{ModuleError, Result};
+use crate::core::integrity::trust::Trust;
 
 /// The first field of every manifest, so its signed bytes say what they are.
 pub const MANIFEST_TYPE: &str = "bible-nav module manifest";
@@ -354,7 +354,7 @@ fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::test_support::{sign_copy, test_key};
+    use crate::core::test_support::{sign_copy, test_key};
     use ed25519_dalek::Signer;
 
     const FORMAT: i64 = 2;
@@ -519,13 +519,13 @@ mod tests {
 
     #[test]
     fn the_bundled_module_is_signed_with_the_development_key() {
-        let path = crate::modules::test_support::fixture_path();
+        let path = crate::core::test_support::fixture_path();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         verify(
             &path,
             &sidecars(&path),
             &name,
-            &crate::modules::trust::current(),
+            &crate::core::integrity::trust::current(),
             &[FORMAT],
         )
         .expect("the bundled KJV should match its manifest");
