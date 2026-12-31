@@ -4,6 +4,16 @@ What's planned for Bible Nav and its modules. There are no promised
 dates: text accuracy comes before speed of delivery. See
 [GOALS.md](GOALS.md) for the project's goals.
 
+## Now
+
+- **Small windows** (goal 8): every screen fully usable at 640 × 480 and
+  readable at the minimum size, 480 × 360, for tiling window managers,
+  old laptops and readers who zoom (rules in `docs/style-guide.md`,
+  "Layout"). Screen by screen, each narrow layout with a mockup first:
+  the reference picker (one column at a time), then the parallel pane,
+  the search row and tabs, the Modules and Settings dialogs, and the
+  lexicon and Notes tabs. The Modules dialog's Download tab is done.
+
 ## Later
 
 - **Test on Windows and macOS** before the first public release of the

@@ -162,6 +162,20 @@ isn't module data was written directly in code.
 
 ## Layout
 
+- **Every screen works in a small window** (decided 2026-12-30): fully
+  usable at 640 × 480, with everything reachable, nothing cut off and no
+  sideways scrolling; and still readable at the app's minimum size,
+  480 × 360 (`minWidth`/`minHeight` in `tauri.conf.json`), where reading
+  and searching work and complex screens may show less at once. *Why:
+  tiling window managers (Hyprland, Windows Snap, GNOME and KDE) put the
+  app in a half or a quarter of the screen beside a word processor or
+  notes; half of an old 1366 × 768 laptop's screen is about 680px wide
+  (goal 8); and a reader who zooms the interface gets the same narrow
+  layout.* Below about 700px wide, a screen with columns shows fewer at
+  once rather than shrinking them (the reference picker one column at a
+  time), the parallel pane takes the whole width while it's shown, rows
+  of controls wrap, and large dialogs fill the window. Each narrow layout
+  of a screen gets a mockup first, like any new screen.
 - **The logo** is a blackletter B with a compass needle through it (the
   maintainer's design), a nod to the early printed Bibles the app exists
   to preserve (`app-logo.svelte`). The B is always the primary colour.
@@ -281,4 +295,4 @@ isn't module data was written directly in code.
 - [ ] New tabs beside the one they came from.
 - [ ] Nothing offered that leads to an empty result.
 - [ ] Figures in IBM Plex Sans are lining and equal-width.
-- [ ] Tried in Night, Day and Paper, and at a narrow window width.
+- [ ] Tried in Night, Day and Paper, and at 640 × 480 and 480 × 360.
