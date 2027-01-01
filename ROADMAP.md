@@ -10,11 +10,11 @@ dates: text accuracy comes before speed of delivery. See
   readable at the minimum size, 480 × 360, for tiling window managers,
   old laptops and readers who zoom (rules in `docs/style-guide.md`,
   "Layout"; one narrow breakpoint, 900px). Screen by screen, each
-  narrow layout with a mockup first: the search row and tabs, the
-  Modules dialog, and the lexicon and Notes tabs. Done: the Modules
-  dialog's Download tab, the reference picker (one step at a time), the
-  parallel pane (sharing one space with the main text, as tabs), and
-  Settings (full window, sections as tabs).
+  narrow layout with a mockup first: the search row and tabs, and the
+  lexicon and Notes tabs. Done: the reference picker (one step at a
+  time), the parallel pane (sharing one space with the main text, as
+  tabs), Settings (full window, sections as tabs), and the Modules dialog
+  (full window).
 
 ## Later
 

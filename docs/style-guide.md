@@ -189,7 +189,9 @@ isn't module data was written directly in code.
     (a drop-down to be weighed if more sections come) and each setting's
     name above its choices, which wrap;
   - the Parallel button shows only its icon;
-  - rows of controls wrap, and large dialogs fill the window.
+  - rows of controls wrap; screens the reader works in (the reference
+    picker, Settings, Modules) fill the window, while messages (About,
+    confirmations) stay centred cards, which already fit.
 
   Each narrow layout of a screen gets a mockup first, like any new
   screen. These sizes are CSS pixels: a desktop's text scaling zooms the
