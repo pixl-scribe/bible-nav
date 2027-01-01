@@ -75,7 +75,16 @@ protect the text are written once, in the core.*
   changes it behind the page's back. It's off until the reader turns it
   on in Settings, accepts local connections only, and needs a secret
   token. *Why: any program on the computer could try to drive the app.*
-- **Read-only.** No tool changes, downloads or deletes anything.
+- **Read or navigate, nothing else** (decided 2027-01-01, maintainer).
+  A headless tool only reads; app control may also navigate (open the
+  app, go to a place, run a search, open a text or a lexicon tab). No
+  tool, headless or app control, ever downloads, deletes, moves or
+  changes a module, changes the modules folder, or changes a setting,
+  app control's own switch included. A tool that would need any of these
+  isn't added. *Why: an assistant can be misled by what it reads, or
+  driven by someone else's words; the worst it can then do is show the
+  reader the wrong page, never change their copy of the Scriptures or
+  the app.*
 - **Every passage carries its provenance:** its reference, module,
   version and licence, and whether it passed its checks. *Why: an
   assistant's own words must never be taken for Scripture's.*

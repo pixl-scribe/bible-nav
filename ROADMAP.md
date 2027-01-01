@@ -38,13 +38,21 @@ dates: text accuracy comes before speed of delivery. See
   help for readers who can't use a mouse or keyboard. Each thing a reader
   can do becomes one action that its button, its shortcut and an
   assistant all use. Off until the reader turns it on in Settings, and
-  open only to programs on the same computer.
+  open only to programs on the same computer. An assistant may also open
+  the app when it's closed, at a place or a search, and then control it
+  (the maintainer's choice): so the assistant starts one program,
+  `bible-nav-mcp`, which always answers the headless tools and, when the
+  reader has allowed it, starts the app or reaches the open one and
+  passes it the actions, handing it a fresh secret at start. The first
+  step can be just "open the app here", before tools that read what's on
+  screen.
 - **Select verses and print them.**
 - **More modules**: the Geneva Bible (1599).
 - **Search the KJV by Strong's number**, to see every English word the KJV
   uses for a Greek or Hebrew word.
-- **More word searches**: words from the same root, and words with the same
-  grammar.
+- **More word searches**: words from the same root, and a word with a
+  given grammar, such as every use of μαρτυρέω in the third person
+  singular (for assistants too).
 - **Translations checked by native speakers:** German, Spanish, French,
   Russian, Japanese, Korean and Simplified Chinese have AI-drafted
   translations, offered only in development builds until someone who
