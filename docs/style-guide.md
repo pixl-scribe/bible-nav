@@ -197,7 +197,8 @@ isn't module data was written directly in code.
   space to drag the window by (double-click maximises), then Modules,
   Settings and About, and square minimise, maximise and close buttons
   (close has the same quiet hover as the other buttons, not red). Window buttons are left out under a tiling
-  window manager. Invisible edges 5px deep (corners 12px) resize the
+  window manager, and the drag space shrinks to 16px there (48px
+  elsewhere), leaving the room to the tabs. Invisible edges 5px deep (corners 12px) resize the
   window (`window-edges.svelte`), since Linux desktops give a frameless
   window none. Settings offers "Use the system title bar" instead.
 - **The search tabs** run along the top. The open tab joins the search
@@ -212,8 +213,8 @@ isn't module data was written directly in code.
 - **Every tab has a menu** (`tab-menu.svelte`; right-click, the
   Menu key or Shift+F10): Close, Close others, Close tabs to the right
   (left in a right-to-left interface), and for parallel tabs Close all;
-  a middle click closes the tab. The only search can’t be closed (its ×
-  and Close are dimmed).
+  a middle click closes the tab. The only search can’t be closed (it has
+  no ×, leaving its label the room, and Close is dimmed).
 - **The search block is one row:** the search box, then the place control
   (‹ Genesis 2:1 ▾ ›, which opens the reference picker), then Parallel. The
   reference picker is therefore always in the same place, top right, in

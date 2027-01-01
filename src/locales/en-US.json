@@ -8,7 +8,6 @@
   "search-tabs.label": "Searches",
   "search-tabs.new": "New Search",
   "search-tabs.close": "Close {label}",
-  "search-tabs.close-last": "The only search can’t be closed",
   "bible-text.search": "Search",
   "autocomplete.book": "Book",
   "autocomplete.word": "Word",

@@ -154,7 +154,10 @@
               aria-controls="search-panel-{tab.id}"
               aria-haspopup="menu"
               aria-keyshortcuts="Shift+F10"
-              class="flex h-full cursor-pointer items-center ps-3.5 pe-1"
+              class={[
+                'flex h-full cursor-pointer items-center ps-3.5',
+                lone ? 'pe-3.5' : 'pe-1',
+              ]}
               data-full-label={label(tab.label)}
               onclick={() => searches.select(tab.id)}
               onkeydown={(event) => onTabKey(event, tab.id)}
@@ -165,25 +168,21 @@
                   >{abbreviationOf(tab.moduleId)}</span
                 >{/if}</button
             >
-            <!-- The only search can't be closed: it would just be replaced
-                 by a new one. Dimmed, not hidden, so the tab keeps its shape. -->
-            <button
-              type="button"
-              class={[
-                'btn btn-ghost btn-xs btn-square me-1.5',
-                lone && 'cursor-default opacity-40',
-              ]}
-              aria-label={$_('search-tabs.close', {
-                values: { label: label(tab.label) },
-              })}
-              aria-disabled={lone}
-              data-tip={lone ? $_('search-tabs.close-last') : undefined}
-              onclick={() => {
-                if (!lone) searches.close(tab.id);
-              }}
-            >
-              <X size={14} />
-            </button>
+            <!-- The only search can't be closed (it would just be replaced
+                 by a new one), so it has no close button: in a narrow
+                 window the room goes to its label. -->
+            {#if !lone}
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square me-1.5"
+                aria-label={$_('search-tabs.close', {
+                  values: { label: label(tab.label) },
+                })}
+                onclick={() => searches.close(tab.id)}
+              >
+                <X size={14} />
+              </button>
+            {/if}
           </div>
         {/each}
       </TabScroller>
@@ -235,7 +234,13 @@
         {/if}
       </div>
       <TipTooltip root={newSearchGroup} placement="bottom" />
-      <div class="min-w-12 flex-1" data-tauri-drag-region></div>
+      <!-- Room to drag the window by, kept even when tabs crowd the bar;
+           a tiling window manager places windows itself, so there it
+           gives the room to the tabs. -->
+      <div
+        class={['flex-1', windowFrame.tiling ? 'min-w-4' : 'min-w-12']}
+        data-tauri-drag-region
+      ></div>
       <AppActions />
     </div>
     <div class="flex min-h-0 flex-1 bg-base-100">
