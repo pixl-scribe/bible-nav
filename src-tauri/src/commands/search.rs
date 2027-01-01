@@ -5,11 +5,11 @@
 use tauri::{AppHandle, Runtime, State};
 
 use super::{run, run_indexed};
-use crate::core::bible::{IndexedVerse, VerseRow};
-use crate::core::error::Result;
-use crate::core::modules::registry::ModuleRegistry;
-use crate::core::search::full_text::{self, WordSuggestion};
-use crate::core::search::word_search;
+use bible_nav_core::bible::{IndexedVerse, VerseRow};
+use bible_nav_core::error::Result;
+use bible_nav_core::modules::registry::ModuleRegistry;
+use bible_nav_core::search::full_text::{self, WordSuggestion};
+use bible_nav_core::search::word_search;
 
 /// Every verse matching a word search, in Bible order (see `search`).
 #[tauri::command]

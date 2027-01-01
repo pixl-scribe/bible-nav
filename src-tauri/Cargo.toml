@@ -5,6 +5,7 @@ description = "A Tauri App"
 authors = ["you"]
 edition = "2021"
 license = "MIT-0"
+publish = false
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -19,24 +20,15 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+# The core: opening, checking and reading modules (crates/core).
+bible-nav-core = { path = "../crates/core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { workspace = true }
+serde_json = { workspace = true }
 tauri-plugin-store = "2.4.3"
-flate2 = "1.1.9"
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { workspace = true }
 tauri-plugin-dialog = "2"
-ed25519-dalek = "3"
-sha2 = "0.11"
-base64 = "0.22"
-# Unicode decomposition (NFD), to take accents and breathings off Greek words
-# for the search index; MIT or Apache-2.0.
-unicode-normalization = "0.1"
-# HTTP for the module catalog and downloads, only when the reader asks. TLS in
-# pure Rust with bundled root certificates; no automatic gzip decoding (the
-# .db.gz downloads are unpacked by flate2 after they're checked).
-ureq = { version = "3.5", default-features = false, features = ["rustls"] }
 
 # Only one copy of the app runs at a time: a second start (a double-click on
 # the taskbar icon) brings the open window forward and exits, instead of
@@ -45,23 +37,7 @@ ureq = { version = "3.5", default-features = false, features = ["rustls"] }
 tauri-plugin-single-instance = "2.5.5"
 
 [dev-dependencies]
-tempfile = "3"
+bible-nav-core = { path = "../crates/core", features = ["test-support"] }
+tempfile = { workspace = true }
 
-# Development builds check every module's SHA-256 too. Optimizing just these
-# crates keeps that fast without slowing down every build.
-[profile.dev.package.sha2]
-opt-level = 3
-
-[profile.dev.package.ed25519-dalek]
-opt-level = 3
-
-[profile.dev.package.curve25519-dalek]
-opt-level = 3
-
-# Release builds leave out the symbol table (function names), about a third
-# of the Linux binary; it matters little for a Rust panic, whose message keeps
-# its file and line. Keep the unstripped build of each release, so addresses
-# in a crash report can still be turned into names (addr2line). Windows keeps
-# its names in a separate .pdb, so this changes only Linux and macOS.
-[profile.release]
-strip = true
+# The build profiles are in the workspace's Cargo.toml, one folder up.

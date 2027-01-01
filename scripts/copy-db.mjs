@@ -5,7 +5,7 @@
  * app can see it's already installed without unpacking it, plus its signed
  * manifest (<id>-<version>.manifest.json and .manifest.sig), which the app
  * checks before opening the module. Each bundled module is pinned in
- * src-tauri/src/core/integrity/pins.rs.
+ * crates/core/src/integrity/pins.rs.
  *
  * Every module is checked before anything is changed: its export must be the
  * file its manifest names, with the same size and SHA-256. A bundled .db.gz
@@ -45,8 +45,8 @@ const modulesRepo = join(app, '..', 'bible-nav-modules');
 const exportsDir = join(modulesRepo, 'exports');
 const statementsDir = join(modulesRepo, 'keys', 'statements');
 const resources = join(app, 'src-tauri', 'resources');
-const builtInKeys = join(app, 'src-tauri', 'keys');
-const target = join(app, 'src-tauri', 'target');
+const builtInKeys = join(app, 'crates', 'core', 'keys');
+const target = join(app, 'target');
 
 function fail(message) {
   console.error(`copy-db: ${message}`);
@@ -177,7 +177,7 @@ for (const { id, name, db, manifest, sig, sha256 } of modules) {
 }
 
 // 3. Key statements published in bible-nav-modules are built into the app
-// (src-tauri/keys, listed in BUILT_IN_STATEMENTS in keys.rs).
+// (crates/core/keys, listed in BUILT_IN_STATEMENTS in keys.rs).
 if (existsSync(statementsDir)) {
   for (const file of readdirSync(statementsDir).sort()) {
     if (!/^bible-nav-keys-.*\.json$/.test(file)) continue;

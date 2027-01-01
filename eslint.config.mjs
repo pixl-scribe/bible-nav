@@ -11,6 +11,8 @@ export default tseslint.config(
   {
     ignores: [
       'src-tauri/',
+      'crates/',
+      'target/',
       'node_modules/',
       'dist/',
       'static/',

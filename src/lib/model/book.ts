@@ -1,4 +1,4 @@
-/** A book of the module. Matches `Book` in src-tauri/src/core/bible/info.rs. */
+/** A book of the module. Matches `Book` in crates/core/src/bible/info.rs. */
 export interface Book {
   id: number;
   testamentCode: string | null;

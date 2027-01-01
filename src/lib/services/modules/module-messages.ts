@@ -5,7 +5,7 @@
  * so the page can show it smaller.
  */
 
-/** A problem from Rust. Matches `Problem` in src-tauri/src/core/problem.rs. */
+/** A problem from Rust. Matches `Problem` in crates/core/src/problem.rs. */
 export interface Problem {
   key: string;
   values: Record<string, string>;

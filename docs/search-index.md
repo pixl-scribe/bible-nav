@@ -7,8 +7,8 @@ own word data, the first time that Bible is searched. This keeps module
 downloads and the app small (the Scrivener TR is about 3.5 MB compressed
 either way), and leaves each signed module exactly as published.
 
-The code is `src-tauri/src/core/search/index.rs` (building and storing)
-and `src-tauri/src/core/search/word_search.rs` (searching).
+The code is `crates/core/src/search/index.rs` (building and storing)
+and `crates/core/src/search/word_search.rs` (searching).
 
 ## What an index is built from
 
@@ -47,7 +47,7 @@ lower case, a grave accent counted as acute, final sigma as sigma (NFC).
 So ἤ (or), ἡ (the) and ἦ (truly) stay apart, and ἢ is ἤ.
 
 Test cases, worked out independently in Python from real TR words, are in
-`src-tauri/test-vectors/search-forms/` (`make-vectors.py` writes them).
+`crates/core/test-vectors/search-forms/` (`make-vectors.py` writes them).
 
 ## The index
 

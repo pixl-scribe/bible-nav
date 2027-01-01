@@ -28,8 +28,9 @@ export default defineConfig(async () => ({
         }
       : undefined,
     watch: {
-      // 3. tell Vite to ignore watching `src-tauri`
-      ignored: ['**/src-tauri/**'],
+      // 3. tell Vite to ignore watching the Rust side (`src-tauri`, the
+      //    core crate in `crates`, and Cargo's `target` build folder)
+      ignored: ['**/src-tauri/**', '**/crates/**', '**/target/**'],
     },
   },
 }));

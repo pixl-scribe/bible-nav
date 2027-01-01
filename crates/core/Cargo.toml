@@ -1,0 +1,35 @@
+[package]
+name = "bible-nav-core"
+version = "0.1.0"
+description = "Opens, checks and reads Bible Nav modules: the part every interface shares"
+edition = "2021"
+license = "MIT-0"
+publish = false
+
+[lib]
+name = "bible_nav_core"
+
+[features]
+# The helpers in test_support.rs, for the app's own tests (its
+# dev-dependency switches this on). Never part of a normal build.
+test-support = ["dep:tempfile"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+rusqlite = { workspace = true }
+flate2 = "1.1.9"
+ed25519-dalek = "3"
+sha2 = "0.11"
+base64 = "0.22"
+# Unicode decomposition (NFD), to take accents and breathings off Greek words
+# for the search index; MIT or Apache-2.0.
+unicode-normalization = "0.1"
+# HTTP for the module catalog and downloads, only when the reader asks. TLS in
+# pure Rust with bundled root certificates; no automatic gzip decoding (the
+# .db.gz downloads are unpacked by flate2 after they're checked).
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+tempfile = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

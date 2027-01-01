@@ -1,6 +1,6 @@
 import bookCodes from '$lib/assets/osis-to-usx-book-codes.yaml';
 
-/** A verse or range of verses by sid. Matches `RefRange` in src-tauri/src/core/bible/references.rs. */
+/** A verse or range of verses by sid. Matches `RefRange` in crates/core/src/bible/references.rs. */
 export interface RefRange {
   from: string;
   to?: string;

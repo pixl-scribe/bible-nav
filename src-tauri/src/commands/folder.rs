@@ -16,12 +16,12 @@ use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_store::StoreExt;
 
-use crate::core::modules::registry::ModuleRegistry;
-use crate::core::search::index::SearchIndexes;
-use crate::core::error::{ModuleError, Result};
-use crate::core::problem::Problem;
-use crate::core::modules::store::{self, FolderChoice, InstallOutcome};
-use crate::core::integrity::trust;
+use bible_nav_core::modules::registry::ModuleRegistry;
+use bible_nav_core::search::index::SearchIndexes;
+use bible_nav_core::error::{ModuleError, Result};
+use bible_nav_core::problem::Problem;
+use bible_nav_core::modules::store::{self, FolderChoice, InstallOutcome};
+use bible_nav_core::integrity::trust;
 
 /// Settings kept in the app's own (hidden) data folder. Only the modules
 /// themselves live in the visible folder.

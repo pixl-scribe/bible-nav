@@ -3,9 +3,9 @@
 use tauri::State;
 
 use super::{run, run_kind};
-use crate::core::bible::{self, Book, BookOutline, IndexedVerse, ModuleInfo, RefRange, VerseRow};
-use crate::core::error::Result;
-use crate::core::modules::registry::ModuleRegistry;
+use bible_nav_core::bible::{self, Book, BookOutline, IndexedVerse, ModuleInfo, RefRange, VerseRow};
+use bible_nav_core::error::Result;
+use bible_nav_core::modules::registry::ModuleRegistry;
 
 #[tauri::command]
 pub async fn module_info(

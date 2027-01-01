@@ -35,7 +35,7 @@ npm run copy-db      # copy and compress default kjv sqlite DB to resources fold
 NO_STRIP=true npm run tauri build
 ```
 
-The compiled executable can be found in `src-tauri/target/release`
+The compiled executable can be found in `target/release`
 
 ## Run Steps
 

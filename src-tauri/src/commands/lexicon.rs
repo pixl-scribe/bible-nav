@@ -3,10 +3,10 @@
 use tauri::State;
 
 use super::run_kind;
-use crate::core::error::{ModuleError, Result};
-use crate::core::integrity::manifest::ModuleKind;
-use crate::core::lexicon::{self, LexiconEntry};
-use crate::core::modules::registry::ModuleRegistry;
+use bible_nav_core::error::{ModuleError, Result};
+use bible_nav_core::integrity::manifest::ModuleKind;
+use bible_nav_core::lexicon::{self, LexiconEntry};
+use bible_nav_core::modules::registry::ModuleRegistry;
 
 /// The entries of a lexicon that a Strong's number or lemma leads to.
 /// `kind` is "strong" or "lemma". A Strong's number may be written as the

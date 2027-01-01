@@ -1,6 +1,6 @@
 /**
  * One book's chapters, from the `book_outline` command: `verses[0]` is how
- * many verses chapter 1 has, and so on. Matches `BookOutline` in src-tauri/src/core/bible/info.rs.
+ * many verses chapter 1 has, and so on. Matches `BookOutline` in crates/core/src/bible/info.rs.
  */
 export interface BookOutline {
   code: string;

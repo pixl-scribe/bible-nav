@@ -57,8 +57,8 @@ app is built by, each with its reason.
   project; the module format is shared by both, so a change to it needs
   both projects changed together.
 - Before sending a change, run `npm run check`, `npm run lint` and
-  `npm test`, and in `src-tauri`, `cargo clippy --all-targets` and
-  `cargo test`.
+  `npm test`, and `cargo clippy --workspace --all-targets` and
+  `cargo test --workspace`.
 - Every piece of text the app shows goes through the translation files,
   never written directly in a component.
 - Keep dependencies few and small, and measure what a change costs in app

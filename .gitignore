@@ -1,5 +1,7 @@
 .DS_Store
 node_modules
+# Cargo's build folder for the Rust workspace
+/target
 /build
 /.svelte-kit
 /package

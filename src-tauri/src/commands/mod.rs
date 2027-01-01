@@ -26,10 +26,10 @@ pub mod search;
 use rusqlite::Connection;
 use tauri::{AppHandle, Manager, Runtime};
 
-use crate::core::error::{ModuleError, Result};
-use crate::core::integrity::manifest::ModuleKind;
-use crate::core::modules::registry::ModuleRegistry;
-use crate::core::search::index::{self, SearchIndexes};
+use bible_nav_core::error::{ModuleError, Result};
+use bible_nav_core::integrity::manifest::ModuleKind;
+use bible_nav_core::modules::registry::ModuleRegistry;
+use bible_nav_core::search::index::{self, SearchIndexes};
 
 /// Runs a query on a background thread, so a slow query never freezes the
 /// window. `query` is a closure: a function value, like an arrow function in
@@ -122,8 +122,8 @@ fn kind_name(kind: ModuleKind) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core::bible;
-    use crate::core::test_support::fixture_path;
+    use bible_nav_core::bible;
+    use bible_nav_core::test_support::fixture_path;
 
     #[test]
     fn queries_run_through_the_registry() {

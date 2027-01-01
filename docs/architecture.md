@@ -24,11 +24,10 @@ assistants through MCP as planned (goal 11 in [GOALS.md](../GOALS.md)).
 
 1. **Core.** Opening and checking modules, pins, queries, search,
    lexicons and reference parsing: plain Rust functions that know nothing
-   of Tauri or MCP. Today the core lives in `src-tauri/src/core/`,
-   beside the Tauri commands in `src-tauri/src/commands/` (see "Where Rust
-   code goes" below); it moves to a library crate of its own before the
-   first other interface is built, so that one needn't carry Tauri and the
-   web engine.
+   of Tauri or MCP. The core is a library crate of its own,
+   `bible-nav-core` in `crates/core/` (see "Where Rust code goes" below),
+   so that an interface other than the app needn't carry Tauri and the web
+   engine.
 2. **Adapters,** one per interface. Each owns its own request and
    response models, checks and translates requests into the core's
    models, and shapes the core's answers for its interface. Adapters hold
@@ -96,21 +95,19 @@ protect the text are written once, in the core.*
 
 ## Where Rust code goes
 
-`src-tauri/src/` follows the layers above: the core in `core/`, the Tauri
-adapter in `commands/`.
+The Rust side is a Cargo workspace (`Cargo.toml` at the top of the
+repository), one crate per layer above, sharing one `Cargo.lock` and one
+`target/` folder. No crate is published to crates.io (`publish = false`):
+a crate here is just a part of the app that the compiler builds on its
+own, and a dependency names it by its folder.
 
 ```
-src-tauri/src/
-  lib.rs, main.rs    registers the commands and the state they share
-  window_frame.rs    the app's own title bar (Tauri only)
-  commands/          the Tauri adapter
-    mod.rs             runs queries on a background thread (run, run_kind, run_indexed)
-    bible.rs           books, chapters, references, notes
-    lexicon.rs         lexicon entries
-    search.rs          word searches and suggestions
-    folder.rs          the modules folder, and loading it at startup
-    downloads.rs       the catalog, downloads and deletions
-  core/              knows nothing of Tauri
+Cargo.toml           the workspace: its crates, shared versions, build profiles
+crates/core/         bible-nav-core, the core: knows nothing of Tauri
+  keys/                the maintainer's published key statements, built in
+  test-vectors/        shared test cases (key statements, search forms)
+  src/
+    lib.rs             lists the core's parts
     integrity/         everything that protects the text: manifest.rs (signed
                        manifests), keys.rs, statements.rs, trust.rs, pins.rs,
                        text_tree.rs, lexicon_tree.rs
@@ -121,25 +118,42 @@ src-tauri/src/
     search/            full_text.rs, index.rs (Greek search indexes), word_search.rs
     catalog/           the catalog of modules to download, and download.rs
     error.rs, problem.rs
-    test_support.rs    helpers for tests
+    test_support.rs    helpers for tests (also the app's, by the
+                       `test-support` feature)
+src-tauri/           bible-nav, the app: the Tauri adapter
+  resources/           the bundled modules
+  src/
+    lib.rs, main.rs    registers the commands and the state they share
+  window_frame.rs    the app's own title bar (Tauri only)
+  commands/          the Tauri adapter
+    mod.rs             runs queries on a background thread (run, run_kind, run_indexed)
+    bible.rs           books, chapters, references, notes
+    lexicon.rs         lexicon entries
+    search.rs          word searches and suggestions
+    folder.rs          the modules folder, and loading it at startup
+    downloads.rs       the catalog, downloads and deletions
 ```
+
+The planned MCP server joins as `crates/mcp/`, a small program of its own
+that depends on the core and not on Tauri.
 
 - **Group by feature, not by kind.** A feature's types, queries and tests
   live together in its own folder (or one file while it's small), never
   spread across `models/`, `services/` and `controllers/` folders. *Why:
   a change to one feature stays in one place, and its folder shows all of
   it.*
-- **`core/` never uses Tauri.** It doesn't import `tauri`, its plugins or
-  the page's types, and it works with plain paths and values, so every part
-  can be tested without the app. *Why: the core is shared by every
-  interface (the MCP server next), and moves into a library crate of its
-  own.*
-- **`commands/` holds only the adapter:** thin `#[tauri::command]`
+- **The core never uses Tauri.** Tauri isn't among its dependencies, so
+  the compiler refuses any use of it; it doesn't know the page's types
+  either, and it works with plain paths and values, so every part can be
+  tested without the app (`cargo test -p bible-nav-core`). *Why: the core
+  is shared by every interface (the MCP server next), and each should carry
+  only what it needs.*
+- **`src-tauri/src/commands/` holds only the adapter:** thin `#[tauri::command]`
   functions and Tauri's own work (app paths, the settings store, the folder
   picker, progress events, background threads). No SQL and no checks: a
   command asks the core and returns its answer. It's the only folder,
   besides `lib.rs` and `window_frame.rs`, that uses Tauri.
-- **Everything that protects the text is in `core/integrity/`.** A change
+- **Everything that protects the text is in the core's `integrity/`.** A change
   there is always reviewed as one (see "Reviews and known problems").
 - **Answers:** a command sends the core's own type when it is what the
   page needs (`VerseRow`, `ChapterText`); when an interface needs another
@@ -150,9 +164,9 @@ src-tauri/src/
   A file that grows past a few hundred lines, or does several jobs, is
   split by job, as `bible/` was.
 - **Tests sit beside the code** in a `#[cfg(test)] mod tests`, or in a
-  folder's `tests.rs`; shared helpers are in `core/test_support.rs`.
-- **A new feature:** its core code in a new folder (or file) in `core/`,
-  its commands in `commands/<feature>.rs`, each command listed in
+  folder's `tests.rs`; shared helpers are in the core's `test_support.rs`.
+- **A new feature:** its core code in a new folder (or file) in
+  `crates/core/src/`, its commands in `src-tauri/src/commands/<feature>.rs`, each command listed in
   `lib.rs`'s `generate_handler!`, and its page side in
   `services/modules/module-db-service.svelte.ts` or a service of its own
   (see "Where page code goes").
@@ -167,7 +181,7 @@ src-tauri/src/
 - **Check before opening.** A module is opened only after its signed
   manifest checks out: a trusted signature, the file's size and SHA-256, a
   known format, and its text roots computed by the app itself
-  (`core/integrity/`: `manifest.rs`, `text_tree.rs`, `pins.rs`; the public
+  (the core's `integrity/`: `manifest.rs`, `text_tree.rs`, `pins.rs`; the public
   spec is `bible-nav-modules/docs/integrity-spec.md`). The bundled texts are pinned
   to the exact text they must hold, and the bundled Strong's dictionaries
   to their exact entries. *Why: preservation; a damaged or
@@ -177,7 +191,7 @@ src-tauri/src/
 - **Bind every SQL parameter**, and quote search words before they reach
   FTS5, so nothing typed is ever read as query syntax.
 - **No English in Rust.** Problems and errors go to the page as message
-  keys with values (`core/problem.rs`: `{key, values, detail}`); the page
+  keys with values (`crates/core/src/problem.rs`: `{key, values, detail}`); the page
   translates them. `detail` is technical English shown small, never the
   message itself.
 - **Derived data is never trusted for text.** Search indexes (spec:
@@ -188,8 +202,8 @@ src-tauri/src/
   size, and measured. Explain anything non-obvious in Rust (ownership,
   traits, Tauri state) in a short comment: not every contributor knows Rust
   well.
-- Run `cargo clippy --all-targets` (clean) and `cargo test`; also
-  `cargo test --release`, which proves a release build opens the bundled
+- Run `cargo clippy --workspace --all-targets` (clean) and
+  `cargo test --workspace`; also `cargo test --workspace --release`, which proves a release build opens the bundled
   modules and ignores development keys.
 
 ## Where page code goes
@@ -278,11 +292,12 @@ vulnerability is in [SECURITY.md](../SECURITY.md).
 - **Security advisories: as soon as they're known.** A fix for a
   vulnerability that affects the app isn't held for the routine.
 - **Monthly: audit.** `npm audit` in both repositories, and `cargo audit`
-  (RustSec's advisory database) in `src-tauri/`. Fix what affects us.
+  (RustSec's advisory database) at the top of this repository, where the
+  workspace's `Cargo.lock` is. Fix what affects us.
 - **Quarterly: update.** Everything else within its current major
   versions, then the full checks (`npm run check`, `npm run lint`,
-  `npm test`, `cargo clippy --all-targets`, `cargo test`, and
-  `cargo test --release`) and a look at the running app.
+  `npm test`, `cargo clippy --workspace --all-targets`,
+  `cargo test --workspace`, and `cargo test --workspace --release`) and a look at the running app.
 - **Major versions** (Tauri, Svelte, SvelteKit, Vite...) deliberately, each
   as its own piece of work.
 - **Overrides** in `package.json` force a fixed version of a package that
@@ -354,7 +369,7 @@ problems" in [ROADMAP.md](../ROADMAP.md).
 - The format is shared with `bible-nav-modules`: change it on both sides
   together, never one.
 - Release builds trust only the maintainer's keys
-  (`core/integrity/keys.rs`, kept in one place so a fork can use its own).
+  (`crates/core/src/integrity/keys.rs`, kept in one place so a fork can use its own).
 
 ## Original-language words
 

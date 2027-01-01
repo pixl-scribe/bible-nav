@@ -1,7 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 
 mod commands;
-mod core;
 mod window_frame;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -31,11 +30,11 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         // Modules are opened into this registry by Rust code only. The page
-        // reads them through the commands below. See src/core/ and src/commands/.
-        .manage(core::modules::registry::ModuleRegistry::default())
+        // reads them through the commands below. See crates/core/ and src/commands/.
+        .manage(bible_nav_core::modules::registry::ModuleRegistry::default())
         .manage(commands::folder::FolderState::default())
         .manage(commands::downloads::CatalogState::default())
-        .manage(core::search::index::SearchIndexes::default())
+        .manage(bible_nav_core::search::index::SearchIndexes::default())
         .invoke_handler(tauri::generate_handler![
             commands::bible::module_info,
             commands::lexicon::lexicon_lookup,

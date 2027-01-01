@@ -25,10 +25,10 @@ npm run pseudolocale    # regenerate src/locales/en-XA.json after changing en-US
 npm run copy-db         # bundle a module built by bible-nav-modules into src-tauri/resources/
 NO_STRIP=true npm run tauri build
 
-cd src-tauri
-cargo clippy --all-targets
-cargo test --lib
-cargo test --release --lib   # a release build opens the bundled modules and ignores development keys
+# Rust, from this folder (a Cargo workspace: crates/core and src-tauri)
+cargo clippy --workspace --all-targets
+cargo test --workspace --lib
+cargo test --workspace --release --lib   # a release build opens the bundled modules and ignores development keys
 ```
 
 ## Working rules
@@ -37,7 +37,7 @@ cargo test --release --lib   # a release build opens the bundled modules and ign
 - Change the module format only together with `bible-nav-modules`.
 - Commit or push only when the maintainer asks.
 - Never commit secrets or private keys. Release builds trust only the
-  maintainer's public keys (`src-tauri/src/core/integrity/keys.rs`).
+  maintainer's public keys (`crates/core/src/integrity/keys.rs`).
 - Prefer permissively licensed dependencies (MIT, Apache-2.0, BSD, Zlib,
   MIT-0), and fonts under the SIL Open Font License; check each licence
   before adding one.
