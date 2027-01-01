@@ -8,10 +8,11 @@ use super::rows::{attach_headings, verse_from_row, VerseRow, VERSE_COLUMNS};
 use crate::error::{ModuleError, Result};
 
 /// A verse or a range of verses, given by sids such as "JHN 3:16".
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RefRange {
     pub from: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub to: Option<String>,
 }
 

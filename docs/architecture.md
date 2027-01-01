@@ -105,7 +105,7 @@ own, and a dependency names it by its folder.
 Cargo.toml           the workspace: its crates, shared versions, build profiles
 crates/core/         bible-nav-core, the core: knows nothing of Tauri
   keys/                the maintainer's published key statements, built in
-  test-vectors/        shared test cases (key statements, search forms)
+  test-vectors/        test cases (key statements, search forms, references)
   src/
     lib.rs             lists the core's parts
     integrity/         everything that protects the text: manifest.rs (signed
@@ -115,6 +115,8 @@ crates/core/         bible-nav-core, the core: knows nothing of Tauri
                        (the visible folder), registry.rs (the modules open now)
     bible/             Bible queries: rows, info, chapters, references, notes
     lexicon.rs         lexicon queries
+    reference/         reading references as typed ("John 3:16"): the parser,
+                       book names, and the KJV's verse counts
     search/            full_text.rs, index.rs (Greek search indexes), word_search.rs
     catalog/           the catalog of modules to download, and download.rs
     error.rs, problem.rs
