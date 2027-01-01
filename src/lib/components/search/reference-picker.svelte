@@ -62,10 +62,9 @@
   let box = $state<HTMLElement>();
   /** Where the reader is: outlined in each column. */
   let here = $state<Place>({ book: '', chapter: 0, verse: 0 });
-  /** What's chosen: filled in. No verse is chosen once anything changes. */
+  /** The book and chapter chosen: the ones whose chapters and verses show. */
   let book = $state('');
   let chapter = $state(1);
-  let verse = $state<number | undefined>();
   /** The cell in each column that Tab lands on. */
   let stops = $state<Record<Column, string>>({
     book: '',
@@ -158,7 +157,6 @@
     here = parse(service.topSid ?? service.browseSid);
     book = here.book;
     chapter = here.chapter;
-    verse = here.verse;
     stops = {
       book: here.book,
       chapter: String(here.chapter),
@@ -187,7 +185,6 @@
     const n = firstChapter(code);
     book = code;
     chapter = n;
-    verse = undefined;
     stops = {
       book: code,
       chapter: String(n),
@@ -198,7 +195,6 @@
   function chooseChapter(n: number) {
     if (!pickable('chapter', String(n))) return;
     chapter = n;
-    verse = undefined;
     stops = {
       ...stops,
       chapter: String(n),
@@ -402,9 +398,18 @@
   }
 
   // Remember where focus is in a column, so Tab comes back to it.
+  // The choice follows focus: moving to a book or chapter with the arrow
+  // keys (or typing its name or number) chooses it, so the next column
+  // shows its chapters or verses and the chosen border moves with focus
+  // (maintainer, 2026-12-31). Moving on to the next step stays Enter's.
   function onColumnFocus(event: FocusEvent, column: Column) {
     const key = (event.target as HTMLElement).dataset?.key;
-    if (key) stops = { ...stops, [column]: key };
+    if (!key) return;
+    if (column === 'book' && key !== book) chooseBook(key);
+    else if (column === 'chapter' && key !== String(chapter)) {
+      chooseChapter(Number(key));
+    }
+    stops = { ...stops, [column]: key };
   }
 
   // Typing jumps: letters to a book, digits to a chapter or verse.
@@ -475,37 +480,40 @@
     return crowded(count) ? 'gap-x-0.5 gap-y-1' : 'gap-1';
   }
 
+  /**
+   * A cell's look (maintainer, 2026-12-31). The reader's place is tinted;
+   * the book and chapter chosen have a primary border, 2px inside the cell
+   * and never a fill; keyboard focus is the app's own ring, also inside.
+   */
   function cellClass(
-    picked: boolean,
+    chosen: boolean,
     isHere: boolean,
     enabled = true,
     height = 'h-8',
     size = 'text-sm'
   ) {
     return [
-      // Raised while focused, so its neighbours can't cover its outline.
-      'relative flex min-w-0 flex-col overflow-hidden rounded-field border px-0 tabular-nums focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
+      'flex min-w-0 flex-col overflow-hidden rounded-field border px-0 tabular-nums',
       height,
       size,
       !enabled
         ? 'cursor-default border-transparent bg-transparent text-base-content/30'
-        : picked
-          ? 'border-primary bg-primary font-semibold text-primary-content'
-          : isHere
-            ? 'border-primary/70 bg-primary/15'
-            : 'border-base-content/10 bg-base-content/5 hover:bg-base-content/10',
+        : [
+            isHere
+              ? 'bg-primary/15'
+              : 'bg-base-content/5 hover:bg-base-content/10',
+            chosen
+              ? 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'
+              : isHere
+                ? 'border-primary/70'
+                : 'border-base-content/10',
+          ],
     ];
   }
 
   /** A listed place's count, in a band across the bottom of its cell. */
-  function bandClass(picked: boolean) {
-    return [
-      'flex flex-1 items-center justify-center text-[0.6875rem] leading-none font-bold',
-      picked
-        ? 'bg-black/20 text-primary-content'
-        : 'border-t border-primary/35 bg-primary/20 text-primary',
-    ];
-  }
+  const bandClass =
+    'flex flex-1 items-center justify-center border-t border-primary/35 bg-primary/20 text-[0.6875rem] leading-none font-bold text-primary';
 </script>
 
 {#snippet bookGrid(list: typeof books)}
@@ -543,8 +551,7 @@
         onclick={(event) => clickBook(event, b.code)}
         ondblclick={() => doubleClick('book', b.code)}
         ><span class="flex flex-[2] items-center justify-center">{b.short}</span
-        >{#if count}<span class={bandClass(b.code === book)}>{count}</span
-          >{/if}</button
+        >{#if count}<span class={bandClass}>{count}</span>{/if}</button
       >
     {/each}
   </div>
@@ -616,11 +623,21 @@
       </form>
     </div>
 
-    <div class="flex min-h-0 flex-1">
+    <!-- A grid, so Recent can sit below the books on screen but come after
+         the verses in the page, and Tab moves from books to chapters to
+         verses, then to Recent. -->
+    <div
+      class={[
+        'grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto]',
+        narrow
+          ? 'grid-cols-[minmax(0,1fr)]'
+          : 'grid-cols-[minmax(0,1fr)_auto_auto]',
+      ]}
+    >
       {#if !narrow || step === 'book'}
         <section
           aria-label={$_('picker.books')}
-          class="flex min-w-0 flex-1 flex-col"
+          class="col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col"
         >
           <!-- Only the books scroll (if the window is short); Recent stays
              below them. -->
@@ -646,31 +663,6 @@
               {@render bookGrid(newTestament)}
             {/if}
           </div>
-          <!-- In a short narrow window the books need the room. -->
-          {#if recent.length > 0 && (!narrow || !shortWindow.current)}
-            <div
-              class="flex shrink-0 flex-col gap-2 border-t border-base-content/10 px-4 py-3"
-            >
-              <h3
-                class="text-xs font-semibold tracking-wide text-base-content/60 uppercase"
-              >
-                {$_('picker.recent')}
-              </h3>
-              <!-- At most two rows: whatever doesn't fit is left out. -->
-              <div
-                class="flex max-h-[4.375rem] flex-wrap gap-1.5 overflow-hidden"
-              >
-                {#each recent as sid (sid)}
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline btn-primary font-normal"
-                    onclick={() => go(sid)}
-                    >{service.formatRefFromSid(sid)}</button
-                  >
-                {/each}
-              </div>
-            </div>
-          {/if}
         </section>
       {/if}
 
@@ -678,10 +670,10 @@
         <section
           aria-label={$_('picker.chapters')}
           class={[
-            'flex flex-col gap-1 pt-4',
+            'row-span-2 row-start-1 flex min-h-0 flex-col gap-1 pt-4',
             narrow
-              ? 'min-w-0 flex-1'
-              : 'w-[clamp(15rem,30vw,24rem)] shrink-0 border-s border-base-content/10',
+              ? 'col-start-1 min-w-0'
+              : 'col-start-2 w-[clamp(15rem,30vw,24rem)] border-s border-base-content/10',
           ]}
         >
           <div class="flex items-center justify-between gap-2 px-4">
@@ -727,8 +719,7 @@
                 ondblclick={() => doubleClick('chapter', String(n))}
                 ><span class="flex flex-[2] items-center justify-center"
                   >{n}</span
-                >{#if count}<span class={bandClass(n === chapter)}>{count}</span
-                  >{/if}</button
+                >{#if count}<span class={bandClass}>{count}</span>{/if}</button
               >
             {/each}
           </div>
@@ -739,10 +730,10 @@
         <section
           aria-label={$_('picker.verses')}
           class={[
-            'flex flex-col gap-1 pt-4',
+            'row-span-2 row-start-1 flex min-h-0 flex-col gap-1 pt-4',
             narrow
-              ? 'min-w-0 flex-1'
-              : 'w-[clamp(15rem,30vw,24rem)] shrink-0 border-s border-base-content/10',
+              ? 'col-start-1 min-w-0'
+              : 'col-start-3 w-[clamp(15rem,30vw,24rem)] border-s border-base-content/10',
           ]}
         >
           <div class="flex items-center justify-between gap-2 px-4">
@@ -775,7 +766,7 @@
                 tabindex={stops.verse === String(v) ? 0 : -1}
                 style:grid-column={tensColumn(v)}
                 class={cellClass(
-                  v === verse,
+                  false,
                   book === here.book &&
                     chapter === here.chapter &&
                     v === here.verse,
@@ -792,6 +783,29 @@
             {/each}
           </div>
         </section>
+      {/if}
+
+      <!-- In a short narrow window the books need the room. -->
+      {#if recent.length > 0 && (!narrow || (step === 'book' && !shortWindow.current))}
+        <div
+          class="col-start-1 row-start-2 flex min-w-0 flex-col gap-2 border-t border-base-content/10 px-4 py-3"
+        >
+          <h3
+            class="text-xs font-semibold tracking-wide text-base-content/60 uppercase"
+          >
+            {$_('picker.recent')}
+          </h3>
+          <!-- At most two rows: whatever doesn't fit is left out. -->
+          <div class="flex max-h-[4.375rem] flex-wrap gap-1.5 overflow-hidden">
+            {#each recent as sid (sid)}
+              <button
+                type="button"
+                class="btn btn-sm btn-outline btn-primary font-normal focus-visible:outline-offset-[-2px]"
+                onclick={() => go(sid)}>{service.formatRefFromSid(sid)}</button
+              >
+            {/each}
+          </div>
+        </div>
       {/if}
     </div>
 
