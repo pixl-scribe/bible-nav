@@ -46,6 +46,13 @@
 
   async function position() {
     if (!anchor || !tooltip || !pointer) return;
+    // An element removed while its tooltip shows (the picker's chapters
+    // giving way to verses) sends no focusout or mouseout: hide the tooltip
+    // rather than leave it at the window's corner.
+    if (!anchor.isConnected) {
+      anchor = undefined;
+      return;
+    }
     const limits = boundary ? { boundary, padding: 8 } : { padding: 8 };
     const placed = await computePosition(anchor, tooltip, {
       strategy: 'fixed',

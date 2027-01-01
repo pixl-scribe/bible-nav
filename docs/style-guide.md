@@ -172,10 +172,17 @@ isn't module data was written directly in code.
   notes; half of an old 1366 × 768 laptop's screen is about 680px wide
   (goal 8); and a reader who zooms the interface gets the same narrow
   layout.* Below about 700px wide, a screen with columns shows fewer at
-  once rather than shrinking them (the reference picker one column at a
-  time), the parallel pane takes the whole width while it's shown, rows
-  of controls wrap, and large dialogs fill the window. Each narrow layout
-  of a screen gets a mockup first, like any new screen.
+  once rather than shrinking them, the parallel pane takes the whole
+  width while it's shown, rows of controls wrap, and large dialogs fill
+  the window. Each narrow layout of a screen gets a mockup first, like
+  any new screen. A screen whose columns need more room switches
+  sooner: the reference picker shows one step at a time (books, then
+  chapters, then verses, with ‹ back beside the heading) when its dialog
+  is under 850px wide, the least its three columns need to show every
+  book name and number (numbers over 99 a size smaller) (decided
+  2026-12-31). These sizes are CSS pixels: a desktop's text scaling
+  zooms the whole page (WebKitGTK applies GTK's text-scaling-factor),
+  so try screens at a scaled setting too.
 - **The logo** is a blackletter B with a compass needle through it (the
   maintainer's design), a nod to the early printed Bibles the app exists
   to preserve (`app-logo.svelte`). The B is always the primary colour.
