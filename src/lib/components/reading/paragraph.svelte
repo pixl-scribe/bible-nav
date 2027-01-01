@@ -52,7 +52,10 @@
   <p
     class={[
       className,
-      poetry ? 'my-0.5 pl-10 -indent-6' : 'my-2',
+      // A poetic line hangs its verse number out to the left. The one that
+      // opens a chapter doesn't: the hanging indent would pull its first
+      // line back under the versal, which sits at the margin as in prose.
+      poetry ? ['my-0.5', !opening && 'pl-10 -indent-6'] : 'my-2',
       opening && 'chapter-opening',
     ]}
   >

@@ -442,6 +442,14 @@ body {
     color: var(--bn-muted);
 }
 
+/* The opening paragraph holds its versal (or Greek and Hebrew chapter
+   number): it's as tall as the versal at least, so a short one, such as a
+   psalm's first poetic line, doesn't leave the versal hanging over the
+   next paragraph. */
+.reading-text p.chapter-opening {
+    display: flow-root;
+}
+
 .reading-text:not(:lang(grc), :lang(hbo)) p.chapter-opening::first-letter {
     float: inline-start;
     margin: 0.06em 0.15em 0 0;
