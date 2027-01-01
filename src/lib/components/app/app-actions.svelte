@@ -88,7 +88,7 @@
     <Info size={18} />
   </button>
   {#if windowFrame.ownButtons}
-    <div class="my-2.5 w-px bg-[var(--bn-border)]"></div>
+    <div class="my-2.5 w-px bg-rule"></div>
     <WindowControls />
   {/if}
 </div>

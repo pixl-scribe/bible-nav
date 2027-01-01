@@ -47,7 +47,9 @@ text with versals at chapter starts.
   and slightly brighter text: no primary, no underline.
 - **Flat and square:** no rounded corners, shadows or gradients. Areas are
   divided by 1px rules; a selected tab or item is shown by the page colour
-  or a thin primary bar, not by a raised box.
+  or a thin primary bar, not by a raised box. Every rule and border is
+  one colour, each theme's `--bn-border` (Tailwind's `border-rule` and
+  `bg-rule`), never a shade of its own.
 
 ## Type and text
 

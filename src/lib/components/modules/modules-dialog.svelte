@@ -59,10 +59,10 @@
 >
   <div
     bind:this={box}
-    class="modal-box flex h-[85vh] max-h-[760px] w-11/12 max-w-3xl flex-col border border-[var(--bn-border)] p-0 shadow-none max-narrow:h-dvh max-narrow:max-h-none max-narrow:w-screen max-narrow:max-w-none max-narrow:border-0"
+    class="modal-box flex h-[85vh] max-h-[760px] w-11/12 max-w-3xl flex-col border border-rule p-0 shadow-none max-narrow:h-dvh max-narrow:max-h-none max-narrow:w-screen max-narrow:max-w-none max-narrow:border-0"
   >
     <div
-      class="flex h-13 shrink-0 items-center justify-between border-b border-[var(--bn-border)] ps-5.5 pe-2"
+      class="flex h-13 shrink-0 items-center justify-between border-b border-rule ps-5.5 pe-2"
     >
       <h2
         id="modules-title"
@@ -87,7 +87,7 @@
       role="tablist"
       aria-label={$_('modules.tabs')}
       tabindex="-1"
-      class="flex h-11 shrink-0 border-b border-[var(--bn-border)] bg-base-200"
+      class="flex h-11 shrink-0 border-b border-rule bg-base-200"
       onkeydown={onTabKey}
     >
       {#each tabs as tab (tab)}
@@ -100,7 +100,7 @@
           aria-controls="modules-panel-{tab}"
           tabindex={on ? 0 : -1}
           class={[
-            'flex h-11 cursor-pointer items-center border-e border-[var(--bn-border)] px-4 text-sm',
+            'flex h-11 cursor-pointer items-center border-e border-rule px-4 text-sm',
             on
               ? '-mb-px bg-base-100 font-semibold text-[var(--bn-strong)]'
               : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',

@@ -81,7 +81,7 @@
   bind:this={element}
   role="menu"
   aria-label={label}
-  class="absolute z-30 flex min-w-72 flex-col gap-0.5 border border-[var(--bn-border)] bg-base-100 p-1.5 {className}"
+  class="absolute z-30 flex min-w-72 flex-col gap-0.5 border border-rule bg-base-100 p-1.5 {className}"
 >
   {#each sections as section, index (section.heading)}
     {#if index > 0}<div class="mx-1.5 my-1 h-px bg-base-content/10"></div>{/if}
@@ -108,7 +108,7 @@
             <span class="truncate">{item.name}</span>
             {#if item.scope}
               <span
-                class="badge badge-sm shrink-0 border-base-content/20 bg-transparent text-base-content/70"
+                class="badge badge-sm shrink-0 border-rule bg-transparent text-base-content/70"
                 title={item.scope.tip}
                 aria-label={item.scope.tip}>{item.scope.label}</span
               >

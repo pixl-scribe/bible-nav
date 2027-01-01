@@ -157,14 +157,14 @@
   bind:this={element}
   role="group"
   aria-label={$_('place.label')}
-  class="flex h-10 shrink-0 items-stretch border border-[var(--bn-border)] text-[var(--bn-strong)]"
+  class="flex h-10 shrink-0 items-stretch border border-rule text-[var(--bn-strong)]"
 >
   {#if showArrows}
     <button
       type="button"
       data-tip={previousTip}
       class={[
-        'flex w-9 items-center justify-center border-e border-[var(--bn-border)] text-primary',
+        'flex w-9 items-center justify-center border-e border-rule text-primary',
         previous ? 'hover:bg-base-200' : 'cursor-default opacity-35',
       ]}
       aria-label={previousTip}
@@ -194,7 +194,7 @@
       type="button"
       data-tip={nextTip}
       class={[
-        'flex w-9 items-center justify-center border-s border-[var(--bn-border)] text-primary',
+        'flex w-9 items-center justify-center border-s border-rule text-primary',
         next ? 'hover:bg-base-200' : 'cursor-default opacity-35',
       ]}
       aria-label={nextTip}

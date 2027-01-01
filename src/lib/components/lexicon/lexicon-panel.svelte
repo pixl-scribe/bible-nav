@@ -198,7 +198,7 @@
 {/snippet}
 
 <div
-  class="pane-header flex shrink-0 items-center gap-2.5 border-b border-base-300 px-2.5"
+  class="pane-header flex shrink-0 items-center gap-2.5 border-b border-rule px-2.5"
 >
   {#if previous}
     <button
@@ -396,7 +396,7 @@
       {/each}
       {#if lexicon?.license}
         <footer
-          class="border-t border-base-content/10 pt-3 text-xs leading-normal text-base-content/60"
+          class="border-t border-rule pt-3 text-xs leading-normal text-base-content/60"
         >
           {lexicon.license}
         </footer>

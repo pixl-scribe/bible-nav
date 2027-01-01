@@ -111,12 +111,10 @@
 <svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKey} />
 
 <div
-  class="@container relative flex w-full shrink-0 items-center gap-2.5 border-b border-[var(--bn-border)] p-2.5"
+  class="@container relative flex w-full shrink-0 items-center gap-2.5 border-b border-rule p-2.5"
   bind:this={searchBar}
 >
-  <label
-    class="input h-10 min-w-0 flex-1 border-[var(--bn-border)] bg-transparent"
-  >
+  <label class="input h-10 min-w-0 flex-1 border-rule bg-transparent">
     <Search size={18} class="text-[var(--bn-muted)]" />
     <input
       type="search"
@@ -168,7 +166,7 @@
   {#if bibleTextService && bibleTextService.autoCompleteOptions.length > 0}
     <!-- Books first, then words; each says what it opens. -->
     <ul
-      class="menu menu-sm absolute top-13 left-2.5 z-40 w-72 border border-[var(--bn-border)] bg-base-100"
+      class="menu menu-sm absolute top-13 left-2.5 z-40 w-72 border border-rule bg-base-100"
     >
       {#each bibleTextService.autoCompleteOptions as option, i (i)}
         <li class={[option.selected && 'bg-primary text-primary-content']}>

@@ -74,9 +74,7 @@
   >
     {#snippet item(value)}
       {#if value === 'system'}
-        <span
-          class="flex size-3.5 border border-[var(--bn-border)]"
-          aria-hidden="true"
+        <span class="flex size-3.5 border border-rule" aria-hidden="true"
           ><span data-theme="day" class="flex-1 bg-base-100"></span><span
             data-theme="night"
             class="flex-1 bg-base-100"
@@ -85,7 +83,7 @@
       {:else}
         <span
           data-theme={value}
-          class="flex size-3.5 border border-[var(--bn-border)] bg-base-100"
+          class="flex size-3.5 border border-rule bg-base-100"
           aria-hidden="true"
           ><span class="ms-auto w-1/2 bg-primary"></span></span
         >
@@ -151,7 +149,7 @@
   </SettingsChoices>
 
   {#if windowFrame.platform !== 'macos'}
-    <div class="col-span-2 my-1 h-px bg-base-300 max-narrow:col-span-1"></div>
+    <div class="col-span-2 my-1 h-px bg-rule max-narrow:col-span-1"></div>
     <span class="{settingLabel} self-start pt-px"
       >{$_('settings.title-bar')}</span
     >
@@ -174,7 +172,7 @@
 <!-- Quiet, at the foot: not a main action. Dimmed, never hidden, when
      there's nothing to reset (docs/style-guide.md, "Controls whose place
      matters don't move"). -->
-<div class="flex justify-start border-t border-base-300 pt-4">
+<div class="flex justify-start border-t border-rule pt-4">
   <button
     type="button"
     class="flex h-9 items-center gap-2 px-1 text-sm {isDefault

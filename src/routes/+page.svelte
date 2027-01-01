@@ -107,13 +107,13 @@
          pages through them when they don't fit); the open one takes the
          page colour and joins the search below it. -->
     <div
-      class="flex h-10 shrink-0 items-stretch border-b border-[var(--bn-border)]"
+      class="flex h-10 shrink-0 items-stretch border-b border-rule"
       data-tauri-drag-region
     >
       <!-- On macOS its own window buttons sit here, over the bar. -->
       <div
         class={[
-          'flex shrink-0 items-center justify-center border-e border-[var(--bn-border)]',
+          'flex shrink-0 items-center justify-center border-e border-rule',
           windowFrame.macButtons ? 'ps-[4.5rem] pe-2.5' : 'w-10',
         ]}
         data-tauri-drag-region
@@ -130,7 +130,7 @@
           {@const lone = searches.tabs.length === 1}
           <div
             class={[
-              'flex shrink-0 items-center border-e border-b border-[var(--bn-border)] text-sm whitespace-nowrap',
+              'flex shrink-0 items-center border-e border-b border-rule text-sm whitespace-nowrap',
               selected
                 ? 'border-b-transparent bg-base-100 text-[var(--bn-strong)]'
                 : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',
@@ -164,7 +164,7 @@
               ><span class="search-tab-label max-w-[200px] truncate"
                 >{label(tab.label)}</span
               >{#if abbreviationOf(tab.moduleId)}<span
-                  class="ms-2 border border-[var(--bn-border)] px-1.5 text-xs text-[var(--bn-muted)]"
+                  class="ms-2 border border-rule px-1.5 text-xs text-[var(--bn-muted)]"
                   >{abbreviationOf(tab.moduleId)}</span
                 >{/if}</button
             >
@@ -194,7 +194,7 @@
         textOf={(element) => element.dataset.tip ?? fullLabelIfCut(element)}
       />
       <div
-        class="relative flex shrink-0 items-stretch border-e border-[var(--bn-border)]"
+        class="relative flex shrink-0 items-stretch border-e border-rule"
         bind:this={newSearchGroup}
       >
         <button

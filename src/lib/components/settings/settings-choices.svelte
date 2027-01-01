@@ -31,7 +31,7 @@
   } = $props();
 
   const choice =
-    'join-item relative -ms-px first:ms-0 flex h-9 cursor-pointer items-center gap-2 border border-[var(--bn-border)] px-3.5 text-sm text-[var(--bn-strong)] hover:bg-base-200 has-checked:z-10 has-checked:border-primary has-checked:bg-base-300 has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary';
+    'join-item relative -ms-px first:ms-0 flex h-9 cursor-pointer items-center gap-2 border border-rule px-3.5 text-sm text-[var(--bn-strong)] hover:bg-base-200 has-checked:z-10 has-checked:border-primary has-checked:bg-base-300 has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary';
 
   function extra(option: T): string {
     return typeof itemClass === 'function' ? itemClass(option) : itemClass;

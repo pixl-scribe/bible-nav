@@ -114,7 +114,7 @@
       aria-hidden="true"
       aria-disabled={atStart}
       class={[
-        'flex w-7 shrink-0 items-center justify-center border-e border-[var(--bn-border)] text-primary',
+        'flex w-7 shrink-0 items-center justify-center border-e border-rule text-primary',
         atStart
           ? 'cursor-default opacity-40'
           : 'cursor-pointer hover:bg-base-100/60',
@@ -142,7 +142,7 @@
       aria-hidden="true"
       aria-disabled={atEnd}
       class={[
-        'flex w-7 shrink-0 items-center justify-center border-s border-e border-[var(--bn-border)] text-primary',
+        'flex w-7 shrink-0 items-center justify-center border-s border-e border-rule text-primary',
         atEnd
           ? 'cursor-default opacity-40'
           : 'cursor-pointer hover:bg-base-100/60',

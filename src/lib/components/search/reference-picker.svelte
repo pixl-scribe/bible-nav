@@ -506,7 +506,7 @@
               ? 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'
               : isHere
                 ? 'border-primary/70'
-                : 'border-base-content/10',
+                : 'border-rule',
           ],
     ];
   }
@@ -573,21 +573,30 @@
   </button>
 {/snippet}
 
-<dialog bind:this={dialog} class="modal" aria-labelledby="picker-title">
+<!-- The same flat frame as Settings, Modules and About: a border, a ruled
+     header with a square close button, over a light backdrop. -->
+<dialog
+  bind:this={dialog}
+  class="modal bg-black/25"
+  aria-labelledby="picker-title"
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     bind:this={box}
-    class="modal-box flex text-base text-base-content h-[calc(100dvh-3rem)] max-h-none w-[calc(100vw-3rem)] max-w-none flex-col gap-0 overflow-hidden p-0 max-narrow:h-dvh max-narrow:w-screen max-narrow:rounded-none"
+    class="modal-box flex h-[calc(100dvh-3rem)] max-h-none w-[calc(100vw-3rem)] max-w-none flex-col gap-0 overflow-hidden border border-rule p-0 text-base text-base-content shadow-none max-narrow:h-dvh max-narrow:w-screen max-narrow:border-0"
     onkeydown={onDialogKey}
     onclickcapture={onBoxClickCapture}
   >
     <div
-      class="flex items-center gap-3 border-b border-base-content/10 px-5 py-3"
+      class="flex h-13 shrink-0 items-center gap-3 border-b border-rule ps-5.5 pe-2"
     >
-      <h2 id="picker-title" class="text-xl font-bold">
+      <h2
+        id="picker-title"
+        class="text-lg font-semibold text-[var(--bn-strong)]"
+      >
         {$_('picker.title')}
       </h2>
-      <span class="text-sm">
+      <span class="min-w-0 truncate text-sm">
         {#if service.wordSearch !== undefined}
           {$_('picker.now-search', {
             values: {
@@ -615,10 +624,10 @@
       </span>
       <form method="dialog">
         <button
-          class="btn btn-circle btn-ghost"
+          class="flex size-10 cursor-pointer items-center justify-center text-[var(--bn-muted)] hover:bg-base-300 hover:text-[var(--bn-strong)]"
           aria-label={$_('common.close')}
         >
-          <X size={20} />
+          <X size={18} />
         </button>
       </form>
     </div>
@@ -673,7 +682,7 @@
             'row-span-2 row-start-1 flex min-h-0 flex-col gap-1 pt-4',
             narrow
               ? 'col-start-1 min-w-0'
-              : 'col-start-2 w-[clamp(15rem,30vw,24rem)] border-s border-base-content/10',
+              : 'col-start-2 w-[clamp(15rem,30vw,24rem)] border-s border-rule',
           ]}
         >
           <div class="flex items-center justify-between gap-2 px-4">
@@ -733,7 +742,7 @@
             'row-span-2 row-start-1 flex min-h-0 flex-col gap-1 pt-4',
             narrow
               ? 'col-start-1 min-w-0'
-              : 'col-start-3 w-[clamp(15rem,30vw,24rem)] border-s border-base-content/10',
+              : 'col-start-3 w-[clamp(15rem,30vw,24rem)] border-s border-rule',
           ]}
         >
           <div class="flex items-center justify-between gap-2 px-4">
@@ -788,7 +797,7 @@
       <!-- In a short narrow window the books need the room. -->
       {#if recent.length > 0 && (!narrow || (step === 'book' && !shortWindow.current))}
         <div
-          class="col-start-1 row-start-2 flex min-w-0 flex-col gap-2 border-t border-base-content/10 px-4 py-3"
+          class="col-start-1 row-start-2 flex min-w-0 flex-col gap-2 border-t border-rule px-4 py-3"
         >
           <h3
             class="text-xs font-semibold tracking-wide text-base-content/60 uppercase"
@@ -810,7 +819,7 @@
     </div>
 
     <div
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-base-content/10 px-5 py-2 text-xs text-base-content/60"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-5 py-2 text-xs text-base-content/60"
     >
       {#if narrow}
         <span>{hits ? $_('picker.help-hits') : $_(`picker.step-${step}`)}</span>

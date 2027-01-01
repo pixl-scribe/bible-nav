@@ -138,9 +138,7 @@
         </div>
 
         {#if expanded[module.id]}
-          <div
-            class="border-t border-base-300 pt-3 text-sm flex flex-col gap-2"
-          >
+          <div class="border-t border-rule pt-3 text-sm flex flex-col gap-2">
             {#if module.description}<p>{module.description}</p>{/if}
             <p>
               <strong>{$_('modules.license')}</strong>
@@ -165,7 +163,7 @@
 
         {#if update}
           <div
-            class="border-t border-base-300 pt-3 flex flex-wrap items-center justify-between gap-3"
+            class="border-t border-rule pt-3 flex flex-wrap items-center justify-between gap-3"
           >
             <div class="flex flex-col gap-1">
               <span class="text-sm font-semibold">
@@ -209,7 +207,7 @@
 
         {#each module.older as older (older.file)}
           <div
-            class="border-t border-base-300 pt-3 flex flex-wrap items-center justify-between gap-3 text-sm"
+            class="border-t border-rule pt-3 flex flex-wrap items-center justify-between gap-3 text-sm"
           >
             <span class="text-base-content/70">
               {$_('modules.older', { values: { version: older.version } })}
@@ -268,7 +266,7 @@
   {/if}
 
   <div
-    class="border-t border-base-300 pt-3 flex flex-wrap items-center justify-between gap-3"
+    class="border-t border-rule pt-3 flex flex-wrap items-center justify-between gap-3"
   >
     <div class="flex flex-col min-w-0">
       <span class="text-sm text-base-content/70">{$_('modules.folder')}</span>

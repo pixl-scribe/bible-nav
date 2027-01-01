@@ -38,7 +38,7 @@
     lang="en"
     role="img"
     aria-label={$_('settings.preview')}
-    class="reading-text reading-preview shrink-0 border border-base-300 px-4.5 py-3.5"
+    class="reading-text reading-preview shrink-0 border border-rule px-4.5 py-3.5"
   >
     <p class="chapter-label mt-0! mb-1">{$_('settings.preview.label')}</p>
     <p class="chapter-opening">

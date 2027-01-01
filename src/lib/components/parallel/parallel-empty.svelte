@@ -67,7 +67,7 @@
           {#each section.items as item (item.key)}
             <button
               type="button"
-              class="flex min-h-11 cursor-pointer items-center gap-3 border-b border-base-300 px-2.5 text-start text-sm hover:bg-base-300 focus-visible:bg-base-300"
+              class="flex min-h-11 cursor-pointer items-center gap-3 border-b border-rule px-2.5 text-start text-sm hover:bg-base-300 focus-visible:bg-base-300"
               onclick={() => item.pick()}
             >
               <span class="w-12 shrink-0 font-bold text-[var(--bn-strong)]"
@@ -76,7 +76,7 @@
               <span class="min-w-0 flex-1 truncate">{item.name}</span>
               {#if item.scope}
                 <span
-                  class="shrink-0 border border-[var(--bn-border)] px-1.5 text-xs text-[var(--bn-muted)]"
+                  class="shrink-0 border border-rule px-1.5 text-xs text-[var(--bn-muted)]"
                   data-tip={item.scope.tip}
                   aria-label={item.scope.tip}>{item.scope.label}</span
                 >

@@ -46,10 +46,10 @@
   aria-labelledby="about-title"
 >
   <div
-    class="modal-box flex w-11/12 max-w-xl flex-col border border-[var(--bn-border)] p-0 shadow-none"
+    class="modal-box flex w-11/12 max-w-xl flex-col border border-rule p-0 shadow-none"
   >
     <div
-      class="flex h-13 shrink-0 items-center justify-between border-b border-[var(--bn-border)] ps-5.5 pe-2"
+      class="flex h-13 shrink-0 items-center justify-between border-b border-rule ps-5.5 pe-2"
     >
       <h2
         id="about-title"

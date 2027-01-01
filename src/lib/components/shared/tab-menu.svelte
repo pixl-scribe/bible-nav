@@ -140,12 +140,12 @@
   role="menu"
   tabindex="-1"
   aria-label={$_('tab-menu.label', { values: { title } })}
-  class="fixed top-0 left-0 z-50 flex w-60 flex-col border border-[var(--bn-border)] bg-base-100 p-1"
+  class="fixed top-0 left-0 z-50 flex w-60 flex-col border border-rule bg-base-100 p-1"
   onkeydown={onKey}
 >
   {#each items as item, index (item.choice)}
     {#if item.choice === 'close-all'}<div
-        class="mx-1.5 my-1 h-px bg-base-300"
+        class="mx-1.5 my-1 h-px bg-rule"
       ></div>{/if}
     <button
       bind:this={buttons[index]}

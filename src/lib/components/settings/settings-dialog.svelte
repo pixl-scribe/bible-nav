@@ -101,10 +101,10 @@
 >
   <div
     bind:this={box}
-    class="modal-box flex h-[85vh] max-h-[640px] w-11/12 max-w-[960px] flex-col border border-[var(--bn-border)] p-0 shadow-none max-narrow:h-dvh max-narrow:max-h-none max-narrow:w-screen max-narrow:max-w-none max-narrow:border-0"
+    class="modal-box flex h-[85vh] max-h-[640px] w-11/12 max-w-[960px] flex-col border border-rule p-0 shadow-none max-narrow:h-dvh max-narrow:max-h-none max-narrow:w-screen max-narrow:max-w-none max-narrow:border-0"
   >
     <div
-      class="flex h-13 shrink-0 items-center justify-between border-b border-[var(--bn-border)] ps-5.5 pe-2"
+      class="flex h-13 shrink-0 items-center justify-between border-b border-rule ps-5.5 pe-2"
     >
       <h2
         id="settings-title"
@@ -132,7 +132,7 @@
         aria-label={$_('settings.sections')}
         tabindex="-1"
         class={[
-          'flex shrink-0 border-[var(--bn-border)] bg-base-200',
+          'flex shrink-0 border-rule bg-base-200',
           narrow ? 'h-11 border-b' : 'w-52 flex-col border-e py-3',
         ]}
         onkeydown={onSectionKey}
@@ -149,7 +149,7 @@
             class={[
               'flex h-11 cursor-pointer items-center text-start text-sm',
               narrow
-                ? ['border-e border-[var(--bn-border)] px-4', on && '-mb-px']
+                ? ['border-e border-rule px-4', on && '-mb-px']
                 : 'border-s-3 px-4.5',
               on
                 ? 'bg-base-100 font-semibold text-[var(--bn-strong)]'

@@ -55,7 +55,7 @@
 <div class="relative min-w-0">
   <button
     type="button"
-    class="flex h-[1.875rem] max-w-full min-w-0 cursor-pointer items-center gap-2.5 border border-[var(--bn-border)] px-2.5 text-xs text-base-content hover:border-[var(--bn-muted)]"
+    class="flex h-[1.875rem] max-w-full min-w-0 cursor-pointer items-center gap-2.5 border border-rule px-2.5 text-xs text-base-content hover:border-[var(--bn-muted)]"
     aria-haspopup="menu"
     aria-expanded={open}
     aria-label={$_('module-menu.selector-label', {

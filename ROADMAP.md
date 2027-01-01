@@ -6,22 +6,6 @@ dates: text accuracy comes before speed of delivery. See
 
 ## Now
 
-- **Small windows** (goal 8): every screen fully usable at 640 × 480 and
-  readable at the minimum size, 480 × 360, for tiling window managers,
-  old laptops and readers who zoom (rules in `docs/style-guide.md`,
-  "Layout"; one narrow breakpoint, 900px). Screen by screen, each
-  narrow layout with a mockup first: the search row and tabs, and the
-  lexicon and Notes tabs. Done: the reference picker (one step at a
-  time), the parallel pane (sharing one space with the main text, as
-  tabs), Settings (full window, sections as tabs), and the Modules dialog
-  (full window).
-
-## Later
-
-- **Test on Windows and macOS** before the first public release of the
-  app, especially the app's own title bar (Windows and macOS each handle
-  a window without the system's frame in their own way); Settings already
-  offers the system title bar as a fallback.
 - **Bible Nav for AI assistants, without the window** (goal 11): a small
   program of its own, `bible-nav-mcp`, that AI assistants can use through
   MCP to read passages, compare translations, search, and look up Greek and
@@ -34,6 +18,13 @@ dates: text accuracy comes before speed of delivery. See
   them. With it, a short guide for assistants on quoting Scripture
   faithfully. See "Layers and interfaces" in
   [docs/architecture.md](docs/architecture.md).
+
+## Later
+
+- **Test on Windows and macOS** before the first public release of the
+  app, especially the app's own title bar (Windows and macOS each handle
+  a window without the system's frame in their own way); Settings already
+  offers the system title bar as a fallback.
 - **The Masoretic Hebrew Old Testament** (the Westminster Leningrad
   Codex), with dictionary forms and grammar for every word, in its own
   Hebrew verse numbering, mapped to the KJV's for reading side by side.
@@ -132,6 +123,14 @@ rest a few at a time (see "Reviews and known problems" in
 
 ## Recently done
 
+- Small windows (goal 8): every screen works in a window as small as a
+  quarter of the screen, for tiling window managers, old laptops and
+  readers who zoom, with one narrow breakpoint (900px) for the whole
+  app. Below it the reference picker goes one step at a time, the main
+  and parallel texts share one space as tabs, Settings and Modules fill
+  the window, and the title bar and search row give their room to the
+  text. Along the way, a jump back when scrolling through runs of short
+  chapters (Psalms) was fixed, and every border now uses one colour.
 - The Rust code reorganised by feature: the core, which knows nothing of
   Tauri, apart from the app's commands, ready to become a library for the
   planned MCP server; the module queries split by job.

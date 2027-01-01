@@ -129,7 +129,7 @@
   <!-- The tabs sit on a darker strip; the selected one takes the page
        colour and opens into its content (docs/style-guide.md, "Layout"). -->
   <div
-    class="pane-header relative flex shrink-0 items-stretch border-b border-[var(--bn-border)] bg-base-200"
+    class="pane-header relative flex shrink-0 items-stretch border-b border-rule bg-base-200"
     bind:offsetHeight={headerHeight}
   >
     <TabScroller

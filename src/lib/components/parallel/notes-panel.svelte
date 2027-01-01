@@ -82,7 +82,7 @@
 </script>
 
 <div
-  class="pane-header flex shrink-0 items-center border-b border-base-300 px-2.5 text-sm text-[var(--bn-muted)]"
+  class="pane-header flex shrink-0 items-center border-b border-rule px-2.5 text-sm text-[var(--bn-muted)]"
 >
   {$_('notes.heading', {
     values: { abbr: service.moduleAbbreviation, chapter: chapterName },

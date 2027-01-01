@@ -239,6 +239,14 @@
     --breakpoint-narrow: 56.25rem;
 }
 
+/* The one colour for rules and borders, every theme's --bn-border, as
+   Tailwind's `rule` colour (border-rule, bg-rule). Inline, so it's read
+   where it's used, and a part drawn in another theme (the Settings
+   swatches) gets that theme's. */
+@theme inline {
+    --color-rule: var(--bn-border);
+}
+
 /* The reading text in IBM Plex Sans (Settings; reading-style.ts), with the
    scaled face above. Not in @theme: no utility class is wanted. */
 :root {

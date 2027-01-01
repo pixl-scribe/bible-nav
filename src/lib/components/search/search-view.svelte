@@ -338,10 +338,7 @@
     </div>
     {#if tab.parallel.open}
       {#if !shared}
-        <div
-          class="w-px shrink-0 bg-[var(--bn-border)]"
-          aria-hidden="true"
-        ></div>
+        <div class="w-px shrink-0 bg-rule" aria-hidden="true"></div>
       {/if}
       <ParallelPane
         pane={tab.parallel}
