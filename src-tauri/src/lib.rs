@@ -49,6 +49,7 @@ pub fn run() {
             commands::search::word_suggestions,
             commands::search::lemma_suggestions,
             commands::search::describe_search,
+            commands::search::parse_search,
             commands::bible::chapter_notes,
             commands::bible::nearest_sid,
             commands::bible::chapter_at,

@@ -24,7 +24,6 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-store": "^2.5.1",
-    "bible-passage-reference-parser": "^4.0.0",
     "daisyui": "^5.7.28",
     "svelte-i18n": "^4.0.1",
     "tailwindcss": "^4.3.3"

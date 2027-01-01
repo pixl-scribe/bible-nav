@@ -9,6 +9,7 @@ import {
 import type { AutoCompleteOption } from '$lib/model/auto-complete-option';
 import { splitByLastDelimiter } from '$lib/services/shared/string-utils';
 import { parseSearch } from '$lib/services/search/search-parser';
+import type { Beyond, RefRange } from '$lib/model/search';
 import ModuleDbService, {
   type TermSummary,
 } from '$lib/services/modules/module-db-service.svelte';
@@ -33,8 +34,17 @@ export type ViewMode = 'chapters' | 'list';
 
 /** What a list shows. */
 export type ListSource =
-  /** A reference range or list, in OSIS form. */
-  | { kind: 'ref'; osis: string }
+  /**
+   * A reference range or list, as Rust read it: its ranges, those cut at
+   * the end of their chapter or book (`shortened`), or, with no ranges, the
+   * chapter or verse the book lacks (`missing`: "John 3:40").
+   */
+  | {
+      kind: 'ref';
+      ranges: RefRange[];
+      shortened: Beyond[];
+      missing?: Beyond;
+    }
   /** A word search, as typed. */
   | { kind: 'text'; search: string }
   /** These verses: a parallel text showing its main text's list. */
@@ -42,7 +52,9 @@ export type ListSource =
 
 /** A string that's the same for the same list, to tell lists apart. */
 export function listKey(source: ListSource): string {
-  if (source.kind === 'ref') return `ref:${source.osis}`;
+  if (source.kind === 'ref') {
+    return `ref:${JSON.stringify([source.ranges, source.missing])}`;
+  }
   if (source.kind === 'text') return `text:${source.search}`;
   return source.key;
 }
@@ -96,7 +108,9 @@ export default class BibleTextService {
   private moduleDbService: ModuleDbService;
   /** Counts loads, so an answer for a superseded one is dropped. */
   private loadSeq = 0;
-  private searchDebounced = debounce(() => this.performSearch(), 250);
+  private searchDebounced = debounce(() => void this.performSearch(), 250);
+  /** Counts searches, so an answer from Rust for an older one is ignored. */
+  private searchSeq = 0;
 
   /** The module this text reads; `setModule` switches it. */
   public moduleId = $state<string>('');
@@ -606,7 +620,7 @@ export default class BibleTextService {
 
   private async listSidsFor(source: ListSource): Promise<string[]> {
     if (source.kind === 'ref') {
-      return this.moduleDbService.getSidsByRef(source.osis);
+      return this.moduleDbService.getSidsByRef(source.ranges);
     }
     if (source.kind === 'text') {
       return this.moduleDbService.getTextSids(source.search);
@@ -619,7 +633,11 @@ export default class BibleTextService {
     const source = this.listSource;
     if (!source || start >= end) return [];
     if (source.kind === 'ref') {
-      return this.moduleDbService.getRefVerses(source.osis, start, end - start);
+      return this.moduleDbService.getRefVerses(
+        source.ranges,
+        start,
+        end - start
+      );
     }
     if (source.kind === 'text') {
       return this.moduleDbService.getTextVerses(
@@ -829,7 +847,7 @@ export default class BibleTextService {
       // quotes: quotes always mean words, never a reference.
       if (
         selectedOption.type === 'word' &&
-        parseSearch(value).searchType !== 'text'
+        (await parseSearch(value)).kind !== 'words'
       ) {
         value = `${before ?? ''} "${selectedOption.value}"`.trim();
       }
@@ -842,7 +860,7 @@ export default class BibleTextService {
 
   private evaluateSearchInput(searchInput: string): void {
     if (this.autoCompletePickInProgress) {
-      this.performSearch();
+      void this.performSearch();
       return;
     }
     this.highlightSid = undefined;
@@ -946,24 +964,38 @@ export default class BibleTextService {
    * reader was reading; a place opens chapters there; a range or list shows
    * its verses; anything else is a word search.
    */
-  private performSearch(): void {
+  private async performSearch(): Promise<void> {
     this.lead();
     const search = this.searchInput.toLowerCase().trim();
+    const seq = ++this.searchSeq;
     if (search.length < 2) {
       if (this.mode !== 'chapters') this.leaveSearch();
       return;
     }
-    const request = parseSearch(search);
-    let source: ListSource | undefined;
-    if (request.searchType === 'point' && request.sid) {
+    const request = await parseSearch(search);
+    // A later search was typed while Rust read this one.
+    if (seq !== this.searchSeq) return;
+    let source: ListSource;
+    if (request.kind === 'point') {
       this.openAt(request.sid);
       return;
-    } else if (request.searchType === 'ref' && request.osis) {
-      source = { kind: 'ref', osis: request.osis };
-    } else if (request.text) {
+    } else if (request.kind === 'passages') {
+      source = {
+        kind: 'ref',
+        ranges: request.ranges,
+        shortened: request.shortened,
+      };
+    } else if (request.kind === 'missing') {
+      source = {
+        kind: 'ref',
+        ranges: [],
+        shortened: [],
+        missing: request.beyond,
+      };
+    } else {
       source = { kind: 'text', search: request.text };
     }
-    if (source && (this.mode !== 'list' || this.listKey !== listKey(source))) {
+    if (this.mode !== 'list' || this.listKey !== listKey(source)) {
       this.showList(source);
     }
   }

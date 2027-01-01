@@ -1,6 +1,7 @@
-//! Commands for word searches and suggestions: through a Greek Bible's own
-//! search index where it has one (`word_search`), else the module's
-//! full-text index (`full_text`).
+//! Commands for searches: reading what was typed (`parse_search`), and word
+//! searches and suggestions, through a Greek Bible's own search index where
+//! it has one (`word_search`), else the module's full-text index
+//! (`full_text`).
 
 use tauri::{AppHandle, Runtime, State};
 
@@ -104,4 +105,12 @@ pub async fn word_suggestions(
         full_text::word_suggestions(conn, &prefix, limit)
     })
     .await
+}
+
+/// What a search is: a place, verses by reference, a reference to a place
+/// the book lacks, or words (`bible_nav_core::reference`). It needs no
+/// module: every typed reference uses the KJV's numbering.
+#[tauri::command]
+pub fn parse_search(search: String) -> bible_nav_core::reference::Search {
+    bible_nav_core::reference::parse_search(&search)
 }

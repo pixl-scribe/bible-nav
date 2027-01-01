@@ -11,10 +11,7 @@ import type {
   Verse,
   VerseRow,
 } from '$lib/model/verse';
-import {
-  osisToRanges,
-  type RefRange,
-} from '$lib/services/search/osis-to-ranges';
+import type { RefRange } from '$lib/model/search';
 import type { Chapter } from '$lib/services/reading/chapter-text';
 import {
   letterNotes,
@@ -143,15 +140,14 @@ export default class ModuleDbService {
   }
 
   /**
-   * A page of the verses in an OSIS reference: `limit` of them from result
+   * A page of the verses in reference ranges: `limit` of them from result
    * number `offset`, each with any headings around it.
    */
   public async getRefVerses(
-    osisRef: string,
+    ranges: RefRange[],
     offset: number,
     limit: number
   ): Promise<Verse[]> {
-    const ranges: RefRange[] = osisToRanges(osisRef);
     if (ranges.length === 0) return [];
     const rows = await invoke<VerseRow[]>('ref_verses', {
       moduleId: this.moduleId,
@@ -233,9 +229,8 @@ export default class ModuleDbService {
     return invoke('describe_search', { moduleId: this.moduleId, search });
   }
 
-  /** Every verse sid in an OSIS reference such as 'John.3.16-John.3.18'. */
-  public async getSidsByRef(osisRef: string): Promise<string[]> {
-    const ranges = osisToRanges(osisRef);
+  /** Every verse sid in reference ranges, in the order they were typed. */
+  public async getSidsByRef(ranges: RefRange[]): Promise<string[]> {
     if (ranges.length === 0) return [];
     return invoke<string[]>('ref_sids', { moduleId: this.moduleId, ranges });
   }

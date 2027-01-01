@@ -12,10 +12,10 @@ dates: text accuracy comes before speed of delivery. See
   Hebrew words, always quoting the exact text of a verified module with
   its reference, module, version and licence. Read-only and stateless,
   offline, and tested with an assistant that runs on the computer itself.
-  First, the part of the app that opens, checks and reads modules becomes
-  a library of its own, and reading references such as "John 3:16" moves
-  into it from the page, so both the app and the new program can use
-  them. With it, a short guide for assistants on quoting Scripture
+  The part of the app that opens, checks and reads modules is now a
+  library of its own, and reads references such as "John 3:16" itself
+  (no longer the page), so the app and the new program read them alike.
+  With it, a short guide for assistants on quoting Scripture
   faithfully. See "Layers and interfaces" in
   [docs/architecture.md](docs/architecture.md).
 

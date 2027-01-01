@@ -10,6 +10,7 @@
   import PaneHeader from '$lib/components/shared/pane-header.svelte';
   import FootnoteTooltip from './footnote-tooltip.svelte';
   import TipTooltip from '$lib/components/shared/tip-tooltip.svelte';
+  import type { Beyond } from '$lib/model/search';
   import { strongNumbers } from '$lib/services/lexicon/lexicon-service';
   import { describeMorph } from '$lib/services/reading/morphology';
   import { glossOf } from '$lib/services/reading/word-gloss';
@@ -128,6 +129,36 @@
       text: $_(`text.missing.${coverage.testament}`, { values }),
       follow: $_(`text.missing.follow-${coverage.testament}`, { values }),
       go: $_('text.missing.go', { values: { chapter: coverage.firstChapter } }),
+    };
+  });
+
+  /**
+   * What the reader should know about a reference they typed: that the
+   * book lacks the chapter or verse ("John 3 has 36 verses."), shown in
+   * place of verses, or that a range was cut at the end of its chapter or
+   * book, shown above them.
+   */
+  const referenceNote = $derived.by(() => {
+    const svc = bibleTextService;
+    const source = svc?.listSource;
+    if (!svc || source?.kind !== 'ref') return undefined;
+    const describe = (beyond: Beyond, key: 'no' | 'cut') => {
+      const book = svc.books[beyond.book]?.toc2 ?? beyond.book;
+      const inChapter = beyond.verse !== undefined;
+      return $_(`text.reference.${key}-${inChapter ? 'verse' : 'chapter'}`, {
+        values: {
+          place: inChapter ? `${book} ${beyond.chapter}` : book,
+          count: beyond.count,
+        },
+      });
+    };
+    if (source.missing) {
+      return { missing: true, lines: [describe(source.missing, 'no')] };
+    }
+    if (source.shortened.length === 0) return undefined;
+    return {
+      missing: false,
+      lines: source.shortened.map((beyond) => describe(beyond, 'cut')),
     };
   });
 
@@ -719,6 +750,23 @@
             </div>
           {/each}
         {:else if bibleTextService?.mode === 'list'}
+          {#if referenceNote?.missing}
+            <!-- A chapter or verse the book lacks ("John 3:40"). -->
+            <p
+              role="status"
+              class="mx-auto my-16 max-w-prose px-4 text-center font-sans text-base text-base-content/80"
+            >
+              {referenceNote.lines[0]}
+            </p>
+          {:else if referenceNote}
+            <!-- A range cut at the end of its chapter or book. -->
+            <div
+              role="status"
+              class="mt-3 mb-1 font-sans text-sm text-[var(--bn-muted)]"
+            >
+              {#each referenceNote.lines as line, i (i)}<p>{line}</p>{/each}
+            </div>
+          {/if}
           {#each bibleTextService.listVerses as verse (verse.sid)}
             <Verse {verse} {bibleTextService} />
           {/each}

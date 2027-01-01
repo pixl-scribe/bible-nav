@@ -13,7 +13,7 @@
 //!
 //! - `bible`: books, chapters, references and notes.
 //! - `lexicon`: lexicon entries.
-//! - `search`: word searches and suggestions.
+//! - `search`: reading what was typed, word searches and suggestions.
 //! - `folder`: the modules folder, and loading it at startup.
 //! - `downloads`: the Modules dialog's catalog, downloads and deletions.
 
