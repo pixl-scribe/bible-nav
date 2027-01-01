@@ -423,9 +423,14 @@
     }
     if (front > 0) {
       const before = pane.scrollHeight;
+      const top = pane.scrollTop;
       svc.drop(front, true);
       await tick();
-      pane.scrollTop -= before - pane.scrollHeight;
+      // From the position before the drop, not the one after: with little
+      // text below (Psalms' short chapters), the page got shorter than the
+      // old position and the browser pulled it back first, so subtracting
+      // from that jumped the text back (2026-12-31).
+      pane.scrollTop = top - (before - pane.scrollHeight);
     }
     if (back > 0) svc.drop(back, false);
   }
@@ -466,9 +471,11 @@
     }
     if (front >= dropBatch) {
       const before = pane.scrollHeight;
+      const top = pane.scrollTop;
       svc.dropList(front, true);
       await tick();
-      pane.scrollTop -= before - pane.scrollHeight;
+      // From the position before the drop: see trim.
+      pane.scrollTop = top - (before - pane.scrollHeight);
     }
     if (back >= dropBatch) svc.dropList(back, false);
   }
