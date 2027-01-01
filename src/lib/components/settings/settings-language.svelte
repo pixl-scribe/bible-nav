@@ -2,7 +2,7 @@
   /** Settings, Language: the language of the app itself. "System", the
    *  default, follows the computer's language (i18n-service). */
   import { _ } from 'svelte-i18n';
-  import { settingHelp, settingLabel } from './settings-styles';
+  import { settingGrid, settingHelp, settingLabel } from './settings-styles';
   import I18nService, {
     OFFERED_LANGUAGES,
     PSEUDO_LOCALE,
@@ -23,14 +23,14 @@
     )?.name ?? 'English';
 </script>
 
-<div class="grid grid-cols-[150px_1fr] items-start gap-x-5 gap-y-5.5">
+<div class="{settingGrid} items-start gap-y-5.5">
   <label for="settings-language" class="{settingLabel} pt-2"
     >{$_('settings.language')}</label
   >
   <div class="flex max-w-140 flex-col gap-2">
     <select
       id="settings-language"
-      class="select w-80"
+      class="select w-80 max-narrow:w-full max-narrow:max-w-80"
       onchange={(event) => I18nService.setLocale(event.currentTarget.value)}
     >
       <option value="system" selected={settings.locale === 'system'}

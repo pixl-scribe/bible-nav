@@ -1,7 +1,9 @@
 <script lang="ts">
   /**
    * Settings (docs/style-guide.md, "Settings"): a large dialog with its
-   * sections down the side. Every change applies at once and is saved;
+   * sections down the side; in a narrow window (docs/style-guide.md, "One
+   * narrow breakpoint") it fills the window, with the sections as tabs
+   * across the top and each setting's name above its choices. Every change applies at once and is saved;
    * there is no Save button, and the light backdrop lets the reader see the
    * page change behind the dialog. Each section is its own component
    * (settings-appearance, -reading, -language), and their choices are
@@ -19,6 +21,7 @@
     appSettingsService,
   } from '$lib/services/settings/app-settings-service.svelte';
   import { applyReadingStyle } from '$lib/services/settings/reading-style';
+  import { narrowWindow } from '$lib/services/app/narrow-window.svelte';
 
   let { dialog = $bindable() }: { dialog: HTMLDialogElement | undefined } =
     $props();
@@ -30,10 +33,16 @@
 
   let settings = $state<AppSettings | undefined>();
   let box = $state<HTMLElement | undefined>();
+  let panel = $state<HTMLElement | undefined>();
+  /** The sections as tabs across the top, not down the side. */
+  const narrow = $derived(narrowWindow.current);
 
   /** Opens the dialog on Appearance, with focus on its section tab. */
   export async function open(): Promise<void> {
     section = 'appearance';
+    // The dialog is hidden, not removed, between openings, so it would
+    // keep its scroll position: start at the top.
+    if (panel) panel.scrollTop = 0;
     settings = await appSettingsService.getSettings();
     dialog?.showModal();
     await tick();
@@ -44,6 +53,12 @@
     sectionList?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
   }
 
+  // Each section starts at its top, not where the last one was scrolled.
+  $effect(() => {
+    void section;
+    if (panel) panel.scrollTop = 0;
+  });
+
   /** Changes a setting, saves it, and applies the reading style at once. */
   async function save(change: (settings: AppSettings) => void) {
     if (!settings) return;
@@ -53,13 +68,18 @@
   }
 
   /** Up and Down (and Home, End) move between sections, as in a tab list
-   *  standing on its side. */
+   *  standing on its side; across the top, Left and Right do (the other
+   *  way round in a right-to-left interface). */
   async function onSectionKey(event: KeyboardEvent) {
     const at = sections.indexOf(section);
+    const rtl =
+      !!sectionList && getComputedStyle(sectionList).direction === 'rtl';
+    const forward = narrow ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
+    const back = narrow ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
     const to =
-      event.key === 'ArrowDown'
+      event.key === forward
         ? (at + 1) % sections.length
-        : event.key === 'ArrowUp'
+        : event.key === back
           ? (at + sections.length - 1) % sections.length
           : event.key === 'Home'
             ? 0
@@ -81,7 +101,7 @@
 >
   <div
     bind:this={box}
-    class="modal-box flex h-[85vh] max-h-[640px] w-11/12 max-w-[960px] flex-col border border-[var(--bn-border)] p-0 shadow-none"
+    class="modal-box flex h-[85vh] max-h-[640px] w-11/12 max-w-[960px] flex-col border border-[var(--bn-border)] p-0 shadow-none max-narrow:h-dvh max-narrow:max-h-none max-narrow:w-screen max-narrow:max-w-none max-narrow:border-0"
   >
     <div
       class="flex h-13 shrink-0 items-center justify-between border-b border-[var(--bn-border)] ps-5.5 pe-2"
@@ -102,14 +122,19 @@
       </form>
     </div>
 
-    <div class="flex min-h-0 flex-1">
+    <div class={['flex min-h-0 flex-1', narrow && 'flex-col']}>
+      <!-- Down the side; in a narrow window, tabs across the top, like the
+           parallel pane's: the selected one joins its content. -->
       <div
         bind:this={sectionList}
         role="tablist"
-        aria-orientation="vertical"
+        aria-orientation={narrow ? 'horizontal' : 'vertical'}
         aria-label={$_('settings.sections')}
         tabindex="-1"
-        class="flex w-52 shrink-0 flex-col border-e border-[var(--bn-border)] bg-base-200 py-3"
+        class={[
+          'flex shrink-0 border-[var(--bn-border)] bg-base-200',
+          narrow ? 'h-11 border-b' : 'w-52 flex-col border-e py-3',
+        ]}
         onkeydown={onSectionKey}
       >
         {#each sections as item (item)}
@@ -121,9 +146,16 @@
             aria-selected={on}
             aria-controls="settings-panel"
             tabindex={on ? 0 : -1}
-            class="flex h-11 cursor-pointer items-center border-s-3 px-4.5 text-start text-sm {on
-              ? 'border-primary bg-base-100 font-semibold text-[var(--bn-strong)]'
-              : 'border-transparent text-[var(--bn-muted)] hover:text-[var(--bn-strong)]'}"
+            class={[
+              'flex h-11 cursor-pointer items-center text-start text-sm',
+              narrow
+                ? ['border-e border-[var(--bn-border)] px-4', on && '-mb-px']
+                : 'border-s-3 px-4.5',
+              on
+                ? 'bg-base-100 font-semibold text-[var(--bn-strong)]'
+                : 'text-[var(--bn-muted)] hover:text-[var(--bn-strong)]',
+              !narrow && (on ? 'border-primary' : 'border-transparent'),
+            ]}
             onclick={() => (section = item)}
           >
             {$_(`settings.section.${item}`)}
@@ -133,11 +165,15 @@
 
       <div
         id="settings-panel"
+        bind:this={panel}
         role="tabpanel"
         aria-labelledby="settings-tab-{section}"
-        class="flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-7.5 py-6"
+        class="flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-7.5 py-6 max-narrow:px-4.5 max-narrow:py-4.5"
       >
-        <h3 class="text-base font-semibold text-[var(--bn-strong)]">
+        <!-- The tabs name the section in a narrow window. -->
+        <h3
+          class="text-base font-semibold text-[var(--bn-strong)] max-narrow:sr-only"
+        >
           {$_(`settings.section.${section}`)}
         </h3>
 

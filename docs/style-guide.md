@@ -185,6 +185,9 @@ isn't module data was written directly in code.
     becomes the first tab of the pane's tab row (no ×), and one text
     shows at a time, all keeping in step; closing a word's lexicon tab
     goes back to the text the word was clicked in;
+  - Settings fills the window, with its sections as tabs across the top
+    (a drop-down to be weighed if more sections come) and each setting's
+    name above its choices, which wrap;
   - the Parallel button shows only its icon;
   - rows of controls wrap, and large dialogs fill the window.
 

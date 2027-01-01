@@ -4,7 +4,12 @@
   import { _ } from 'svelte-i18n';
   import SettingsChoices from './settings-choices.svelte';
   import SettingsPreview from './settings-preview.svelte';
-  import { settingCheck, settingHelp, settingLabel } from './settings-styles';
+  import {
+    settingCheck,
+    settingGrid,
+    settingHelp,
+    settingLabel,
+  } from './settings-styles';
   import {
     THEMES,
     normalizeTheme,
@@ -58,7 +63,7 @@
 
 <SettingsPreview />
 
-<div class="grid grid-cols-[150px_1fr] items-center gap-x-5 gap-y-3.5">
+<div class="{settingGrid} items-center gap-y-3.5">
   <span id="settings-theme" class={settingLabel}>{$_('settings.theme')}</span>
   <SettingsChoices
     name="settings-theme"
@@ -146,7 +151,7 @@
   </SettingsChoices>
 
   {#if windowFrame.platform !== 'macos'}
-    <div class="col-span-2 my-1 h-px bg-base-300"></div>
+    <div class="col-span-2 my-1 h-px bg-base-300 max-narrow:col-span-1"></div>
     <span class="{settingLabel} self-start pt-px"
       >{$_('settings.title-bar')}</span
     >

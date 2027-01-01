@@ -41,7 +41,7 @@
 <div
   role="radiogroup"
   aria-labelledby={labelledBy}
-  class="join self-start justify-self-start"
+  class="join self-start justify-self-start max-narrow:flex-wrap"
 >
   {#each options as option (option)}
     <label class="{choice} {extra(option)}">

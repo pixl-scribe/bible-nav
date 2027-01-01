@@ -2,7 +2,12 @@
   /** Settings, Reading: how the text is laid out and marked. */
   import { _ } from 'svelte-i18n';
   import SettingsChoices from './settings-choices.svelte';
-  import { settingCheck, settingHelp, settingLabel } from './settings-styles';
+  import {
+    settingCheck,
+    settingGrid,
+    settingHelp,
+    settingLabel,
+  } from './settings-styles';
   import type { AppSettings } from '$lib/services/settings/app-settings-service.svelte';
   import type { GroupingMode } from '$lib/services/reading/bible-text-service.svelte';
   import { readingStyle } from '$lib/services/settings/reading-style';
@@ -18,7 +23,7 @@
   const groupings: GroupingMode[] = ['paragraph', 'verse'];
 </script>
 
-<div class="grid grid-cols-[150px_1fr] items-start gap-x-5 gap-y-5.5">
+<div class="{settingGrid} items-start gap-y-5.5">
   <span id="settings-group" class="{settingLabel} pt-2"
     >{$_('settings.group-by')}</span
   >
