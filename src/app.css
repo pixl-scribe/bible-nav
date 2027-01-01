@@ -231,6 +231,12 @@
         "Noto Color Emoji";
     --font-serif: "Ezra SIL", "Gentium Book", "EB Garamond", Georgia, serif;
     --font-versal: "Grenze Gotisch", "EB Garamond", serif;
+    /* The app's one narrow breakpoint, 900px (56.25rem): below it, screens
+       with columns show one at a time (docs/style-guide.md, "Every screen
+       works in a small window"). Gives the narrow: and max-narrow:
+       variants; narrowWindow (services/app/narrow-window.svelte.ts) is the
+       same test for scripts. Keep the two in step. */
+    --breakpoint-narrow: 56.25rem;
 }
 
 /* The reading text in IBM Plex Sans (Settings; reading-style.ts), with the

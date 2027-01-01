@@ -141,7 +141,7 @@
       class={[
         // Outlined, never solid green (maintainer 2026-12-06); while the
         // pane shows, a check and the selection fill say it's on.
-        'btn btn-outline btn-primary h-10 font-medium @max-[700px]:px-3',
+        'btn btn-outline btn-primary h-10 font-medium max-narrow:px-3',
         'hover:border-primary hover:text-primary',
         parallelOpen ? 'bg-base-300 hover:bg-base-300' : 'hover:bg-transparent',
       ]}
@@ -155,14 +155,14 @@
       {#if parallelOpen}<Check
           size={16}
           strokeWidth={2.5}
-          class="@max-[700px]:hidden"
+          class="max-narrow:hidden"
         />{/if}
       <Columns2 size={18} />
-      <!-- In a narrow search row (under about 700px, docs/style-guide.md)
+      <!-- In a narrow window (max-narrow:, docs/style-guide.md)
            the icon stands alone, and the fill alone says the pane is shown;
            the word stays for screen readers, and the tooltip still says what
            the button does. -->
-      <span class="@max-[700px]:sr-only">{$_('bible-text.parallel')}</span>
+      <span class="max-narrow:sr-only">{$_('bible-text.parallel')}</span>
     </button>
   {/if}
   {#if bibleTextService && bibleTextService.autoCompleteOptions.length > 0}

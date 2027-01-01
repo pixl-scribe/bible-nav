@@ -117,3 +117,87 @@ describe('closing tabs', () => {
     expect(pane.open).toBe(false);
   });
 });
+
+describe('sharing one space with the main text (a narrow window)', () => {
+  test('opening or selecting a tab shows it, not the main text', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    expect(pane.mainShown).toBe(false);
+    pane.showMain();
+    expect(pane.mainShown).toBe(true);
+    pane.select('text:eng_webster');
+    expect(pane.mainShown).toBe(false);
+    pane.showMain();
+    pane.openNotes('eng_kjv', 'GEN 1:1', 'a');
+    expect(pane.mainShown).toBe(false);
+  });
+
+  test('showing the pane again shows its tab', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    pane.showMain();
+    pane.toggle();
+    pane.toggle();
+    expect(pane.open).toBe(true);
+    expect(pane.mainShown).toBe(false);
+  });
+
+  test('closing a word’s lexicon goes back to the main text it came from', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    pane.showMain();
+    pane.openLexicon(
+      'eng_strongs_heb',
+      word('H7225', 'beginning'),
+      false,
+      'main'
+    );
+    expect(pane.mainShown).toBe(false);
+    pane.close('lexicon:eng_strongs_heb');
+    expect(pane.mainShown).toBe(true);
+  });
+
+  test('or to the parallel text it came from', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    pane.openNotes('eng_kjv', 'GEN 1:1');
+    pane.openLexicon(
+      'eng_strongs_heb',
+      word('H7225', 'beginning'),
+      false,
+      'text:eng_webster'
+    );
+    pane.close('lexicon:eng_strongs_heb');
+    expect(pane.activeKey).toBe('text:eng_webster');
+    expect(pane.mainShown).toBe(false);
+  });
+
+  test('a link followed inside the entry keeps where the word came from', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    pane.openLexicon(
+      'eng_strongs_heb',
+      word('H7225', 'beginning'),
+      false,
+      'main'
+    );
+    pane.openLexicon('eng_strongs_heb', word('H7218'), true);
+    pane.close('lexicon:eng_strongs_heb');
+    expect(pane.mainShown).toBe(true);
+  });
+
+  test('closing a lexicon tab that isn’t shown changes nothing else', () => {
+    const pane = new ParallelPane();
+    pane.openText('eng_webster', 'GEN 1:1');
+    pane.openLexicon(
+      'eng_strongs_heb',
+      word('H7225', 'beginning'),
+      false,
+      'main'
+    );
+    pane.select('text:eng_webster');
+    pane.close('lexicon:eng_strongs_heb');
+    expect(pane.activeKey).toBe('text:eng_webster');
+    expect(pane.mainShown).toBe(false);
+  });
+});

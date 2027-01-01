@@ -43,9 +43,20 @@ export interface LexiconTab {
   place: LexiconPlace;
   /** Earlier places, most recent last. */
   back: LexiconPlace[];
+  /**
+   * The text whose word opened it: MAIN_TAB or a parallel text's key.
+   * Closing the tab goes back there (maintainer, 2026-12-31).
+   */
+  from?: string;
 }
 
 export type ParallelTab = NotesTab | TextTab | LexiconTab;
+
+/**
+ * The main text, as the first tab of the pane's tab row while the pane
+ * shares its space with it (a narrow window).
+ */
+export const MAIN_TAB = 'main';
 
 /** How many places Back remembers in each lexicon tab. */
 const BACK_LIMIT = 50;
@@ -75,6 +86,12 @@ export class ParallelPane {
   public open = $state(false);
   public tabs = $state<ParallelTab[]>([]);
   public activeKey = $state<string | undefined>(undefined);
+  /**
+   * In a narrow window the main text and the pane share one space, the main
+   * text as the first tab: whether it's the one shown. Ignored otherwise,
+   * where both are shown side by side.
+   */
+  public mainShown = $state(false);
   private nextUid = 1;
 
   public get active(): ParallelTab | undefined {
@@ -87,10 +104,19 @@ export class ParallelPane {
    */
   public toggle(): void {
     this.open = !this.open;
+    // Opened in a narrow window, it shows its own tab, not the main text.
+    if (this.open) this.mainShown = false;
   }
 
   public select(key: string): void {
-    if (this.tabs.some((tab) => tab.key === key)) this.activeKey = key;
+    if (!this.tabs.some((tab) => tab.key === key)) return;
+    this.activeKey = key;
+    this.mainShown = false;
+  }
+
+  /** Shows the main text, in a narrow window (its tab in the row). */
+  public showMain(): void {
+    this.mainShown = true;
   }
 
   /**
@@ -118,6 +144,7 @@ export class ParallelPane {
       });
     }
     this.activeKey = key;
+    this.mainShown = false;
     this.open = true;
   }
 
@@ -137,26 +164,31 @@ export class ParallelPane {
       });
     }
     this.activeKey = key;
+    this.mainShown = false;
     this.open = true;
   }
 
   /**
    * Opens a lexicon's tab at `place`, or moves its tab there, and opens the
    * pane if it's closed. With `followed` (a link inside an entry), the place
-   * it showed is kept for Back; otherwise its history starts afresh.
+   * it showed is kept for Back; otherwise its history starts afresh. `from`
+   * is the text whose word was clicked (MAIN_TAB or a parallel text's key),
+   * which closing the tab goes back to.
    */
   public openLexicon(
     moduleId: string,
     place: LexiconPlace,
-    followed = false
+    followed = false,
+    from?: string
   ): void {
     const key = lexiconTabKey(moduleId);
     const existing = this.tabs.find(
       (tab): tab is LexiconTab => tab.kind === 'lexicon' && tab.key === key
     );
     if (!existing) {
-      this.tabs.push({ kind: 'lexicon', key, moduleId, place, back: [] });
+      this.tabs.push({ kind: 'lexicon', key, moduleId, place, back: [], from });
     } else if (!followed) {
+      if (from) existing.from = from;
       // The same entry keeps its loaded headword; another replaces it.
       existing.place = samePlace(existing.place, place)
         ? { ...existing.place, word: place.word ?? existing.place.word }
@@ -170,6 +202,7 @@ export class ParallelPane {
       existing.place = place;
     }
     this.activeKey = key;
+    this.mainShown = false;
     this.open = true;
   }
 
@@ -224,10 +257,16 @@ export class ParallelPane {
 
   /**
    * Closes a tab. Closing the selected tab selects the last one left, and
-   * closing the last tab hides the pane.
+   * closing the last tab hides the pane; but closing the selected lexicon
+   * tab goes back to the text whose word opened it, if it's still there.
    */
   public close(key: string): void {
+    const closing = this.tabs.find((tab) => tab.key === key);
+    const shown = key === this.activeKey && !this.mainShown;
     this.keep((tab) => tab.key !== key);
+    if (!shown || closing?.kind !== 'lexicon' || !closing.from) return;
+    if (closing.from === MAIN_TAB) this.mainShown = true;
+    else this.select(closing.from);
   }
 
   /** Closes every tab but `key`, and selects it (a tab's menu). */

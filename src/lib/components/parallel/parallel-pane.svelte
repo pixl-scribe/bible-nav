@@ -7,14 +7,20 @@
    * Notes tabs, and lexicon tabs (opened from a word, never from +). Each
    * tab has a menu (right-click, the Menu key or Shift+F10) to close it,
    * the others, those after it, or all; a middle click closes it.
+   *
+   * In a narrow window (`shared`) the pane and the main text share one
+   * space: the main text's tab comes first in the row, with no close button,
+   * and search-view lays the main text over the pane's content while that
+   * tab is selected (`pane.mainShown`).
    */
   import { tick } from 'svelte';
   import { Plus, X } from '@lucide/svelte';
   import { _ } from 'svelte-i18n';
   import type BibleTextService from '$lib/services/reading/bible-text-service.svelte';
-  import type {
-    ParallelPane,
-    ParallelTab,
+  import {
+    MAIN_TAB,
+    type ParallelPane,
+    type ParallelTab,
   } from '$lib/services/parallel/parallel-pane.svelte';
   import { parallelMenuSections } from '$lib/services/parallel/parallel-menu';
   import {
@@ -37,11 +43,20 @@
   let {
     pane,
     service,
+    shared = false,
+    headerHeight = $bindable(0),
   }: {
     pane: ParallelPane;
     /** The main pane's text. */
     service: BibleTextService | undefined;
+    /** Sharing one space with the main text (a narrow window). */
+    shared?: boolean;
+    /** The tab row's height, for the main text to sit below it. */
+    headerHeight?: number;
   } = $props();
+
+  /** The main text's tab is the one shown. */
+  const mainSelected = $derived(shared && pane.mainShown);
 
   let menuOpen = $state(false);
   const textMaxWidth = $derived(textMaxWidths[appSettingsService.textWidth]);
@@ -115,14 +130,29 @@
        colour and opens into its content (docs/style-guide.md, "Layout"). -->
   <div
     class="pane-header relative flex shrink-0 items-stretch border-b border-[var(--bn-border)] bg-base-200"
+    bind:offsetHeight={headerHeight}
   >
     <TabScroller
       label={$_('parallel.tabs')}
-      active={pane.activeKey}
+      active={mainSelected ? MAIN_TAB : pane.activeKey}
       bind:viewport={tablist}
     >
+      {#if shared && service}
+        <!-- The main text: always first, and never closed here. -->
+        <div class={['ptab main', mainSelected && 'on']} role="presentation">
+          <button
+            type="button"
+            role="tab"
+            data-key={MAIN_TAB}
+            aria-selected={mainSelected}
+            class="ptab-label"
+            onclick={() => pane.showMain()}
+            >{abbreviationOf(service.moduleId)}</button
+          >
+        </div>
+      {/if}
       {#each pane.tabs as tab (tab.key)}
-        {@const selected = tab.key === pane.activeKey}
+        {@const selected = tab.key === pane.activeKey && !mainSelected}
         <div
           class={['ptab', selected && 'on']}
           role="presentation"
@@ -191,38 +221,52 @@
     {/if}
   </div>
 
-  {#each pane.tabs as tab (tab.kind === 'text' ? tab.uid : tab.key)}
-    {#if tab.kind === 'text'}
-      <div
-        class={['flex min-h-0 flex-1', tab.key !== pane.activeKey && 'hidden']}
-      >
-        <ParallelText
-          {tab}
-          {pane}
-          main={service}
-          active={tab.key === pane.activeKey}
-        />
-      </div>
+  <!-- Invisible, not removed, while the main text is shown over it, so
+       its texts keep their places and keep in step. -->
+  <div
+    class="flex min-h-0 flex-1 flex-col"
+    class:invisible={mainSelected}
+    inert={mainSelected}
+  >
+    {#each pane.tabs as tab (tab.kind === 'text' ? tab.uid : tab.key)}
+      {#if tab.kind === 'text'}
+        <div
+          class={[
+            'flex min-h-0 flex-1',
+            tab.key !== pane.activeKey && 'hidden',
+          ]}
+        >
+          <ParallelText
+            {tab}
+            {pane}
+            main={service}
+            active={tab.key === pane.activeKey}
+          />
+        </div>
+      {/if}
+    {/each}
+    {#if pane.active?.kind === 'text'}
+      <!-- Shown above, kept loaded so each keeps its place. -->
+    {:else if pane.active?.kind === 'lexicon'}
+      {#key pane.active.key}
+        <LexiconPanel tab={pane.active} {pane} {textMaxWidth} {service} />
+      {/key}
+    {:else if pane.active?.kind === 'notes' && service}
+      <NotesPanel
+        tab={pane.active}
+        {service}
+        {textMaxWidth}
+        onFocusNote={(letter) => {
+          if (pane.activeKey) pane.focusNote(pane.activeKey, letter);
+          // A note's heading was clicked, and the main text goes to its
+          // verse: in a narrow window, where they share this space, show it.
+          pane.showMain();
+        }}
+      />
+    {:else if pane.tabs.length === 0}
+      <ParallelEmpty {pane} {service} />
     {/if}
-  {/each}
-  {#if pane.active?.kind === 'text'}
-    <!-- Shown above, kept loaded so each keeps its place. -->
-  {:else if pane.active?.kind === 'lexicon'}
-    {#key pane.active.key}
-      <LexiconPanel tab={pane.active} {pane} {textMaxWidth} {service} />
-    {/key}
-  {:else if pane.active?.kind === 'notes' && service}
-    <NotesPanel
-      tab={pane.active}
-      {service}
-      {textMaxWidth}
-      onFocusNote={(letter) => {
-        if (pane.activeKey) pane.focusNote(pane.activeKey, letter);
-      }}
-    />
-  {:else if pane.tabs.length === 0}
-    <ParallelEmpty {pane} {service} />
-  {/if}
+  </div>
 </section>
 {#if tabMenu}
   {@const menuTab = pane.tabs.find((tab) => tab.key === tabMenu?.key)}
@@ -263,6 +307,11 @@
     background: var(--color-base-100);
     color: var(--bn-strong);
     font-weight: 600;
+  }
+  /* The main text's tab has no close button, so its label takes the
+     padding at both ends. */
+  .ptab.main {
+    padding-inline-end: 0.875rem;
   }
   .ptab-label {
     height: 100%;

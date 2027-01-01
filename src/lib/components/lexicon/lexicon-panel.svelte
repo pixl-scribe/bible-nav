@@ -163,6 +163,8 @@
   function goToVerse(sid: string) {
     if (!service || !sid) return;
     service.goToReference(sid.includes(':') ? sid : `${sid}:1`);
+    // In a narrow window the main text shares this space: show it.
+    pane.showMain();
   }
 
   /** A reference's hover text, naming the verse (or the verse meant). */

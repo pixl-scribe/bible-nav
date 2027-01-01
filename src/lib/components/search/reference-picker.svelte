@@ -20,8 +20,9 @@
    * - Chapters and verses sit in rows of ten, with a little more room after
    *   the fifth, so rows start at 1, 11, 21...
    *
-   * In a narrow window (a dialog under 850px wide, the room the three
-   * columns need without cutting off a book name or "150") the picker shows
+   * In a narrow window (under 900px, the app's one narrow breakpoint, which
+   * leaves the three columns room for every book name and "150") the
+   * picker fills the window and shows
    * one step at a time: books, then the chosen book's chapters, then the
    * chapter's verses, with a back button beside the heading. A click on a
    * book or chapter moves on to the next step; a double-click still goes to
@@ -33,6 +34,7 @@
   import { ChevronLeft, X } from '@lucide/svelte';
   import { tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
+  import { narrowWindow } from '$lib/services/app/narrow-window.svelte';
   import { _ } from 'svelte-i18n';
   import type BibleTextService from '$lib/services/reading/bible-text-service.svelte';
   import { recentPlaces } from '$lib/services/search/recent-places.svelte';
@@ -47,18 +49,7 @@
     verse: number;
   }
 
-  /**
-   * The picker shows one step at a time while its dialog is under 850px
-   * wide (docs/style-guide.md, "Every screen works in a small window"). The
-   * dialog is the window less 1.5rem each side, or the whole window below
-   * 700px (the classes on the box), so that's a window under 898px.
-   * These are CSS pixels: a desktop's text scaling zooms the page
-   * (WebKitGTK applies GTK's text-scaling-factor), so on screen the
-   * window may be wider.
-   * Media queries follow the page's own layout, so the layout is right as
-   * soon as the dialog opens and whenever the window changes size.
-   */
-  const narrowWindow = new MediaQuery('width < 898px', false);
+  /** One step at a time in a narrow window (narrow-window.svelte.ts). */
   const narrow = $derived(narrowWindow.current);
   /** Too short for Recent beside the books, one step at a time. */
   const shortWindow = new MediaQuery('height < 480px', false);
@@ -579,7 +570,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     bind:this={box}
-    class="modal-box flex text-base text-base-content h-[calc(100dvh-3rem)] max-h-none w-[calc(100vw-3rem)] max-w-none flex-col gap-0 overflow-hidden p-0 max-[700px]:h-dvh max-[700px]:w-screen max-[700px]:rounded-none"
+    class="modal-box flex text-base text-base-content h-[calc(100dvh-3rem)] max-h-none w-[calc(100vw-3rem)] max-w-none flex-col gap-0 overflow-hidden p-0 max-narrow:h-dvh max-narrow:w-screen max-narrow:rounded-none"
     onkeydown={onDialogKey}
     onclickcapture={onBoxClickCapture}
   >

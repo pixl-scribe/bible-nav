@@ -6,7 +6,11 @@
   import { tick, untrack } from 'svelte';
   import { _ } from 'svelte-i18n';
   import BibleTextService from '$lib/services/reading/bible-text-service.svelte';
-  import { chapterOf } from '$lib/services/parallel/parallel-pane.svelte';
+  import {
+    MAIN_TAB,
+    chapterOf,
+    textTabKey,
+  } from '$lib/services/parallel/parallel-pane.svelte';
   import type { SearchTab } from '$lib/services/search/search-tabs.svelte';
   import {
     FOOTNOTE_OPEN_EVENT,
@@ -16,6 +20,7 @@
   import BibleText from '$lib/components/reading/bible-text.svelte';
   import SearchBar from './search-bar.svelte';
   import ParallelPane from '$lib/components/parallel/parallel-pane.svelte';
+  import { narrowWindow } from '$lib/services/app/narrow-window.svelte';
   import LexiconMissing from '$lib/components/lexicon/lexicon-missing.svelte';
   import {
     type LexiconPlace,
@@ -66,6 +71,10 @@
   } = $props();
 
   let service = $state<BibleTextService | undefined>();
+  /** Whether the main text and the open pane share one space (narrow). */
+  const shared = $derived(narrowWindow.current && tab.parallel.open);
+  /** The pane's tab row's height, which the main text sits below. */
+  let paneHeader = $state(0);
   let element = $state<HTMLElement>();
   /** A clicked word whose language has no lexicon installed. */
   let missing = $state<
@@ -122,7 +131,13 @@
     openWord?.classList.remove('word-open');
     target.classList.add('word-open');
     openWord = target;
-    tab.parallel.openLexicon(lexiconId, place);
+    // The text the word is in, which closing the lexicon tab goes back to.
+    const text = target.closest<HTMLElement>('[data-module]');
+    const from =
+      text?.dataset.follows && text.dataset.module
+        ? textTabKey(text.dataset.module)
+        : MAIN_TAB;
+    tab.parallel.openLexicon(lexiconId, place, false, from);
   }
 
   /**
@@ -300,16 +315,40 @@
     parallelOpen={tab.parallel.open}
     onToggleParallel={() => tab.parallel.toggle()}
   />
-  <div class="flex min-h-0 flex-1">
-    <BibleText
-      moduleId={tab.moduleId}
-      bind:service
-      selectorLabel={$_('module-menu.for-search')}
-      {onModuleChange}
-    />
+  <!-- Side by side; in a narrow window the two share one space, the main
+       text as the first tab of the pane's tab row. The main text then lies
+       over the pane's content, below its tabs, and whichever isn't shown
+       is invisible rather than removed or display: none, so both keep
+       their places and keep in step (which needs them laid out). -->
+  <div class="relative flex min-h-0 flex-1">
+    <div
+      class={shared
+        ? 'absolute inset-x-0 bottom-0 z-10 flex bg-base-100'
+        : 'contents'}
+      style:top={shared ? `${paneHeader}px` : undefined}
+      class:invisible={shared && !tab.parallel.mainShown}
+      inert={shared && !tab.parallel.mainShown}
+    >
+      <BibleText
+        moduleId={tab.moduleId}
+        bind:service
+        selectorLabel={$_('module-menu.for-search')}
+        {onModuleChange}
+      />
+    </div>
     {#if tab.parallel.open}
-      <div class="w-px shrink-0 bg-[var(--bn-border)]" aria-hidden="true"></div>
-      <ParallelPane pane={tab.parallel} {service} />
+      {#if !shared}
+        <div
+          class="w-px shrink-0 bg-[var(--bn-border)]"
+          aria-hidden="true"
+        ></div>
+      {/if}
+      <ParallelPane
+        pane={tab.parallel}
+        {service}
+        {shared}
+        bind:headerHeight={paneHeader}
+      />
     {/if}
   </div>
 </div>

@@ -171,18 +171,27 @@ isn't module data was written directly in code.
   app in a half or a quarter of the screen beside a word processor or
   notes; half of an old 1366 × 768 laptop's screen is about 680px wide
   (goal 8); and a reader who zooms the interface gets the same narrow
-  layout.* Below about 700px wide, a screen with columns shows fewer at
-  once rather than shrinking them, the parallel pane takes the whole
-  width while it's shown, rows of controls wrap, and large dialogs fill
-  the window. Each narrow layout of a screen gets a mockup first, like
-  any new screen. A screen whose columns need more room switches
-  sooner: the reference picker shows one step at a time (books, then
-  chapters, then verses, with ‹ back beside the heading) when its dialog
-  is under 850px wide, the least its three columns need to show every
-  book name and number (numbers over 99 a size smaller) (decided
-  2026-12-31). These sizes are CSS pixels: a desktop's text scaling
-  zooms the whole page (WebKitGTK applies GTK's text-scaling-factor),
-  so try screens at a scaled setting too.
+  layout.* **One narrow breakpoint, 900px** (decided 2026-12-31): below
+  it a screen with columns shows one at a time rather than shrinking
+  them, and the whole app changes together. It's defined once, as
+  `--breakpoint-narrow` in `app.css` (Tailwind's `max-narrow:` variant)
+  and `narrowWindow` in `services/app/narrow-window.svelte.ts` for
+  scripts; use those, never a width of a screen's own. Below it:
+  - the reference picker fills the window and shows one step at a time
+    (books, then chapters, then verses, with ‹ back beside the heading);
+    900px is about the least its three columns need to show every book
+    name and number (numbers over 99 a size smaller);
+  - the main text and the parallel pane share one space: the main text
+    becomes the first tab of the pane's tab row (no ×), and one text
+    shows at a time, all keeping in step; closing a word's lexicon tab
+    goes back to the text the word was clicked in;
+  - the Parallel button shows only its icon;
+  - rows of controls wrap, and large dialogs fill the window.
+
+  Each narrow layout of a screen gets a mockup first, like any new
+  screen. These sizes are CSS pixels: a desktop's text scaling zooms the
+  whole page (WebKitGTK applies GTK's text-scaling-factor), so try
+  screens at a scaled setting too.
 - **The logo** is a blackletter B with a compass needle through it (the
   maintainer's design), a nod to the early printed Bibles the app exists
   to preserve (`app-logo.svelte`). The B is always the primary colour.
