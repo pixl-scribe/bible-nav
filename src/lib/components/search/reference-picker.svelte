@@ -541,7 +541,7 @@
           hits ? 'h-11' : 'h-8'
         )}
         data-tip={!hits
-          ? $_('picker.book-tip', { values: { name: b.name } })
+          ? b.name
           : count
             ? $_('picker.book-hits', { values: { name: b.name, count } })
             : $_('picker.book-none', { values: { name: b.name } })}
@@ -729,17 +729,6 @@
                   hits ? 'h-10' : 'h-8',
                   numberSize(n, chapters.length)
                 )}
-                data-tip={!hits
-                  ? $_('picker.chapter-tip', {
-                      values: { place: `${bookName} ${n}:1` },
-                    })
-                  : count
-                    ? $_('picker.chapter-hits', {
-                        values: { place: `${bookName} ${n}`, count },
-                      })
-                    : $_('picker.chapter-none', {
-                        values: { place: `${bookName} ${n}` },
-                      })}
                 aria-label={`${bookName} ${n}`}
                 aria-pressed={n === chapter}
                 aria-disabled={!enabled}
