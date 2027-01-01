@@ -74,7 +74,8 @@ text with versals at chapter starts.
   room; each reading pane carries its Bible's language in `lang` for
   this. Verse numbers and labels are 14px. The parallel pane uses the same sizes as the
   main pane (`reading-text` in `app.css`).
-- **A chapter opens like a printed Bible:** where a book begins, its title
+- **A chapter opens like a printed Bible,** grouped by paragraph or by
+  verse: where a book begins, its title
   as the module prints it ("The First Book of Moses, called Genesis"),
   centred in small capitals with a rule below; then a small spaced label
   ("GENESIS 2") above every chapter, in place of verse 1's number; a versal
